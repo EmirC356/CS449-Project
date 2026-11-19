@@ -8,6 +8,10 @@
 
 **Hint ladder:** L1 where to look → L2 which concept → L3 targeted hint → L4 full fix
 
+**Remaining workload (hours per person, week by week):** [`docs/WORKLOAD_PLAN.md`](docs/WORKLOAD_PLAN.md) · **3D-printed enclosure:** [`hardware/enclosure/`](hardware/enclosure/README.md)
+
+**Evaluation protocol:** [`docs/EVALUATION_PROTOCOL.md`](docs/EVALUATION_PROTOCOL.md) (v2, 19 Nov, after the instructor's notes): claims → evidence, hypotheses with H0, validated scales, fixed statistical tests, hardware verification. Read it before preparing PP2.
+
 ---
 
 ## Who owns what
@@ -42,11 +46,12 @@ Problem & users · requirements from interviews · baseline · wireframes + hard
 
 Week 8 is the CS 449 midterm, so keep that week light.
 
-- [ ] **Person 1:** All 3 buttons + vibration + LED working over WebSocket. Serial fallback.
+- [ ] **Person 1:** Flash firmware v2 (`firmware/calibrated_device/`, already written: device owns Silence/Defer, refuses offers, level pulses, live config, Wi-Fi ↔ USB serial). Run verification V1–V5 (protocol §5.3) and record the numbers.
 - [ ] **Person 2:** IDE runs Python in the browser, shows test results, displays hints by level, switches between the 3 conditions.
 - [ ] **Person 3:** Backend receives button + editor events, applies the policy, serves hints, logs everything to a file.
 - [ ] **Person 5:** Final 3 buggy programs with tests. Hint ladders (L1–L4) for each bug: generate with the LLM, review by hand, freeze.
-- [ ] **Person 4:** Study protocol (task order counterbalanced, 10 min per task), consent form, questionnaires (autonomy, NASA-TLX, "explain the bug"). Expert evaluation with 3–5 CS201/IF100 TAs at end of week 9.
+- [ ] **Person 4:** Study protocol (task order counterbalanced, 10 min per task), consent form. **Validated questionnaires only:** SUS, Raw NASA-TLX and LCQ-6 (autonomy support) are in the app; the full packet with sources is `docs/QUESTIONNAIRES.md`. Still to do: read the LCQ α in Williams & Deci (1996) / Black & Deci (2000) and fill it in; pilot the wording. Check our test decisions against the instructor's flowchart PDF. Expert evaluation with 3–5 CS201/IF100 TAs at end of week 9.
+- [ ] **Person 5:** Check every reference and claim (protocol §1, §7) in Google Scholar; remove unsupported claims from the slides. Write the explain-the-bug rubric (0–2) for two raters.
 - [ ] **All:** Fix the top issues from the expert evaluation. This is the required **design iteration**: write down what changed and why.
 
 ## Progress Presentation II (Week 10, Nov 30–Dec 4), 8%
@@ -56,8 +61,8 @@ Live end-to-end task with real hardware · expert eval results · the design cha
 
 ## Phase 3: Evaluate (Week 10–12, until Dec 18)
 
-- [ ] **Person 4 + Person 5:** Recruit and run 18–24 participants (multiple of 6 for counterbalancing).
-- [ ] **Person 3:** Export logs → analysis: success rate, time to fix, hint levels used, questionnaire scores per condition.
+- [ ] **Person 4 + Person 5:** Recruit and run **30** participants (minimum 24; multiple of 6 for counterbalancing). Power for a medium effect: .84 with 30, .74 with 24 (`python analysis/analyze.py --power`).
+- [ ] **Person 3:** Export logs → `python analysis/analyze.py LOG.json --rubric rubric.csv`: α per scale (ours vs original), pre-registered tests, effect sizes. Non-significant = "no evidence of a difference".
 - [ ] **Person 1 + Person 2:** Bug fixes, stability, record a **backup demo video**.
 
 ## Phase 4: Ship (Week 13–14)
@@ -75,5 +80,7 @@ Live end-to-end task with real hardware · expert eval results · the design cha
 
 ## Key rules (from the handbook)
 - Hardware must actually change the interaction (not decorative). Real component must work live at least once.
+- Instructor (Nov 2026): the hardware must respond **in real time** if the jury asks us to change the interaction or the signal behaviour / protocol during the demo (protocol §5.2 has the script).
+- Instructor (Nov 2026): validated scales only, with the original α **and** α in our data; statistical tests chosen by the flowchart before data collection; every claim backed by a source or our own verification.
 - At least 2 measures, at least 1 documented design iteration.
 - No sensitive data. Anonymous participant IDs, consent first.

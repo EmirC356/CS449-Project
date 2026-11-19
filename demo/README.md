@@ -15,6 +15,8 @@ A working version of the study prototype: Python runs in the browser (Pyodide), 
 
 Inputs: ESP32 buttons through the relay, on-screen buttons, or Alt+1 / Alt+2 / Alt+3. Every run, hint, button press, confidence rating and questionnaire answer is logged in the browser (Settings → Export JSON/CSV) and in `demo/events.jsonl`.
 
+**Device protocol v2** (`firmware/calibrated_device/`, simulated by `fake_esp32.py`): the device keeps the Silence/Defer state itself and the app follows it; offers go to the device as `{"cmd":"offer","level":n}` and are refused (`offer_blocked`) while the learner has deferred or silenced; every command is acknowledged so *Settings → Device → Latency test* shows the round-trip time; *Settings → Device* changes the vibration pattern, pulse length, strength, defer length, LED brightness and transport live. USB fallback: set transport to *USB serial*, then `pip install pyserial` and `python demo/serial_bridge.py COM5`. The post-task questionnaire now includes the SUS (Brooke 1996); see `docs/EVALUATION_PROTOCOL.md`.
+
 **Known limitation:** live generation does not always respect the level rules (a 20B model sometimes leaks the cause at L1/L2). For the user study, review and freeze the hint ladders as planned.
 
 # PP1 demo: ESP32 BOOT button → browser hint panel
@@ -51,7 +53,7 @@ With `server.py` running and `index.html` open, in a second terminal:
 ```
 python demo/fake_esp32.py
 ```
-Enter = short press (request), `s` + Enter = long press (silence), `q` + Enter = quit. It sends the same JSON as the firmware and prints the LED commands it gets back. The handbook allows a simulated signal only as a backup; the final demo must use the real ESP32.
+Enter = request, `d` = defer, `s` = silence, `1`–`5` = confidence dial, `p` = DEFER+SILENCE hold (next haptic pattern), `get` = show config, `q` = quit (each followed by Enter). It speaks protocol v2 like `firmware/calibrated_device` and prints the LED / vibration commands it gets back. The handbook allows a simulated signal only as a backup; the final demo must use the real ESP32.
 
 ## Troubleshooting
 - On-board LED doesn't light: some boards use another pin; change `LED_PIN`.

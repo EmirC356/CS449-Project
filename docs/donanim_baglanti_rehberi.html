@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donanım Bağlantı Rehberi</title>
+<style>
+:root{--bg:#f7f6f2;--surface:#fff;--s2:#f0eee8;--text:#1f2328;--muted:#5b616b;--border:#dedad0;--accent:#2f5fb3;--accent-soft:#e6eefb;--good:#1f7a4d;--good-soft:#e3f4ea;--warn:#9a5b00;--warn-soft:#fbf0dc;--bad:#b3261e;--bad-soft:#fbe5e3;--board:#f4f1e8;--hole:#8a8576;--code:#f3f1ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--surface:#1d2024;--s2:#24282d;--text:#e6e6e3;--muted:#a3a8b0;--border:#33383f;--accent:#8fb4ff;--accent-soft:#1f2a40;--good:#6fd19b;--good-soft:#17301f;--warn:#f0b860;--warn-soft:#33270f;--bad:#ff8a80;--bad-soft:#3a1c1a;--board:#2a2b2e;--hole:#77736a;--code:#24282d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:32px;line-height:1.2;margin:8px 0}
+h2{font-size:24px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:24px 0 8px}
+p,li{max-width:74ch}
+.muted{color:var(--muted)}
+code{font-family:Consolas,Menlo,monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:5px}
+.box{border-radius:12px;padding:14px 18px;margin:16px 0;background:var(--surface);border:1px solid var(--border)}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box b.l{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.key{background:var(--accent-soft);border-color:transparent}.key b.l{color:var(--accent)}
+.tip{background:var(--good-soft);border-color:transparent}.tip b.l{color:var(--good)}
+.warn{background:var(--warn-soft);border-color:transparent}.warn b.l{color:var(--warn)}
+.bad{background:var(--bad-soft);border-color:transparent}.bad b.l{color:var(--bad)}
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--surface)}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--s2)}
+td input{transform:scale(1.3)}
+.fig{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;margin:14px 0;overflow-x:auto}
+.fig svg{display:block;min-width:640px;width:100%;height:auto}
+.fig.small svg{min-width:0;max-width:420px;margin:0 auto}
+svg text{fill:var(--text);font-family:-apple-system,"Segoe UI",sans-serif}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:44px;margin:14px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;font-size:14px}
+.legend i{width:22px;height:4px;border-radius:2px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.card h3{margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="muted">CS449 Projesi · Calibrated AI Feedback · Donanım</p>
+<h1>ESP32'ye Butonları, LED'i, Titreşimi ve Düğmeyi Takma Rehberi</h1>
+<p>Hiç elektronik yapmamış biri için adım adım. Lehim <b>yok</b>; her şey breadboard'a ve kablolara takılarak yapılıyor, yanlış takarsan çıkarıp yeniden takarsın.</p>
+
+<div class="box bad"><b class="l">Güvenlik: 3 kural</b>
+<ol>
+  <li>Kablo takarken/çıkarırken ESP32'nin <b>USB kablosu çıkık</b> olsun.</li>
+  <li><b>3V3 ile GND'yi asla doğrudan birbirine bağlama</b> (kısa devre: kart ısınır, bozulabilir).</li>
+  <li>LED'i <b>dirençsiz</b> takma; hem LED hem pin yanabilir.</li>
+</ol></div>
+
+<h2>1. Önce breadboard'u anla</h2>
+<p>Breadboard'un içinde gizli metal şeritler var. Aynı şeride takılan bacaklar <b>birbirine bağlıdır</b>, kablo gerekmez.</p>
+<div class="fig small">
+<svg viewBox="0 0 420 260" role="img" aria-label="Breadboard iç bağlantıları">
+  <rect x="10" y="10" width="400" height="240" rx="10" fill="var(--board)" stroke="var(--border)"/>
+  <!-- rails -->
+  <line x1="30" y1="30" x2="270" y2="30" stroke="#d33" stroke-width="6" opacity=".35"/>
+  <line x1="30" y1="48" x2="270" y2="48" stroke="#36c" stroke-width="6" opacity=".35"/>
+  <text x="280" y="36" font-size="12.5">← raylar: boydan</text><text x="280" y="52" font-size="12.5">boya bağlı</text>
+  <text x="20" y="34" font-size="13" text-anchor="middle" fill="#d33">+</text>
+  <text x="20" y="52" font-size="13" text-anchor="middle" fill="#36c">−</text>
+  <!-- column highlight -->
+  <rect x="117" y="64" width="22" height="80" rx="5" fill="#2a9d55" opacity=".35"/>
+  <rect x="117" y="160" width="22" height="80" rx="5" fill="#e08a00" opacity=".35"/>
+  <g id="holes1"></g>
+  <rect x="30" y="148" width="240" height="10" fill="var(--hole)" opacity=".25"/>
+  <text x="285" y="157" font-size="12.5">← oluk</text>
+  <text x="300" y="104" font-size="12.5">yeşil: bu 5 delik</text>
+  <text x="300" y="120" font-size="12.5">BİRBİRİNE BAĞLI</text>
+  <text x="300" y="200" font-size="12.5">turuncu: ayrı bir grup</text>
+  <text x="300" y="216" font-size="12.5">(oluk ikisini ayırır)</text>
+</svg>
+<p class="muted" style="font-size:14px;margin:6px 4px">Kırmızı/mavi çizgili uzun sıralar (<b>raylar</b>) boydan boya bağlıdır. Ortadaki her <b>dikey 5'li sütun</b> kendi içinde bağlıdır. Ortadaki <b>oluk</b> üst ve alt yarıyı ayırır.</p>
+</div>
+<div class="box key"><b class="l">Delik adları</b><p>Breadboard'un üzerinde sütun numaraları (1, 5, 10…) ve satır harfleri (a–j) yazar. Bu rehberde <code>e5</code> = “e satırı, 5. sütun” demek. Üst yarı <b>a–e</b>, alt yarı <b>f–j</b>.</p></div>
+
+<h2>2. Plan: ESP32 masada, parçalar breadboard'da</h2>
+<p>ESP32 geniş olduğu için tek breadboard'a rahat sığmaz. En kolayı: <b>ESP32 masada dursun</b>, parçalar breadboard'a takılsın, ikisini <b>erkek-dişi jumper kablolarla</b> bağla (dişi ucu ESP32'nin pinine geçer, erkek ucu breadboard deliğine girer).</p>
+<div class="box warn"><b class="l">ESP32 üzerindeki yazılar</b><p>Kartın kenarındaki pin adları kart modeline göre farklı yazılabilir: <code>D25</code>, <code>G25</code>, <code>IO25</code> veya sadece <code>25</code>, hepsi <b>GPIO25</b> demek. <code>3V3</code> bazen <code>3.3V</code> yazar. <code>GND</code> birden fazla olabilir, hangisini kullandığın fark etmez.</p></div>
+
+<h3>Tüm bağlantıların şekli</h3>
+<div class="legend">
+  <span><i style="background:#d33"></i>3V3 (+)</span>
+  <span><i style="background:var(--text)"></i>GND (−)</span>
+  <span><i style="background:#e07b00"></i>Request → GPIO25</span>
+  <span><i style="background:#c9a100"></i>Defer → GPIO26</span>
+  <span><i style="background:#8b45c9"></i>Silence → GPIO27</span>
+  <span><i style="background:#d23f6a"></i>LED kırmızı → GPIO16</span>
+  <span><i style="background:#1f9d55"></i>LED yeşil → GPIO17</span>
+  <span><i style="background:#2f6fd6"></i>LED mavi → GPIO18</span>
+  <span><i style="background:#0f9aa8"></i>Düğme → GPIO34</span>
+</div>
+<div class="fig"><svg id="bb" viewBox="0 0 720 322" role="img" aria-label="Breadboard üzerinde tüm bağlantılar"></svg></div>
+<p class="muted" style="font-size:14px">Kablo ucundaki dolu nokta = kablonun takıldığı delik. Kablolar raylar üzerinden geçiyor gibi görünse de sadece uçları bağlıdır. Titreşim modülü breadboard'a değil, kablolarla bağlanıyor (Adım 6).</p>
+
+<h2>3. Adım adım takma</h2>
+
+<h3>Adım 1: Güç rayları (2 kablo + 1 köprü)</h3>
+<ol class="steps">
+  <li>ESP32 <b>3V3</b> pini → breadboard <b>alt kırmızı (+) ray</b> <span class="muted">(kırmızı kablo)</span></li>
+  <li>ESP32 <b>GND</b> pini → breadboard <b>alt mavi (−) ray</b> <span class="muted">(siyah kablo)</span></li>
+  <li><b>Alt mavi (−) ray</b> → <b>üst mavi (−) ray</b>, kısa bir siyah kablo. Böylece üstteki ray da GND olur (LED için lazım).</li>
+</ol>
+<div class="box tip"><b class="l">Neden?</b><p>Her parçanın GND'si ve bazılarının 3V3'ü lazım. Rayları bir kere bağlarsın, sonra her parça en yakın raydan alır.</p></div>
+
+<h3>Adım 2: Üç buton</h3>
+<div class="grid">
+<div class="card">
+<svg viewBox="0 0 220 150" role="img" aria-label="4 bacaklı buton, çapraz bacaklar">
+  <rect x="60" y="30" width="100" height="90" rx="8" fill="#888" opacity=".35"/>
+  <circle cx="110" cy="75" r="22" fill="#555"/>
+  <g fill="var(--hole)"><circle cx="60" cy="30" r="7"/><circle cx="160" cy="30" r="7"/><circle cx="60" cy="120" r="7"/><circle cx="160" cy="120" r="7"/></g>
+  <circle cx="60" cy="30" r="7" fill="#e07b00"/><circle cx="160" cy="120" r="7" fill="#222"/>
+  <line x1="60" y1="30" x2="160" y2="120" stroke="#e07b00" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="20" y="26" font-size="12">GPIO</text><text x="168" y="140" font-size="12">GND</text>
+</svg>
+<p style="font-size:14.5px">Butonun 4 bacağı var. <b>Çapraz karşılıklı iki bacağı</b> kullan: biri GPIO'ya, biri GND'ye. Çapraz bacaklar hangi yönde takarsan tak doğru çalışır.</p>
+</div>
+<div class="card">
+<p style="font-size:15px;margin-top:0">Her butonu <b>ortadaki oluğun üstüne</b> bastır: iki bacağı <b>e</b> satırına, iki bacağı <b>f</b> satırına girsin. Hangi yönde rahat oturuyorsa öyle tak.</p>
+<div class="tw"><table>
+<tr><th>Buton</th><th>Bacaklar</th><th>GPIO kablosu</th><th>GND kablosu</th></tr>
+<tr><td><b>R</b> Request</td><td>e5, e7, f5, f7</td><td><code>a5</code> → GPIO25</td><td><code>j7</code> → alt − ray</td></tr>
+<tr><td><b>D</b> Defer</td><td>e11, e13, f11, f13</td><td><code>a11</code> → GPIO26</td><td><code>j13</code> → alt − ray</td></tr>
+<tr><td><b>S</b> Silence</td><td>e17, e19, f17, f19</td><td><code>a17</code> → GPIO27</td><td><code>j19</code> → alt − ray</td></tr>
+</table></div>
+</div>
+</div>
+<p class="muted" style="font-size:14.5px">Direnç gerekmez: kod ESP32'nin dahili direncini açıyor (<code>INPUT_PULLUP</code>). Butona basınca pin GND'ye bağlanır, kod bunu “basıldı” diye okur.</p>
+
+<h3>Adım 3: RGB LED + 3 direnç</h3>
+<div class="grid">
+<div class="card">
+<svg viewBox="0 0 220 170" role="img" aria-label="RGB LED bacakları">
+  <path d="M80 20 a30 30 0 0 1 60 0 v40 h-60z" fill="#ddd" stroke="#999"/>
+  <line x1="88" y1="60" x2="88" y2="130" stroke="#999" stroke-width="3"/>
+  <line x1="104" y1="60" x2="104" y2="150" stroke="#999" stroke-width="3"/>
+  <line x1="120" y1="60" x2="120" y2="130" stroke="#999" stroke-width="3"/>
+  <line x1="136" y1="60" x2="136" y2="130" stroke="#999" stroke-width="3"/>
+  <text x="88" y="145" font-size="12" text-anchor="middle" fill="#d23f6a">R</text>
+  <text x="104" y="165" font-size="11" text-anchor="middle">ortak</text>
+  <text x="120" y="145" font-size="12" text-anchor="middle" fill="#1f9d55">G</text>
+  <text x="136" y="145" font-size="12" text-anchor="middle" fill="#2f6fd6">B</text>
+  <text x="150" y="100" font-size="11">← en uzun</text><text x="150" y="114" font-size="11">bacak = ortak</text>
+</svg>
+<p style="font-size:14.5px"><b>En uzun bacak ortak bacaktır</b> (ortak katotta GND'ye gider). Tek başına kalan yan bacak genelde <b>Kırmızı</b>, diğer taraftaki ikisi <b>Yeşil</b> ve <b>Mavi</b>. Model farklıysa test kodu hangi rengin yandığını gösterir, kabloları yer değiştirirsin.</p>
+</div>
+<div class="card">
+<ol style="font-size:15px;padding-left:1.2em;margin-top:0">
+  <li>LED bacaklarını <b>c30 (R), c31 (ortak), c32 (G), c33 (B)</b> deliklerine tak.</li>
+  <li>Ortak bacak: <code>a31</code> → <b>üst − ray</b> (kısa siyah kablo).</li>
+  <li>3 direnci <b>oluğun üstünden</b> tak: <code>e30–f30</code>, <code>e32–f32</code>, <code>e33–f33</code>. (Direncin yönü yoktur, ters takılmaz.)</li>
+  <li>Kablolar: <code>j30</code> → GPIO16, <code>j32</code> → GPIO17, <code>j33</code> → GPIO18.</li>
+</ol>
+<p style="font-size:14px" class="muted">Mantık: ESP32 pini → direnç → LED'in bir rengi → ortak bacak → GND.</p>
+</div>
+</div>
+<div class="box tip"><b class="l">Hazır RGB LED modülü aldıysan</b><p>Küçük bir kart üzerinde 4 pin varsa (<code>R G B −</code>): <code>−</code> → GND, <code>R</code> → GPIO16, <code>G</code> → GPIO17, <code>B</code> → GPIO18. Modülün üzerinde direnç varsa ayrıca direnç gerekmez (satıcıya sor, yoksa her renk kablosuna 220 Ω ekle).</p></div>
+
+<h3>Adım 4: Potansiyometre (güven düğmesi)</h3>
+<ol class="steps">
+  <li>3 bacağı alt yarıda <b>f40, f42, f44</b> deliklerine tak (bacak aralığın farklıysa yan yana 3 farklı sütun da olur).</li>
+  <li><b>Sol bacak</b> <code>j40</code> → <b>alt + ray</b> (3V3)</li>
+  <li><b>Orta bacak</b> <code>j42</code> → <b>GPIO34</b></li>
+  <li><b>Sağ bacak</b> <code>j44</code> → <b>alt − ray</b> (GND)</li>
+</ol>
+<p class="muted" style="font-size:14.5px">Döndürünce orta bacaktaki voltaj 0 ile 3.3 V arasında değişir; ESP32 bunu 0–4095 arası bir sayı olarak okur, kod 1–5 güven seviyesine çevirir. Sol ve sağ bacağı ters takarsan sadece yön ters döner (sağa çevirince azalır), bozulmaz.</p>
+<div class="box bad"><b class="l">Önemli</b><p>Orta bacak mutlaka <b>GPIO34</b>'e (ya da 32–39 arası bir pine). ESP32'de Wi-Fi açıkken diğer analog pinler çalışmaz.</p></div>
+
+<h3>Adım 5: Titreşim modülü</h3>
+<div class="grid">
+<div class="card">
+<svg viewBox="0 0 260 150" role="img" aria-label="Titreşim modülü bağlantısı">
+  <rect x="20" y="30" width="110" height="80" rx="8" fill="#2f6f3a" opacity=".85"/>
+  <circle cx="60" cy="70" r="20" fill="#bbb"/>
+  <text x="60" y="74" font-size="10" text-anchor="middle" fill="#222">motor</text>
+  <g font-size="11"><text x="140" y="48">IN / S</text><text x="140" y="74">VCC / +</text><text x="140" y="100">GND / −</text></g>
+  <line x1="130" y1="44" x2="138" y2="44" stroke="#999" stroke-width="3"/><line x1="130" y1="70" x2="138" y2="70" stroke="#999" stroke-width="3"/><line x1="130" y1="96" x2="138" y2="96" stroke="#999" stroke-width="3"/>
+  <g font-size="11.5"><text x="195" y="48" fill="#0f9aa8">→ GPIO19</text><text x="195" y="74" fill="#d33">→ + ray</text><text x="195" y="100">→ − ray</text></g>
+</svg>
+</div>
+<div class="card">
+<ol style="font-size:15px;padding-left:1.2em;margin-top:0">
+  <li>Modülün <b>IN</b> (bazen <code>S</code> veya <code>SIG</code>) pini → ESP32 <b>GPIO19</b> <span class="muted">(dişi-dişi kablo)</span></li>
+  <li><b>VCC</b> (<code>+</code>) → <b>alt + ray</b></li>
+  <li><b>GND</b> (<code>−</code>) → <b>alt − ray</b></li>
+</ol>
+<p class="muted" style="font-size:14px">Titreşim zayıfsa VCC'yi 3V3 yerine ESP32'nin <code>5V</code> / <code>VIN</code> pinine al (USB takılıyken 5 V verir).</p>
+</div>
+</div>
+<div class="box warn"><b class="l">Çıplak (modülsüz) motor aldıysan</b><p>Motoru doğrudan pine bağlama. Arada NPN transistör (2N2222/BC547), 1 kΩ direnç ve diyot gerekir. Bu durumda bana yaz, o devrenin şeklini ayrıca çizeyim. En kolayı modül almak.</p></div>
+
+<h2>4. ESP32 tarafı kontrol listesi</h2>
+<p>Takarken kutucukları işaretle. ESP32'ye toplam <b>10 kablo</b> gidiyor:</p>
+<div class="tw"><table id="chk">
+<tr><th>✓</th><th>ESP32 pini</th><th>Nereye</th></tr>
+<tr><td><input type="checkbox"></td><td><b>3V3</b></td><td>alt + ray</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GND</b></td><td>alt − ray</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO25</b></td><td><code>a5</code> (Request butonu)</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO26</b></td><td><code>a11</code> (Defer butonu)</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO27</b></td><td><code>a17</code> (Silence butonu)</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO16</b></td><td><code>j30</code> (LED kırmızı, direnç üzerinden)</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO17</b></td><td><code>j32</code> (LED yeşil)</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO18</b></td><td><code>j33</code> (LED mavi)</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO19</b></td><td>titreşim modülü IN</td></tr>
+<tr><td><input type="checkbox"></td><td><b>GPIO34</b></td><td><code>j42</code> (potansiyometre orta bacak)</td></tr>
+</table></div>
+<p>Breadboard içinde ayrıca: üst−alt − ray köprüsü, LED ortak bacağı (<code>a31</code> → üst − ray), buton GND'leri (<code>j7</code>, <code>j13</code>, <code>j19</code>), potansiyometrenin iki yan bacağı ve titreşim modülünün VCC/GND'si.</p>
+
+<h2>5. Test et</h2>
+<ol class="steps">
+  <li>ESP32'yi USB ile bilgisayara tak. Arduino IDE'de <code>firmware/donanim_test/donanim_test.ino</code> dosyasını aç.</li>
+  <li><b>Tools → Board → ESP32 Dev Module</b> ve doğru <b>Port</b>'u seç, <b>Upload</b>'a bas. (Yükleme başlamazsa ESP32'deki <b>BOOT</b> butonunu basılı tut.)</li>
+  <li><b>Tools → Serial Monitor</b>'ü aç, hızı <b>115200</b> yap. Kartın <b>EN/RST</b> butonuna bas.</li>
+  <li>Beklenen: LED sırayla <b>kırmızı → yeşil → mavi</b> yanar, motor kısa titrer. Sonra butonlara bas ve düğmeyi çevir; Serial Monitor'da <code>Buton: REQUEST</code>, <code>Güven: 3</code> gibi satırlar görünmeli.</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Sorun</th><th>Muhtemel neden → çözüm</th></tr>
+<tr><td>Hiçbir şey olmuyor, Serial Monitor boş</td><td>Hız 115200 değil · yanlış Port · USB kablo sadece şarj kablosu → başka kablo dene</td></tr>
+<tr><td>LED hiç yanmıyor</td><td>Ortak bacak − raya gitmiyor · üst−alt ray köprüsü yok · LED ters (en uzun bacak <code>c31</code>'de mi?)</td></tr>
+<tr><td>LED açılışta hepsi yanık, renkler ters</td><td>LED'in ortak <b>anot</b>: ortak bacağı + raya al, kodda <code>COMMON_ANODE = true</code> yap</td></tr>
+<tr><td>Renkler karışık (kırmızı yerine mavi)</td><td>Bacak sırası farklı: GPIO16/17/18 kablolarının yerini değiştir</td></tr>
+<tr><td>Buton basılmadan sürekli “basıldı” yazıyor</td><td>Buton yanlış bacaklardan bağlı: GPIO ve GND kablosu <b>çapraz</b> bacaklarda mı? (<code>a5</code> ve <code>j7</code>)</td></tr>
+<tr><td>Butona basınca bir şey olmuyor</td><td>Buton oluğun üstünde değil · kablo yanlış sütunda (5 ve 7 mi?) · GND kablosu − raya gitmiyor</td></tr>
+<tr><td>Güven hep 1 veya hep 5</td><td>Orta bacak GPIO34'e gitmiyor · yan bacaklardan biri raya takılı değil</td></tr>
+<tr><td>Motor titremiyor</td><td>IN pini GPIO19'da mı · VCC'yi 5V/VIN'e al</td></tr>
+</table></div>
+<div class="box key"><b class="l">Sonraki adım</b><p>Test kodu her şeyi doğru gösterince, asıl firmware (Wi-Fi + WebSocket ile tarayıcıdaki uygulamaya bağlanan) aynı pin planıyla yazılacak. Uygulama (<code>demo/app.html</code>) Request/Defer/Silence, LED ve titreşim mesajlarını zaten bekliyor.</p></div>
+</div>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  function mk(svg,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+
+  // ---- Şekil 1: küçük breadboard delikleri
+  const s1=document.querySelector('svg[aria-label="Breadboard iç bağlantıları"]');
+  const g1=s1.querySelector('#holes1');
+  for(let c=0;c<11;c++){const x=40+c*22;
+    [30,48].forEach(y=>mk(g1,'circle',{cx:x,cy:y,r:3,fill:'var(--hole)'}));
+    for(let r=0;r<5;r++){mk(g1,'circle',{cx:x,cy:72+r*16,r:3,fill:'var(--hole)'});mk(g1,'circle',{cx:x,cy:168+r*16,r:3,fill:'var(--hole)'});}
+  }
+
+  // ---- Şekil 2: tam bağlantı
+  const svg=document.getElementById('bb');
+  const X=c=>36+c*12;
+  const R={a:90,b:102,c:114,d:126,e:138,f:162,g:174,h:186,i:198,j:210};
+  const TP=50,TN=64,BN=236,BP=250;
+  mk(svg,'rect',{x:24,y:38,width:X(50)+14-24,height:224,rx:10,fill:'var(--board)',stroke:'var(--border)'});
+  mk(svg,'rect',{x:30,y:R.e+8,width:X(50)+4-30,height:10,fill:'var(--hole)',opacity:.22});
+  [[TP,'#d33','+'],[TN,'#36c','−'],[BN,'#36c','−'],[BP,'#d33','+']].forEach(([y,col,s])=>{
+    mk(svg,'line',{x1:X(1)-4,y1:y,x2:X(50)+4,y2:y,stroke:col,'stroke-width':6,opacity:.28,'stroke-linecap':'round'});
+    mk(svg,'text',{x:X(50)+12,y:y+4,'font-size':12,fill:col},s);
+  });
+  for(let c=1;c<=50;c++){
+    [TP,TN,BN,BP].forEach(y=>mk(svg,'circle',{cx:X(c),cy:y,r:1.8,fill:'var(--hole)'}));
+    Object.values(R).forEach(y=>mk(svg,'circle',{cx:X(c),cy:y,r:1.8,fill:'var(--hole)'}));
+    if(c===1||c%5===0) mk(svg,'text',{x:X(c),y:80,'font-size':8.5,'text-anchor':'middle',fill:'var(--muted)'},c);
+  }
+  Object.entries(R).forEach(([k,y])=>mk(svg,'text',{x:30,y:y+3,'font-size':8.5,'text-anchor':'end',fill:'var(--muted)'},k));
+
+  function wire(d,col,ends){mk(svg,'path',{d,fill:'none',stroke:col,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.92});(ends||[]).forEach(([x,y])=>mk(svg,'circle',{cx:x,cy:y,r:3.6,fill:col,stroke:'#fff','stroke-width':1}));}
+  function label(x,y,t,col){mk(svg,'text',{x,y,'font-size':11,'font-weight':700,'text-anchor':'middle',fill:col},t);}
+
+  // köprü: üst − ↔ alt −
+  wire(`M${X(1)} ${TN} L14 ${TN} L14 ${BN} L${X(1)} ${BN}`,'var(--text)',[[X(1),TN],[X(1),BN]]);
+
+  // butonlar
+  [[5,'R','#e07b00','GPIO25'],[11,'D','#c9a100','GPIO26'],[17,'S','#8b45c9','GPIO27']].forEach(([c,t,col,g])=>{
+    wire(`M${X(c)} ${R.a} L${X(c)} 26`,col,[[X(c),R.a]]); label(X(c),18,g,col);
+    wire(`M${X(c+2)} ${R.j} L${X(c+2)} ${BN}`,'var(--text)',[[X(c+2),R.j],[X(c+2),BN]]);
+    mk(svg,'rect',{x:X(c)-6,y:R.e-6,width:X(c+2)-X(c)+12,height:R.f-R.e+12,rx:4,fill:'#777',opacity:.85});
+    mk(svg,'circle',{cx:(X(c)+X(c+2))/2,cy:(R.e+R.f)/2,r:7,fill:'#333'});
+    mk(svg,'text',{x:(X(c)+X(c+2))/2,y:(R.e+R.f)/2+4,'font-size':10,'text-anchor':'middle',fill:'#fff','font-weight':700},t);
+  });
+
+  // RGB LED
+  [[30,'#d23f6a'],[31,'#999'],[32,'#1f9d55'],[33,'#2f6fd6']].forEach(([c,col])=>{
+    mk(svg,'line',{x1:X(c),y1:R.c,x2:X(31.5),y2:108,stroke:'#999','stroke-width':1.5});
+    mk(svg,'circle',{cx:X(c),cy:R.c,r:3,fill:col});
+  });
+  mk(svg,'circle',{cx:X(31.5),cy:104,r:9,fill:'#eee',stroke:'#aaa'});
+  mk(svg,'text',{x:X(36),y:108,'font-size':10,fill:'var(--muted)'},'RGB LED');
+  wire(`M${X(31)} ${R.a} L${X(31)} ${TN}`,'var(--text)',[[X(31),R.a],[X(31),TN]]);
+  [30,32,33].forEach(c=>{
+    mk(svg,'line',{x1:X(c),y1:R.e,x2:X(c),y2:R.f,stroke:'#999','stroke-width':1.5});
+    mk(svg,'rect',{x:X(c)-3.5,y:R.e+4,width:7,height:R.f-R.e-8,rx:2,fill:'#d8b98a',stroke:'#a8864f'});
+    mk(svg,'circle',{cx:X(c),cy:R.e,r:2.6,fill:'#a8864f'});mk(svg,'circle',{cx:X(c),cy:R.f,r:2.6,fill:'#a8864f'});
+  });
+  [[30,26,'#d23f6a','GPIO16'],[32,31,'#1f9d55','GPIO17'],[33,36,'#2f6fd6','GPIO18']].forEach(([c,lc,col,g])=>{
+    wire(`M${X(c)} ${R.j} L${X(c)} 266 L${X(lc)} 284`,col,[[X(c),R.j]]); label(X(lc),298,g,col);
+  });
+
+  // potansiyometre
+  mk(svg,'rect',{x:X(39)-2,y:R.f+4,width:X(45)-X(39)+4,height:R.h-R.f+2,rx:4,fill:'#3d6fb0',opacity:.85});
+  mk(svg,'circle',{cx:X(42),cy:R.g+4,r:7,fill:'#ddd'});
+  [40,42,44].forEach(c=>mk(svg,'circle',{cx:X(c),cy:R.f,r:3,fill:'#cfd8e6',stroke:'#3d6fb0'}));
+  mk(svg,'text',{x:X(42),y:R.e-14,'font-size':10,'text-anchor':'middle',fill:'var(--muted)'},'potansiyometre');
+  wire(`M${X(40)} ${R.j} L${X(40)} ${BP}`,'#d33',[[X(40),R.j],[X(40),BP]]);
+  wire(`M${X(42)} ${R.j} L${X(42)} 284`,'#0f9aa8',[[X(42),R.j]]); label(X(42),298,'GPIO34','#0f9aa8');
+  wire(`M${X(44)} ${R.j} L${X(44)} ${BN}`,'var(--text)',[[X(44),R.j],[X(44),BN]]);
+
+  // ESP32 güç
+  wire(`M${X(50)} ${BP} L${X(50)+28} ${BP} L${X(50)+28} 284`,'#d33',[[X(50),BP]]); label(X(50)+28,298,'3V3','#d33');
+  wire(`M${X(48)} ${BN} L${X(48)} 284`,'var(--text)',[[X(48),BN]]); label(X(48),298,'GND','var(--text)');
+  mk(svg,'text',{x:360,y:317,'font-size':10,'text-anchor':'middle',fill:'var(--muted)'},'alttaki ve üstteki etiketler: kablonun diğer ucu ESP32\'nin o pinine gider');
+})();
+</script>
+</body>
+</html>

@@ -307,8 +307,14 @@
       <textarea id="postExplain" rows="3" style="width:100%;margin-top:6px"></textarea>
     </fieldset>
     <fieldset>
-      <legend>Autonomy (1 = strongly disagree, 7 = strongly agree)</legend>
+      <legend>The AI tutor (1 = strongly disagree, 4 = neutral, 7 = strongly agree)</legend>
+      <div class="muted" style="font-size:13px">These questions are about your experience with the AI tutor (the help you could get) in the task you just finished. Your responses are confidential. Please be honest and candid.</div>
       <div id="postAut"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Usability (1 = strongly disagree, 5 = strongly agree)</legend>
+      <div class="muted" style="font-size:13px">“The system” = the help you used in this task: the device and the help panel.</div>
+      <div id="postSus"></div>
     </fieldset>
     <fieldset>
       <legend>Workload (NASA-TLX)</legend>
@@ -353,6 +359,19 @@
       <div class="row"><label for="stRelay">Relay URL</label><input id="stRelay" placeholder="ws://localhost:8765"></div>
       <div class="row"><label for="stDevice">Device-first</label><label><input id="stDevice" type="checkbox"> hide on-screen help buttons while the ESP32 is connected (keyboard stays as backup)</label></div>
       <div class="row"><label for="stPolicy">Researcher view</label><label><input id="stPolicy" type="checkbox"> show policy state under the hint panel (demo mode only, never shown to participants)</label></div>
+    </fieldset>
+    <fieldset>
+      <legend>Device · live signal behaviour</legend>
+      <div id="devInfo" class="status-line">No device seen yet.</div>
+      <p class="muted" style="font-size:13px;margin:4px 0">Applied immediately and confirmed by the device. Keep the defaults during measured sessions; changes are logged.</p>
+      <div class="row"><label for="dvPattern">Haptic pattern</label><select id="dvPattern"><option value="pulses">level pulses (L1 = 1 … L4 = 4)</option><option value="single">single pulse</option><option value="off">off (light only)</option></select></div>
+      <div class="row"><label for="dvVib">Pulse length (ms)</label><input id="dvVib" type="number" min="40" max="2000" step="20"></div>
+      <div class="row"><label for="dvStrength">Vibration strength</label><input id="dvStrength" type="range" min="0" max="255"></div>
+      <div class="row"><label for="dvDefer">Defer length (s)</label><input id="dvDefer" type="number" min="5" max="600"></div>
+      <div class="row"><label for="dvBright">LED brightness</label><input id="dvBright" type="range" min="10" max="255"></div>
+      <div class="row"><label for="dvTransport">Transport</label><select id="dvTransport"><option value="ws">Wi-Fi WebSocket</option><option value="serial">USB serial (needs demo/serial_bridge.py)</option></select></div>
+      <div class="actions" style="justify-content:flex-start;margin-top:6px"><button id="btnDevSend" class="small">Send to device now</button><button id="btnDevPing" class="small">Latency test (20 pings)</button></div>
+      <div id="devOut" class="status-line"></div>
     </fieldset>
     <fieldset>
       <legend>Log</legend>
@@ -585,6 +604,7 @@ const S = {
   runs: 0, lastRun: null, failedRuns: 0, lastSig: null, streak: 0, bestPassed: 0, firstRunDone: false,
   level: 0, runsSinceL3: 0, hints: [], confidence: null, silenced: false, deferUntil: 0, offer: null,
   generating: false, noThink: false, models: [], llmOk: false, deviceSeen: false,
+  device: null, rtts: [],   // device = { fw, cfg } as reported by the ESP32; rtts = command round trips (ms)
 };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -870,11 +890,97 @@ function connectRelay() {
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.source !== "esp32") return;
     if (!S.deviceSeen) { S.deviceSeen = true; setChip("chipDev", "ESP32 ✓", "ok"); renderControls(); }
-    if (["request", "defer", "silence"].includes(m.event)) act(m.event, "esp32");
+    if (["request", "defer", "silence"].includes(m.event)) act(m.event, "esp32", m);
     else if (m.event === "confidence") setConfidenceFromDevice(m.value);
+    else onDeviceMessage(m);
   };
 }
-function sendDevice(obj) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ source: "app", ...obj })); }
+// Every command carries an id; the device answers {"event":"ack","id":..}, which gives the round-trip latency.
+let devCmdId = 0;
+const devPending = new Map();
+function sendDevice(obj) {
+  if (!(ws && ws.readyState === WebSocket.OPEN)) return;
+  const id = ++devCmdId;
+  devPending.set(id, { t: performance.now(), cmd: obj.cmd });
+  if (devPending.size > 200) devPending.delete(devPending.keys().next().value);
+  ws.send(JSON.stringify({ source: "app", id, ...obj }));
+}
+// The device owns Silence and the Defer timer; the app pushes its state only when it resets it (new task, practice style).
+function syncDevice() {
+  sendDevice({ cmd: "sync", silenced: S.silenced, defer_s: Math.max(0, Math.ceil((S.deferUntil - Date.now()) / 1000)) });
+}
+const deferMs = () => (S.device && S.device.cfg && S.device.cfg.defer_s ? S.device.cfg.defer_s * 1000 : DEFER_MS);
+function onDeviceMessage(m) {
+  if (m.event === "hello") {
+    S.device = { fw: m.fw, cfg: m.cfg };
+    log("device_hello", { fw: m.fw, cfg: m.cfg, silenced: m.silenced, defer_left_s: m.defer_left_s });
+    if (typeof m.silenced === "boolean" && S.active && isLadder()) {
+      // The device owns Silence/Defer: after a reconnect the app adopts what the learner set on the device,
+      // including presses made while the link was down.
+      S.silenced = m.silenced;
+      S.deferUntil = m.defer_left_s > 0 ? Date.now() + m.defer_left_s * 1000 : 0;
+      if (S.silenced || S.deferUntil) S.offer = null;
+      renderAll();
+    } else {
+      syncDevice();                   // no task running (or v1 firmware): push the app's state
+    }
+  } else if (m.event === "config") {
+    S.device = { ...(S.device || {}), cfg: m.cfg };
+    log("device_config", { cfg: m.cfg, by: m.by });
+    if ($("devOut")) $("devOut").textContent = `✓ Device now runs: ${describeCfg(m.cfg)} (changed by ${m.by}).`;
+    if (!isStudy() && m.by !== "app") notice(`Device changed its own signal behaviour: ${describeCfg(m.cfg)}.`);
+  } else if (m.event === "ack") {
+    const p = devPending.get(m.id);
+    if (!p) return;
+    devPending.delete(m.id);
+    const rtt = Math.round((performance.now() - p.t) * 10) / 10;
+    S.rtts.push(rtt);
+    log("device_rtt", { cmd: p.cmd, rtt_ms: rtt });
+  } else if (m.event === "state" && m.defer === "ended") {
+    S.deferUntil = 0;
+    log("policy", { rule: "defer_ended", source: "esp32" });
+    renderAll();
+  } else if (m.event === "offer_blocked") {
+    // The device refused the offer (learner deferred/silenced on the device): nothing is shown on screen either.
+    log("offer_blocked_by_device", { level: m.level, reason: m.reason });
+    if (S.offer) { S.offer = null; renderAll(); }
+  }
+  if (m.event === "hello" || m.event === "config") renderDevicePanel();   // not on acks: would overwrite fields being edited
+}
+function describeCfg(c) {
+  if (!c) return "unknown";
+  const pat = { pulses: "level pulses", single: "single pulse", off: "no vibration" }[c.pattern] || c.pattern;
+  return `${pat}, ${c.vib_ms} ms, strength ${c.vib_strength}, defer ${c.defer_s} s, ${c.transport === "serial" ? "USB serial" : "Wi-Fi"}`;
+}
+function renderDevicePanel() {
+  if (!$("devInfo")) return;
+  const d = S.device;
+  $("devInfo").textContent = d ? `Firmware ${d.fw || "?"} · ${describeCfg(d.cfg)}` : (S.deviceSeen ? "Device seen, firmware v1 (no config support)." : "No device seen yet.");
+  const c = (d && d.cfg) || {};
+  $("dvPattern").value = c.pattern || "pulses"; $("dvVib").value = c.vib_ms ?? 300; $("dvStrength").value = c.vib_strength ?? 255;
+  $("dvDefer").value = c.defer_s ?? DEFER_MS / 1000; $("dvBright").value = c.brightness ?? 255; $("dvTransport").value = c.transport || "ws";
+}
+function sendDeviceConfig() {
+  if (!S.deviceSeen) { $("devOut").textContent = "No device connected."; return; }
+  const cfg = { pattern: $("dvPattern").value, vib_ms: +$("dvVib").value, vib_strength: +$("dvStrength").value,
+    defer_s: +$("dvDefer").value, brightness: +$("dvBright").value, transport: $("dvTransport").value };
+  sendDevice({ cmd: "config", ...cfg });
+  log("device_config_sent", { cfg });
+  $("devOut").textContent = "Sent, waiting for the device to confirm…";
+}
+async function pingTest(n = 20) {
+  if (!S.deviceSeen) { $("devOut").textContent = "No device connected."; return; }
+  const out = $("devOut"); const before = S.rtts.length;
+  out.textContent = `Pinging ${n}×…`;
+  for (let i = 0; i < n; i++) { sendDevice({ cmd: "ping" }); await new Promise((r) => setTimeout(r, 100)); }
+  await new Promise((r) => setTimeout(r, 1000));
+  const xs = S.rtts.slice(before).sort((a, b) => a - b);
+  if (!xs.length) { out.textContent = "No answer: the device firmware may be v1 (no ack)."; return; }
+  const q = (p) => xs[Math.min(xs.length - 1, Math.floor(p * xs.length))];
+  const res = { n, received: xs.length, median_ms: q(0.5), p95_ms: q(0.95), max_ms: xs[xs.length - 1] };
+  log("device_latency_test", res);
+  out.textContent = `${res.received}/${n} answered · median ${res.median_ms} ms · 95th pct ${res.p95_ms} ms · max ${res.max_ms} ms (round trip)`;
+}
 // Physical confidence control (planned potentiometer on the ESP32): {"event":"confidence","value":1..5}
 function setConfidenceFromDevice(value) {
   const v = Math.max(1, Math.min(5, parseInt(value, 10) || 0));
@@ -903,7 +1009,7 @@ function setPracticeStyle(c) {
   if (!S.task || !S.task.practice || S.generating || S.cond === c) return;
   S.cond = c;
   Object.assign(S, { hints: [], level: 0, offer: null, runsSinceL3: 0, silenced: false, deferUntil: 0 });
-  sendDevice({ cmd: "led_off" });
+  syncDevice();
   log("practice_style", { style: c });
   notice(PRACTICE_STYLE_NOTES[c] + " Press Request to try it.");
   renderAll();
@@ -919,7 +1025,7 @@ function offer(level, rule) {
   if (blocked) { log("offer_suppressed", { level, rule, reason: blocked }); return; }
   S.offer = { level, rule };
   log("offer", { level, rule });
-  sendDevice({ cmd: "blink", led: "yellow", vibrate: 300 });
+  sendDevice({ cmd: "offer", level });   // device: yellow breathing + level pulses, or offer_blocked
   announce(`A level ${level} hint is available. ${OFFER_REASONS[rule] || ""} Press Request to see it, or Defer.`);
   renderAll();
 }
@@ -947,12 +1053,12 @@ function policyAfterRun(r, passed, total) {
 }
 
 /* ============================== actions ============================== */
-function act(ev, source) {
-  log("button", { button: ev, source });
-  if (!S.active) { notice("Start the task first."); return; }
+function act(ev, source, m = null) {
+  log("button", { button: ev, source, ...(m && m.seq ? { seq: m.seq } : {}) });
+  if (!S.active) { notice("Start the task first."); if (source === "esp32") syncDevice(); return; }
   if (ev === "request") onRequest();
-  else if (ev === "defer") onDefer();
-  else if (ev === "silence") onSilence();
+  else if (ev === "defer") onDefer(m);
+  else if (ev === "silence") onSilence(m);
 }
 function onRequest() {
   if (S.generating) { notice("Still writing the current hint…"); return; }
@@ -981,19 +1087,23 @@ function onRequest() {
   markStep("request");
   generateHint(next);
 }
-function onDefer() {
-  if (!isLadder()) { notice("Defer is not used in this task."); return; }
-  S.deferUntil = Date.now() + DEFER_MS; S.offer = null;
-  sendDevice({ cmd: "led_off" });
-  log("policy", { rule: "defer", until: new Date(S.deferUntil).toISOString() });
-  notice("Okay, no hint offers for 2 minutes. You can still press Request.");
+function onDefer(m) {
+  if (!isLadder()) { notice("Defer is not used in this task."); if (m) syncDevice(); return; }
+  // The defer length comes from the device (it runs the timer); screen/keyboard use the device's configured length
+  const ms = m && m.defer_s ? m.defer_s * 1000 : deferMs();
+  S.deferUntil = Date.now() + ms; S.offer = null;
+  if (!m) syncDevice(); else sendDevice({ cmd: "led_off" });
+  log("policy", { rule: "defer", until: new Date(S.deferUntil).toISOString(), seconds: ms / 1000 });
+  const len = ms >= 60000 && ms % 60000 === 0 ? `${ms / 60000} minute${ms === 60000 ? "" : "s"}` : `${Math.round(ms / 1000)} seconds`;
+  notice(`Okay, no hint offers for ${len}. You can still press Request.`);
   markStep("defer");
   renderAll();
 }
-function onSilence() {
-  if (!isLadder()) { notice("Silence is not used in this task."); return; }
-  S.silenced = !S.silenced; S.offer = null;
-  sendDevice(S.silenced ? { cmd: "led_on", led: "blue" } : { cmd: "led_off" });
+function onSilence(m) {
+  if (!isLadder()) { notice("Silence is not used in this task."); if (m) syncDevice(); return; }
+  // The device reports its new state; the app follows it (no toggling twice, no drift)
+  S.silenced = m && typeof m.silenced === "boolean" ? m.silenced : !S.silenced; S.offer = null;
+  if (!m) syncDevice();
   log("policy", { rule: S.silenced ? "silence_on" : "silence_off" });
   notice(S.silenced ? "Silenced: no hint offers until you press Silence again. Request still works." : "Hint offers are back on.");
   if (S.silenced) S.practiceSilenced = true;
@@ -1056,7 +1166,7 @@ function prepareTask(taskId, cond, opts = {}) {
   $("testsPreview").innerHTML = "<span>Tests:</span>" + S.task.tests.map((t) => `<code>${esc(t.call)} → ${esc(t.expected)}</code>`).join("");
   $("results").innerHTML = '<div class="empty">Run your code to see the test results.</div>';
   $("timer").textContent = fmtTime(TASK_SECONDS); $("timer").classList.remove("low");
-  sendDevice({ cmd: "led_off" });
+  syncDevice();
   notice("");
   renderAll();
   const practice = !!S.task.practice;
@@ -1169,16 +1279,46 @@ function finishTask(outcome) {
     notice(msg + " Use 'Restart task' or pick another task.");
   }
 }
-const AUT_ITEMS = ["I decided when and how much help I received.", "I fixed the bug through my own reasoning.", "The amount of help matched what I needed."];
+// Questionnaire instruments. See docs/EVALUATION_PROTOCOL.md §3: each scale needs its source paper,
+// what it measures, scoring, and the reliability reported there AND in our own data (Cronbach's alpha).
+// AUTONOMY SUPPORT: Learning Climate Questionnaire, short form (LCQ items 1, 2, 4, 7, 10, 14; Williams & Deci 1996;
+// official CSDT form). Only "my instructor" -> "the AI tutor" and "the course" -> "this task" changed (docs/QUESTIONNAIRES.md).
+// 7-point, 1 = strongly disagree, 4 = neutral, 7 = strongly agree; score = mean; no reverse items.
+const AUT_SCALE = { id: "LCQ-6-adapted", validated: true, points: 7, reverse: [], lcqItems: [1, 2, 4, 7, 10, 14],
+  items: [
+    "I feel that the AI tutor provides me choices and options.",
+    "I feel understood by the AI tutor.",
+    "The AI tutor conveyed confidence in my ability to do well in this task.",
+    "The AI tutor encouraged me to ask questions.",
+    "The AI tutor listens to how I would like to do things.",
+    "The AI tutor tries to understand how I see things before suggesting a new way to do things.",
+  ] };
+const AUT_ITEMS = AUT_SCALE.items;
+// System Usability Scale, Brooke (1996), items verbatim; 5-point; odd items positive, even items negative.
+const SUS_ITEMS = [
+  "I think that I would like to use this system frequently.",
+  "I found the system unnecessarily complex.",
+  "I thought the system was easy to use.",
+  "I think that I would need the support of a technical person to be able to use this system.",
+  "I found the various functions in this system were well integrated.",
+  "I thought there was too much inconsistency in this system.",
+  "I would imagine that most people would learn to use this system very quickly.",
+  "I found the system very cumbersome to use.",
+  "I felt very confident using the system.",
+  "I needed to learn a lot of things before I could get going with this system.",
+];
+// SUS score 0-100: odd items (x - 1), even items (5 - x), sum x 2.5
+const susScore = (r) => r.reduce((a, x, i) => a + (i % 2 === 0 ? x - 1 : 5 - x), 0) * 2.5;
+const SCALE_IDS = { autonomy: AUT_SCALE.id, sus: "SUS (Brooke 1996)", tlx: "Raw TLX (Hart & Staveland 1988; Hart 2006)", version: "2026-11-19" };
 const TLX_ITEMS = [
   ["Mental demand", "How mentally demanding was the task?", "Very low", "Very high"],
   ["Physical demand", "How physically demanding was the task?", "Very low", "Very high"],
   ["Temporal demand", "How hurried or rushed was the pace of the task?", "Very low", "Very high"],
-  ["Performance", "How successful were you in doing what you were asked?", "Perfect", "Failure"],
-  ["Effort", "How hard did you have to work to reach your level of performance?", "Very low", "Very high"],
-  ["Frustration", "How insecure, discouraged, irritated or stressed were you?", "Very low", "Very high"],
+  ["Performance", "How successful were you in accomplishing what you were asked to do?", "Perfect", "Failure"],
+  ["Effort", "How hard did you have to work to accomplish your level of performance?", "Very low", "Very high"],
+  ["Frustration", "How insecure, discouraged, irritated, stressed, and annoyed were you?", "Very low", "Very high"],
 ];
-const post = { aut: [], tlxTouched: [] };
+const post = { aut: [], sus: [], tlxTouched: [] };
 function openPost() {
   $("postExplain").value = "";
   $("postErr").textContent = "";
@@ -1186,6 +1326,9 @@ function openPost() {
   post.tlxTouched = TLX_ITEMS.map(() => false);
   $("postAut").innerHTML = AUT_ITEMS.map((q, i) => `<div class="q" id="autq${i}"><div>${esc(q)}</div><div class="scale" id="aut${i}"></div></div>`).join("");
   AUT_ITEMS.forEach((_, i) => buildScale($("aut" + i), 7, null, (v) => { post.aut[i] = v; $("autq" + i).classList.remove("missing"); }));
+  post.sus = SUS_ITEMS.map(() => null);
+  $("postSus").innerHTML = SUS_ITEMS.map((q, i) => `<div class="q" id="susq${i}"><div>${i + 1}. ${esc(q)}</div><div class="scale" id="sus${i}"></div></div>`).join("");
+  SUS_ITEMS.forEach((_, i) => buildScale($("sus" + i), 5, null, (v) => { post.sus[i] = v; $("susq" + i).classList.remove("missing"); }));
   // Sliders start unset: a value is only recorded after the participant moves the slider
   $("postTlx").innerHTML = TLX_ITEMS.map(([n, q, lo, hi], i) =>
     `<div class="q" id="tlxq${i}"><div><b>${n}</b> · ${esc(q)} <span class="muted" id="tlxv${i}">(not set)</span></div>
@@ -1204,12 +1347,14 @@ function submitPost() {
   $("postExplain").classList.toggle("missing", !expl);
   if (!expl) missing.push("the explanation (write \"I don't know\" if you are not sure)");
   post.aut.forEach((v, i) => { $("autq" + i).classList.toggle("missing", v === null); });
-  if (post.aut.some((v) => v === null)) missing.push("all three agreement questions");
+  if (post.aut.some((v) => v === null)) missing.push(`all ${AUT_ITEMS.length} questions about the AI tutor`);
+  post.sus.forEach((v, i) => { $("susq" + i).classList.toggle("missing", v === null); });
+  if (post.sus.some((v) => v === null)) missing.push("all ten usability questions");
   post.tlxTouched.forEach((t, i) => { $("tlxq" + i).classList.toggle("missing", !t); });
   if (post.tlxTouched.some((t) => !t)) missing.push("all six workload sliders (move each one, even if you keep it in the middle)");
   if (missing.length) { $("postErr").textContent = "Please answer " + missing.join("; ") + "."; return; }
   const tlx = {}; TLX_ITEMS.forEach(([n], i) => { tlx[n] = +$("tlx" + i).value; });
-  log("questionnaire", { explanation: expl, autonomy: post.aut, tlx_raw: tlx,
+  log("questionnaire", { explanation: expl, autonomy: post.aut, sus: post.sus, sus_score: susScore(post.sus), scales: SCALE_IDS, tlx_raw: tlx,
     tlx_mean: Math.round(Object.values(tlx).reduce((a, b) => a + b, 0) / 6 * 10) / 10, outcome: S.lastOutcome });
   $("dlgPost").close();
   advanceSession();
@@ -1432,6 +1577,7 @@ function openSettings() {
   $("stRelay").value = st.relay; $("stPolicy").checked = st.showPolicy; $("stDevice").checked = st.deviceFirst;
   fillModelSelect(S.models, st.model);
   $("testOut").textContent = "";
+  renderDevicePanel(); $("devOut").textContent = "";
   $("logInfo").textContent = `${S.log.length} log records stored in this browser (also written to demo/events.jsonl by the relay).`;
   $("dlgSettings").showModal();
 }
@@ -1482,6 +1628,8 @@ $("btnSetSave").onclick = saveSettings;
 $("btnModels").onclick = refreshModelsFromForm;
 $("stApi").onchange = () => { if ($("stApi").value === "ollama" && /:1234|:8080|:8000/.test($("stEndpoint").value)) $("stEndpoint").value = DEFAULTS.endpoint; };
 $("btnTestLLM").onclick = testGeneration;
+$("btnDevSend").onclick = sendDeviceConfig;
+$("btnDevPing").onclick = () => pingTest(20);
 $("btnClearLog").onclick = () => { if (confirm("Delete all log records stored in this browser? Export first if you need them.")) { S.log = []; store.set("cdt_log", []); $("logInfo").textContent = "Log cleared."; } };
 document.querySelectorAll(".exportJson").forEach((b) => (b.onclick = exportJson));
 document.querySelectorAll(".exportCsv").forEach((b) => (b.onclick = exportCsv));

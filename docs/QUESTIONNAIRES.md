@@ -1,0 +1,160 @@
+# Questionnaire Packet: What We Ask, and Why
+
+> Every question a participant answers, in the order they see it, with its source.
+> Instruments were checked against the original documents on 19 Nov 2026 (sources at the end).
+> Measured questions = validated scales (LCQ-6, SUS, NASA-TLX) + one performance item (explain the bug).
+> Nothing here may be changed during data collection. If wording changes, the version and date change too.
+
+**Order in one session (~50 min):** consent → background (B) → practice task (not measured) → for each of the 3 measured tasks: confidence (P) → task (10 min) → post-task questionnaire: explanation (E), autonomy support (LCQ-6), usability (SUS), workload (TLX) → debrief.
+
+---
+
+## B. Background (once, before the practice; descriptive only)
+
+Used **only to describe the sample** in the report ("participants had taken on average … courses"). They are not outcome measures and support no claim. No names, student numbers, grades or other sensitive data.
+
+| # | Question | Answer options |
+|---|---|---|
+| B1 | Which programming courses have you completed? | IF100 · CS201 · CS204 · other: ___ |
+| B2 | How many months have you been programming in Python? | number |
+| B3 | How often do you use AI assistants (ChatGPT, Copilot, …) when your code does not work? | never · rarely · sometimes · often · almost always |
+| B4 | Which language do you prefer for questionnaires? | English · Türkçe (see §T) |
+
+*Status: on paper or in the consent form for now; not yet in the app.*
+
+---
+
+## P. Before each task: confidence (policy input, not an outcome)
+
+> How confident are you that you can fix this bug **without any help**?
+> 1 = not at all … 5 = completely
+
+A single item that feeds the calibration policy (also adjustable with the dial on the device). **It is not a scale and is never tested as an outcome.**
+
+---
+
+## E. After each task: explain the bug (performance measure)
+
+> In your own words: what was wrong in the code, and why did it give the wrong result?
+
+Scored afterwards by **two raters who do not know the condition**:
+
+| Score | Meaning |
+|---|---|
+| 0 | No answer, "I don't know", or the wrong cause |
+| 1 | Right location or symptom, but the cause is missing or unclear |
+| 2 | Right cause **and** why it produced the wrong result |
+
+Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). Disagreements are resolved by discussion, and the agreed score is analysed. P5 writes 2 example answers per score per task before data collection.
+
+---
+
+## LCQ-6. After each task: perceived autonomy support from the AI tutor
+
+**Source:** Learning Climate Questionnaire, short form, Williams & Deci (1996). Official form: Center for Self-Determination Theory. The short form is items 1, 2, 4, 7, 10 and 14 of the 15-item LCQ.
+**Why this one:** our hypothesis H3 is about whether the help *respects and supports the learner's autonomy*, which is exactly what the LCQ measures ("perceived autonomy support"). The official form explicitly allows adapting the wording to "the particular situation being studied".
+**Scale:** 7 points, 1 = strongly disagree, 4 = neutral, 7 = strongly agree. **Score:** the mean of the 6 items (no reverse items in the short form). Higher = more perceived autonomy support.
+
+**Our adaptation** (only "my instructor" → "the AI tutor" and "the course" → "this task"):
+
+> These questions are about your experience with the AI tutor (the help you could get) in the task you just finished. Your responses are confidential. Please be honest and candid.
+
+| # (LCQ) | Original item (official form, verbatim) | Our wording |
+|---|---|---|
+| 1 | I feel that my instructor provides me choices and options. | I feel that the AI tutor provides me choices and options. |
+| 2 | I feel understood by my instructor. | I feel understood by the AI tutor. |
+| 4 | My instructor conveyed confidence in my ability to do well in the course. | The AI tutor conveyed confidence in my ability to do well in this task. |
+| 7 | My instructor encouraged me to ask questions. | The AI tutor encouraged me to ask questions. |
+| 10 | My instructor listens to how I would like to do things. | The AI tutor listens to how I would like to do things. |
+| 14 | My instructor tries to understand how I see things before suggesting a new way to do things. | The AI tutor tries to understand how I see things before suggesting a new way to do things. |
+
+**Reliability evidence and what we still need**
+- Secondary summaries report α ≈ .82–.92 for the LCQ. **We have not yet read the α in the primary papers** (Williams & Deci 1996, *JPSP* 70, 767–779; Black & Deci 2000, *Science Education* 84, 740–756). P4 gets them through the SU library and writes the exact value here: α = ___ (source ___, n = ___, population ___).
+- An item-response-theory study of the short form (*Motivation and Emotion*, 2018) found **item 4** weak. We keep the official 6 items and report α both with and without item 4 (`analysis/analyze.py` does this).
+- The wording is adapted from an instructor to an AI tutor, so **our own α decides** whether the scores can be interpreted (α ≥ .70).
+- Pilot (Week 9, 3–5 students): ask whether "the AI tutor" and each item make sense after a debugging task. Items that cannot be answered in condition A (full answer) are expected; this does not need changing, because a low score there *is* the effect we predict.
+
+*Status: **in the app** (`AUT_SCALE` in `demo/app.html`, id `LCQ-6-adapted`).*
+
+---
+
+## SUS. After each task: usability (System Usability Scale)
+
+**Source:** Brooke (1996). **Reliability:** α = .91 over 2,324 surveys (Bangor, Kortum & Miller, 2008). Turkish SUS-TR: α = .84, n = 324 undergraduates at a Turkish university, two-factor structure (positive items α = .769, negative items α = .805) (Demirkol & Şeneler, 2018).
+**Scale:** 1 = strongly disagree … 5 = strongly agree. **Score:** odd items x − 1, even items 5 − x, sum × 2.5 → 0–100.
+
+> "The system" = the help you used in this task: the device and the help panel.
+
+| # | Item (Brooke 1996) |
+|---|---|
+| 1 | I think that I would like to use this system frequently. |
+| 2 | I found the system unnecessarily complex. |
+| 3 | I thought the system was easy to use. |
+| 4 | I think that I would need the support of a technical person to be able to use this system. |
+| 5 | I found the various functions in this system were well integrated. |
+| 6 | I thought there was too much inconsistency in this system. |
+| 7 | I would imagine that most people would learn to use this system very quickly. |
+| 8 | I found the system very cumbersome to use. |
+| 9 | I felt very confident using the system. |
+| 10 | I needed to learn a lot of things before I could get going with this system. |
+
+*Status: **in the app**.*
+
+---
+
+## TLX. After each task: workload (Raw NASA-TLX)
+
+**Source:** Hart & Staveland (1988); the unweighted ("raw") version: Hart (2006). Wording from the NASA TLX paper-and-pencil form. **Scale:** 0–100 in steps of 5 (21 marks). **Score:** the mean of the six subscales (performance is rated *perfect → failure*, so higher = worse on all six).
+
+| Subscale | Question | Low end | High end |
+|---|---|---|---|
+| Mental demand | How mentally demanding was the task? | Very low | Very high |
+| Physical demand | How physically demanding was the task? | Very low | Very high |
+| Temporal demand | How hurried or rushed was the pace of the task? | Very low | Very high |
+| Performance | How successful were you in accomplishing what you were asked to do? | Perfect | Failure |
+| Effort | How hard did you have to work to accomplish your level of performance? | Very low | Very high |
+| Frustration | How insecure, discouraged, irritated, stressed, and annoyed were you? | Very low | Very high |
+
+**Reliability evidence:** TLX is usually validated through sensitivity and test–retest rather than α. Example: two-week test–retest ICC = .71–.81 in older adults (Brain Sciences, 2020). P4 adds the reliability evidence from Hart & Staveland (1988). We report α in our data as an internal-consistency check.
+
+*Status: **in the app** (wording aligned with the paper form on 19 Nov).*
+
+---
+
+## T. Turkish version (only if a participant asks for it)
+
+- **SUS:** use the published SUS-TR (Demirkol & Şeneler, 2018, Appendix A2), 1 = Hiç katılmıyorum … 5 = Tamamen katılıyorum:
+  1. Bu sistemi sıklıkla kullanmak isteyeceğimi düşünüyorum.
+  2. Bu sistemi gereksiz bir şekilde karmaşık buldum.
+  3. Bu sistemin kullanımının kolay olduğunu düşündüm.
+  4. Bu sistemi kullanabilmek için daha teknik bir kişinin desteğine ihtiyaç duyacağımı düşünüyorum.
+  5. Bu sistemdeki çeşitli fonksiyonları iyi entegre edilmiş buldum.
+  6. Bu sistemde çok fazla tutarsızlık olduğunu düşündüm.
+  7. Birçok insanın bu sistemi kullanmayı çok çabuk öğreneceğini sanıyorum.
+  8. Bu sistemin kullanımını çok elverişsiz buldum.
+  9. Bu sistemi kullanırken kendimden çok emin hissettim.
+  10. Bu sistemde bir şeyler yapabilmek için öncelikle bir çok şey öğrenmem gerekti.
+- **LCQ and NASA-TLX:** search TOAD (<https://toad.halileksi.net/>) for a published Turkish adaptation. **If none is found, run the session in English.** Never use our own translation for a measured scale.
+- Record the language in the log, and analyse the Turkish sessions separately if there are more than a few.
+
+---
+
+## Rejected instruments (and why), for the report
+
+| Instrument | Why not |
+|---|---|
+| Our 3 self-written autonomy items | Not validated (the instructor's rule). Replaced by LCQ-6 |
+| TENS-Interface autonomy (Peters, Calvo & Ryan 2018; Burnell et al. 2023, α > .75) | Good fit, but the full item list is only available through the METUX request form, and it measures autonomy *in using an interface* rather than support from a tutor. Second choice if LCQ-6 fails the pilot |
+| IMI Perceived Choice (McAuley et al. 1989) | Measures choice about *doing the activity*; the task is assigned, so it does not vary by condition |
+| Trust in Automation (Jian et al. 2000) | Trust is not in our hypotheses; it would only add length |
+
+---
+
+## Sources checked
+
+- LCQ official form, 15 items, short-form numbering, scoring: [selfdeterminationtheory.org PDF](https://selfdeterminationtheory.org/wp-content/uploads/2022/02/PAS_LCQ_6and15.pdf), [LCQ page](https://selfdeterminationtheory.org/learning-climate-questionnaire/) (academic use permitted after accepting the terms)
+- LCQ item 4 (IRT study): [Motivation and Emotion, 2018](https://link.springer.com/10.1007/s11031-018-9704-4)
+- SUS-TR full text (α, sample, factors, Turkish items): Demirkol, D., & Şeneler, Ç. (2018). *Uşak Üniversitesi Sosyal Bilimler Dergisi, 11*(3), 237–253. doi:10.29217/uujss.495 · [DergiPark](https://dergipark.org.tr/en/pub/usaksosbil/article/480920)
+- SUS α = .91, n = 2,324: Bangor, Kortum & Miller (2008), *IJHCI 24*(6), 574–594; the 2008 dataset is also described in [Bangor, Kortum & Miller 2009, *JUS*](https://uxpajournal.org/wp-content/uploads/sites/7/pdf/JUS_Bangor_May2009.pdf)
+- TENS / METUX: Burnell, Peters, Ryan & Calvo (2023), *Front. Psychol. 14*:1092288, [full text](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2023.1092288/full)
+- NASA-TLX test–retest: [Brain Sciences 2020 (via OUCI)](https://ouci.dntb.gov.ua/works/4ORJ0VN7); paper form: [NASA TLX](https://en.wikipedia.com/wiki/NASA-TLX), [NASA NTRS report](https://ntrs.nasa.gov/api/citations/20110014454/downloads/20110014454.pdf)

@@ -1,0 +1,238 @@
+# Evaluation Protocol v2: Calibrated AI Feedback
+
+> Updated 19 Nov 2026 after the instructor's announcements (`teacher_notes.txt`).
+> Replaces section 6 of `PP1_SPRINT.md` and the measures line in `PLAN.md`.
+> **Rule from now on:** every claim on a slide points to a row in §1, every measure to a row in §3, and every test to a rule in §4.
+
+---
+
+## 0. What the instructor asked, and what we changed
+
+| Instructor's point | What it means for us | Change | Where |
+|---|---|---|---|
+| Use **validated scales** from published research, not questionnaires based on our own assumptions | Our 3 "autonomy" items are self-written, so they cannot support a claim | Autonomy items **replaced by LCQ-6** (§3.2, `docs/QUESTIONNAIRES.md`). **SUS added.** NASA-TLX documented with its source | `demo/app.html`, §3 |
+| Read the **original validation paper**: α, factor structure, population, scoring | We must cite the reported reliability for each scale, not just the name | Instrument table with the source, population, scoring and α for each scale (§3) | §3 |
+| **A scale validated elsewhere is not automatically reliable in our study**: compute α on our data | We need α per condition from our own data | `analysis/analyze.py` reports Cronbach's α per scale and per condition, and flags α < .70 | §3.4, `analysis/` |
+| Use the **flowchart** to pick the statistical test; focus on **p < .05** | Choose the test for each measure before collecting data | Decision rules fixed in advance (§4), implemented in `analysis/analyze.py` | §4 |
+| **Failing to reject H0 does not show H0 is true** | Our PP1 hypothesis "calibrated ≥ full answer on success" is a *no-difference* claim, and a non-significant test cannot support it | H1 reworded; non-significant results are written up as "no evidence of a difference" (§2) | §2 |
+| Every observation and claim needs **sources, evidence or a V&V method** | Several PP1 statements had no source | Claim → evidence table; claims without evidence are dropped or become hypotheses (§1) | §1 |
+| Be able to **defend everything** on the slides | Every member must be able to answer method questions | Q&A preparation list (§6) | §6 |
+| **Hardware must play an active, real-time role**; the jury may ask us to change the interaction or the signal behaviour / protocol live | In the old design the device was mostly a remote control | Firmware v2: the device owns the help state, refuses offers, encodes the level in vibration, can be reconfigured live (3 ways), can switch transport live, and acknowledges every command so we can measure latency (§5) | `firmware/calibrated_device/`, `demo/` |
+
+---
+
+## 1. Claims and their evidence
+
+Status: **S** = supported by a source · **O** = needs our own data (interviews or verification test) · **H** = this is a hypothesis we test, not a claim · **✗** = drop it from the slides.
+
+| # | Claim (as we would say it) | Evidence | Status |
+|---|---|---|---|
+| C1 | Novice programmers use AI code assistants while learning and debugging | Kazemitabaar et al. (2023); Prather et al. (2023); our interviews (pending) | S + O |
+| C2 | Unrestricted, answer-giving AI help can improve practice performance but harm learning once the help is removed | Bastani et al. (2025): the unrestricted GPT-4 group did better during practice and worse on the later exam; the tutor-style version with guardrails mostly removed that harm. *This was in high-school maths:* for programming, it is our hypothesis H2, not a fact | S (other domain) → H |
+| C3 | Learners often do not use help well (they avoid it or abuse it) | Aleven et al. (2003); Aleven et al. (2016) | S |
+| C4 | Systems with guardrails that withhold the solution already exist, but their help depth is fixed | Liffiton et al. (2023) CodeHelp; Kazemitabaar et al. (2024) CodeAid; Liu et al. (2024) CS50 Duck | S (check each system's paper for "fixed depth" before saying it) |
+| C5 | How much help is right depends on the learner's current level | Scaffolding (Wood, Bruner & Ross, 1976); expertise reversal effect (Kalyuga et al., 2003) | S |
+| C6 | Interruptions at bad moments hurt the task; letting the user negotiate *when* to be interrupted helps | Adamczyk & Bailey (2004); McFarlane (2002) | S → design rationale for offers + Defer/Silence |
+| C7 | Vibration patterns can carry structured information without visual attention | Brewster & Brown (2004), tactons | S + **O: verification V3** (§5.3) |
+| C8 | The device responds "immediately" | Response-time limits: ~0.1 s feels instantaneous, ~1 s keeps the flow of thought (Miller, 1968; Nielsen, 1993) | **O: verification V1** (measured latency) |
+| C9 | Calibrated help increases perceived autonomy | — | **H3** (tested, not claimed) |
+| C10 | Students want a physical button to control AI help | No source yet | ✗ until interviews support it; then report it as "n of 5 interviewees said …" |
+| C11 | "Students skip the reasoning when given the full answer" | Partly C2; direct evidence for novice programmers is weak | Soften to C2's wording, or ✗ |
+
+> **Before any reference goes on a slide or into the report**, the owner checks it in Google Scholar (authors, year, venue) and reads at least the abstract and the relevant result. The reference list in §7 was assembled from memory and needs this check.
+
+---
+
+## 2. Research question and hypotheses (fixed before data collection)
+
+**RQ.** For first-year students debugging short Python programs, how does **calibrated** AI feedback (help depth adapts to stated confidence and recent actions, controlled through a physical Request / Defer / Silence device) compare with **full-answer** (A) and **hint-only** (B) feedback, in terms of debugging success, understanding of the bug, perceived autonomy, time, usability and workload?
+
+| | Hypothesis (H₁) | H₀ | Measure | Test (§4) |
+|---|---|---|---|---|
+| **H1** | Success rates differ between conditions | No difference in success rate | Tests pass within 10 min (0/1) | Cochran's Q → exact McNemar |
+| **H2** | C yields better bug explanations than A | No difference between C and A | Explain-the-bug rubric 0–2, two raters | Friedman/RM-ANOVA path → C vs A |
+| **H3** | C yields higher perceived autonomy (support) than A | No difference between C and A | Validated scale (§3.2) | RM-ANOVA or Friedman → C vs A |
+| **H4** | C is faster than B | No difference between C and B | Time to fix (s), unsolved = 600 | RM-ANOVA or Friedman → C vs B |
+| Secondary | Usability and workload differ between conditions (two-sided, exploratory) | No difference | SUS; Raw TLX | same path |
+
+**Why H1 changed.** In PP1 we wrote "calibrated ≥ full answer on success". That is a claim of *no worse*, and a non-significant test cannot support it: it only shows we lacked the evidence to find a difference. A real non-inferiority test (TOST, Lakens 2017) needs a margin chosen in advance and far more than 24 participants. So we test H1 two-sided, report the 95% CI of the C−A difference, and say "C was not shown to be worse/better", never "C is as good as A".
+
+**Write-up rule.** Report every test in this table, significant or not. Discuss significant effects with effect sizes. For non-significant effects write "we found no evidence of a difference (p = …)".
+
+---
+
+## 3. Measurement instruments
+
+### 3.1 Instrument table
+
+| Construct | Instrument | Source | Items / scale | Scoring | Reliability in the source | Why this one | Status |
+|---|---|---|---|---|---|---|---|
+| Usability of the help (device + panel) | **System Usability Scale (SUS)** | Brooke (1996) | 10 items, 1–5 | Odd: x−1, even: 5−x, sum × 2.5 → 0–100 | α = .91 (Bangor, Kortum & Miller, 2008; large multi-study sample). Turkish SUS-TR: α = .84, n = 324 undergraduates, two factors (positive .769, negative .805) (Demirkol & Şeneler, 2018; checked in the full text) | Most-used standardized usability scale, short, sensitive in within-subjects comparisons | **In the app** (after each task) |
+| Workload | **Raw NASA-TLX** | Hart & Staveland (1988); raw (unweighted) version: Hart (2006) | 6 subscales, 0–100 | Mean of the six | TLX is usually validated through sensitivity and test–retest, not α (e.g. two-week ICC .71–.81 in older adults, Brain Sciences 2020); P4 adds the evidence from Hart & Staveland (1988) | Standard workload measure; tells us whether hint-only costs more effort | **In the app**, wording from the NASA paper-and-pencil form |
+| Perceived autonomy support from the tutor | **LCQ-6** (Learning Climate Questionnaire, short form), adapted "my instructor" → "the AI tutor" | Williams & Deci (1996); official CSDT form | 6 items (LCQ 1, 2, 4, 7, 10, 14), 1–7 (4 = neutral) | Mean of the 6 | Secondary sources: α ≈ .82–.92; **primary α still to read** (Williams & Deci 1996; Black & Deci 2000) | Measures exactly what H3 is about; short; the form allows adapting the wording | **In the app** (`LCQ-6-adapted`) |
+| Understanding of the bug | Explain-the-bug answer, rubric 0 = wrong/none, 1 = partly right, 2 = right cause + why | Our rubric, so its reliability comes from **inter-rater agreement**, not from a paper | 1 open answer per task | Two raters blind to condition; quadratic-weighted Cohen's κ; disagreements resolved by discussion | Target κ ≥ .61 (substantial, Landis & Koch 1977) | A performance measure, not a self-report | Rubric text to write (P5) |
+| Behaviour | App log | — | Success, time, hint levels, requests, defers, silences, offers accepted / blocked | Automatic | — | Objective; no self-report bias | **In the app** |
+| Confidence (policy input) | Single item, 1–5 | — | 1 item | — | Not a scale; **not an outcome**, never tested | Feeds the calibration policy | In the app |
+
+### 3.2 Autonomy: why LCQ-6 (decided 19 Nov; full wording in `docs/QUESTIONNAIRES.md`)
+
+Our three self-written items ("I decided when and how much help I received" …) have been **removed**. The LCQ-6 items were copied from the official form and only the referent was changed.
+
+| Candidate | What it measures | Evidence found so far | Fit | Risk |
+|---|---|---|---|---|
+| **Learning Climate Questionnaire, short form (LCQ-6)**, Williams & Deci (1996); items 1, 2, 4, 7, 10, 14 of the 15-item LCQ | Perceived **autonomy support** from an instructor | Official SDT form describes the 6-item version; secondary sources report α ≈ .82–.92 for the LCQ; an IRT study (Motivation and Emotion, 2018) found item 4 weak | Good: "the help system" in place of "my instructor" asks whether the help respected the learner's autonomy | Changing the wording is an adaptation, so our own α matters; check item 4 |
+| **TENS-Interface, autonomy subscale**, Peters, Calvo & Ryan (2018); validation in Burnell et al. (2023) | Autonomy experienced *while using a technology's interface* | Burnell et al. (2023): α > .75 for the subscales in Study 1 (exceptions: autonomy *frustration* in the behaviour and task spheres, .66 / .69) and > .75 in Study 2 (N = 1,221) | Very good: made for technology use | The full item list is only available through the METUX request form, and it measures autonomy *in using an interface*, not support from a tutor. **Second choice** if LCQ-6 fails the pilot |
+| IMI **Perceived Choice** subscale, McAuley, Duncan & Tammen (1989) | Choice about *doing the activity* | Widely used SDT instrument | Weak: the task is assigned in our study, so choice about doing it does not vary by condition | Measures the wrong thing |
+
+**Decision: LCQ-6**, because it measures the construct of H3 (did the help support the learner's autonomy?), the item list and scoring are public, and academic use is permitted. Remaining steps:
+1. ~~Get the official form and paste the adapted items into the app~~ (done 19 Nov, items verified against the official PDF).
+2. P4: read the α, population and response scale in Williams & Deci (1996) and Black & Deci (2000) through the SU library, and fill in `docs/QUESTIONNAIRES.md`.
+3. Rename H3's construct to "perceived autonomy support" on the slides.
+4. Pilot with 3–5 students (Week 9) and check that the wording is understood.
+5. Item 4 was weak in an IRT study (Motivation and Emotion, 2018), so `analyze.py` also reports α without item 4. The hypothesis test uses all 6 official items.
+
+### 3.3 Language
+
+Sessions run in English (English-medium university). If a participant prefers Turkish, use **only** a published Turkish adaptation (search TOAD: <https://toad.halileksi.net/>, e.g. SUS-TR), never our own translation, and record the language in the log.
+
+### 3.4 Reliability in our data
+
+`analysis/analyze.py` prints α per scale and per condition. Report it in this form:
+
+> The System Usability Scale had a Cronbach's α of .91 in its original evaluation (Bangor et al., 2008) and α = .xx / .xx / .xx in our study (conditions A / B / C), indicating … internal consistency.
+
+If α < .70 in our data, say so and treat that scale's comparisons as exploratory.
+
+---
+
+## 4. Statistical analysis plan
+
+**Design.** One within-subjects factor (condition: A, B, C). Task order and the task-condition pairing are counterbalanced with the 6 orders in `ORDERS` (one complete set per 6 participants). α = .05, two-sided. Pairwise comparisons are Holm-corrected.
+
+**Sample size.** A-priori power for a one-way repeated-measures ANOVA, 3 levels, ρ = .5 (`python analysis/analyze.py --power`, same model as G*Power 3):
+
+| n | power, f = .25 (medium) | power, f = .40 (large) |
+|---|---|---|
+| 24 | .74 | .99 |
+| 28 | .81 | 1.00 |
+| 30 | .84 | 1.00 |
+
+→ **Target 30 participants** (a multiple of 6, power ≥ .80 for a medium effect). 24 is the minimum. If we only reach 24, report that the study had .74 power for a medium effect.
+
+**Decision rules** (check them against the instructor's flowchart PDF before data collection; P4 signs off):
+
+```
+Outcome type?
+├── binary (task success) ── Cochran's Q ──(p < .05)──> pairwise exact McNemar, Holm
+└── continuous / scale score (time, SUS, TLX, autonomy, rubric)
+      Shapiro-Wilk on the model residuals (+ Q-Q plot)
+      ├── normal ───> one-way RM-ANOVA
+      │                Mauchly p < .05 → Greenhouse-Geisser correction
+      │                (p < .05) → paired t-tests, Holm, Cohen's dz; report partial η²
+      └── not normal ─> Friedman ──(p < .05)──> Wilcoxon signed-rank, Holm, rank-biserial r; report Kendall's W
+```
+
+**Other fixed choices**
+- *Unsolved tasks:* time = 600 s (censored). Say this in the report.
+- *Missing data:* a participant missing a condition is excluded from that measure (listwise); report how many.
+- *Exclusions, decided now:* only technical failures (device or app down > 30 s, crash) or withdrawal. No outlier removal based on the results.
+- *Order effect check:* Friedman on time by position (1st/2nd/3rd).
+- *Rubric:* weighted κ on all answers before the scores are analysed.
+
+**Tooling.** `analysis/analyze.py LOG.json [--rubric rubric.csv]` produces the full report. It has been checked on synthetic data (`analysis/make_synthetic_log.py`, IDs `SYN..`, stamped "SYNTHETIC").
+
+---
+
+## 5. Hardware: active role, real-time response, verification
+
+### 5.1 What the device now does (`firmware/calibrated_device`, protocol v2)
+
+| Role | Behaviour | Why it is not "a passive input device" |
+|---|---|---|
+| **Owns the help state** | Silence on/off and the Defer timer live on the ESP32; the LED changes instantly, without the laptop. The app follows the device's reported state and adopts it after a reconnect | The learner's decision is stored and enforced in the hardware |
+| **Filters the AI** | An offer that arrives while deferred or silenced is refused by the device (`offer_blocked`), and the app drops it | The hardware decides whether the AI may interrupt |
+| **Encodes help depth in touch** | L1 = 1 pulse … L4 = 4 pulses; yellow "breathing" LED while an offer waits | Information goes out through the hardware, not only in |
+| **Senses continuously** | Confidence dial (potentiometer), stable for 250 ms before it is sent | Analog input feeds the calibration policy |
+| **Reconfigurable live** | From the app (Settings → Device), from the serial console (`set vib_ms 600`, `set defer_s 10`, `set pattern single`), or on the device itself (hold DEFER + SILENCE for 2 s → next haptic pattern); every change is confirmed back | The jury can change the signal behaviour during the demo |
+| **Switchable transport** | Wi-Fi WebSocket ↔ USB serial (`transport serial`, needs `demo/serial_bridge.py`) | The protocol itself can be changed live |
+| **Measurable** | Every command carries an id and is acknowledged; Settings → *Latency test* reports median / 95th percentile round trip | Evidence for C8 |
+
+### 5.2 Live demo script: what we do if the jury says…
+
+| Jury asks | We do | They see |
+|---|---|---|
+| "Make the vibration longer / stronger" | Settings → Device → pulse length 600 ms → *Send* (or `set vib_ms 600` in the serial console) | The device buzzes the new pattern once to confirm; the app shows "Device now runs …" |
+| "Use light only" | Hold DEFER + SILENCE for 2 s on the device | Purple flash; app shows "Device changed its own signal behaviour" |
+| "Change the protocol / unplug Wi-Fi" | `transport serial` (or select USB serial) + run `serial_bridge.py` | The same task continues over USB; events keep their sequence numbers |
+| "Make Defer 10 seconds" | Set defer to 10 s, press DEFER | Dim green LED for 10 s, then the device reports the end and offers can return |
+| "Silence it, then let the AI try to interrupt" | Press SILENCE, trigger three failed runs | The device refuses the offer: no vibration, nothing on screen, `offer_blocked` in the log |
+| "Is it really real time?" | Settings → *Latency test (20 pings)* | Median / 95th percentile round trip in ms |
+
+During **measured study sessions** the configuration stays at the defaults (pulses, 300 ms, defer 120 s) so conditions stay comparable; every change is logged as `device_config`.
+
+### 5.3 Verification tests (run on the real board in Week 9; results go on the PP2 slides)
+
+| ID | What | Procedure | Pass criterion |
+|---|---|---|---|
+| V1 | Latency | 100 pings over the study hotspot (Latency test ×5); plus 20 button presses filmed at 240 fps (press → screen change) | Round trip p95 < 200 ms; every press → screen < 1 s (C8) |
+| V2 | Debounce | 50 presses per button, compare with the `seq` numbers in the log | Exactly 50 events per button, no doubles |
+| V3 | Tacton recognition | 5 pilot users, eyes on the code, 20 random offers L1–L4; they say the level | ≥ 90% correct. If not: reduce to 2 patterns (that change is a documented **design iteration**) |
+| V4 | State consistency | 30 scripted Silence / Defer / offer sequences with `fake_esp32.py`, 10 by hand on the board | App and device agree after every step (the automated browser test already passes 20/20 checks with the simulator) |
+| V5 | Transport failover | Switch ws → serial → ws in the middle of a task | No lost events (continuous `seq`), task continues |
+
+---
+
+## 6. Defend what you present (every member)
+
+Each member should be able to answer these without notes:
+
+1. Why within-subjects, and what does the Latin square protect against?
+2. What does p < .05 mean, and what does p = .30 **not** mean?
+3. Why Holm, and why only after a significant omnibus test?
+4. Why Friedman instead of RM-ANOVA for some measures? What is sphericity?
+5. Why is α ≥ .70 the usual threshold, and why is a validated scale not automatically reliable in our data?
+6. Why SUS and NASA-TLX, and what does each one **not** measure?
+7. Why do we need two raters for the explanations? What is κ?
+8. What does the device do that on-screen buttons cannot? Name the evidence (C6, C7, V3).
+9. What happens if Wi-Fi drops mid-task? (Device keeps state → reconnect → app adopts it; serial fallback.)
+10. Why 30 participants? What power do we have with 24?
+11. Why was H1 rewritten?
+
+---
+
+## 7. References (check each one before use, see §1)
+
+- Adamczyk, P. D., & Bailey, B. P. (2004). If not now, when? The effects of interruption at different moments within task execution. *CHI 2004*.
+- Aleven, V., Stahl, E., Schworm, S., Fischer, F., & Wallace, R. (2003). Help seeking and help design in interactive learning environments. *Review of Educational Research, 73*(3).
+- Aleven, V., Roll, I., McLaren, B. M., & Koedinger, K. R. (2016). Help helps, but only so much: Research on help seeking with intelligent tutoring systems. *IJAIED, 26*.
+- Bangor, A., Kortum, P. T., & Miller, J. T. (2008). An empirical evaluation of the System Usability Scale. *IJHCI, 24*(6), 574–594.
+- Black, A. E., & Deci, E. L. (2000). The effects of instructors' autonomy support and students' autonomous motivation on learning organic chemistry: A self-determination theory perspective. *Science Education, 84*, 740–756.
+- Bastani, H., et al. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. *PNAS*.
+- Brewster, S., & Brown, L. M. (2004). Tactons: Structured tactile messages for non-visual information display. *AUIC 2004*.
+- Brooke, J. (1996). SUS: A "quick and dirty" usability scale. In *Usability Evaluation in Industry*.
+- Burnell, R., Peters, D., Ryan, R. M., & Calvo, R. A. (2023). Technology evaluations are associated with psychological need satisfaction across different spheres of experience: an application of the METUX scales. *Frontiers in Psychology, 14*, 1092288. doi:10.3389/fpsyg.2023.1092288
+- Cohen, J. (1968). Weighted kappa. *Psychological Bulletin, 70*(4).
+- Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. *Psychometrika, 16*.
+- Demirkol, D., & Şeneler, Ç. (2018). A Turkish translation of the System Usability Scale: The SUS-TR. *Uşak Üniversitesi Sosyal Bilimler Dergisi, 11*(3), 237–253. doi:10.29217/uujss.495
+- Faul, F., Erdfelder, E., Lang, A.-G., & Buchner, A. (2007). G*Power 3. *Behavior Research Methods, 39*.
+- Hart, S. G., & Staveland, L. E. (1988). Development of NASA-TLX. In *Human Mental Workload*.
+- Hart, S. G. (2006). NASA-Task Load Index (NASA-TLX); 20 years later. *HFES Annual Meeting*.
+- Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics, 6*.
+- Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. *Educational Psychologist, 38*(1).
+- Kazemitabaar, M., et al. (2023). Studying the effect of AI code generators on supporting novice learners in introductory programming. *CHI 2023*.
+- Kazemitabaar, M., et al. (2024). CodeAid: Evaluating a classroom deployment of an LLM-based programming assistant. *CHI 2024*.
+- Lakens, D. (2017). Equivalence tests. *Social Psychological and Personality Science, 8*(4).
+- Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics, 33*.
+- Liffiton, M., Sheese, B., Savelka, J., & Denny, P. (2023). CodeHelp: Using large language models with guardrails for scalable support in programming classes. *Koli Calling 2023*.
+- Liu, R., et al. (2024). Teaching CS50 with AI. *SIGCSE 2024*.
+- McAuley, E., Duncan, T., & Tammen, V. V. (1989). Psychometric properties of the Intrinsic Motivation Inventory. *Research Quarterly for Exercise and Sport, 60*.
+- McFarlane, D. C. (2002). Comparison of four primary methods for coordinating the interruption of people in human-computer interaction. *Human-Computer Interaction, 17*(1).
+- Miller, R. B. (1968). Response time in man-computer conversational transactions. *AFIPS Fall Joint Computer Conference*.
+- Nielsen, J. (1993). *Usability Engineering*, ch. 5 (response times).
+- Nunnally, J. C. (1978). *Psychometric Theory* (2nd ed.).
+- Peters, D., Calvo, R. A., & Ryan, R. M. (2018). Designing for motivation, engagement and wellbeing in digital experience. *Frontiers in Psychology, 9*.
+- Prather, J., et al. (2023). "It's weird that it produces something": Novices' interactions with AI code generators. *ACM TOCHI*.
+- Williams, G. C., & Deci, E. L. (1996). Internalization of biopsychosocial values by medical students. *Journal of Personality and Social Psychology, 70*, 767–779.
+- Wood, D., Bruner, J. S., & Ross, G. (1976). The role of tutoring in problem solving. *Journal of Child Psychology and Psychiatry, 17*.
+
+Web sources used for §3.2: [LCQ official form](https://selfdeterminationtheory.org/learning-climate-questionnaire/), [METUX / TENS scales](https://selfdeterminationtheory.org/metux-scales/), [Burnell et al. 2023](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2023.1092288/pdf), [SUS-TR (DergiPark)](https://dergipark.org.tr/en/pub/usaksosbil/article/480920).

@@ -127,13 +127,15 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
   <header>
     <span class="eyebrow">CS 449/549 · Topic 2 · Team roadmap</span>
     <h1>Calibrated AI Feedback for Novice Programmers</h1>
-    <p class="lede">Where the project stands on 11 November 2026 (Week 7), what each person does until Week 14, and how the ESP32 earns its place in the design.</p>
+    <p class="lede">Where the project stands on 19 November 2026 (Week 8, after the instructor's new notes), what each person does until Week 14, and how the ESP32 earns its place in the design.</p>
     <div class="status-row">
-      <span class="pill crit">PP1 this week · 7%</span>
+      <span class="pill accent">PP1 done · PP2 in Week 10</span>
+      <span class="pill warn">LCQ-6 in app · primary α still to read</span>
       <span class="pill warn">Interviews not done yet</span>
       <span class="pill warn">Ethics confirmation pending</span>
       <span class="pill ok">Working prototype with live local LLM</span>
       <span class="pill ok">10 pre-review issues fixed</span>
+      <span class="pill ok">Firmware v2 + analysis pipeline ready (simulator-tested)</span>
     </div>
   </header>
 
@@ -157,7 +159,7 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
           <dt>Request</dt><dd>Next help level. The learner decides when help comes.</dd>
           <dt>Defer</dt><dd>Not now. No offers for 2 minutes.</dd>
           <dt>Silence</dt><dd>Stop offers until pressed again. Request still works.</dd>
-          <dt>Confidence</dt><dd>Turn a dial 1–5 at any time; the policy adapts. <span class="planned">planned: potentiometer</span></dd>
+          <dt>Confidence</dt><dd>Turn a dial 1–5 at any time; the policy adapts. <span class="planned">firmware v2 ready</span></dd>
         </dl>
       </div>
       <div class="mid">WebSocket<br>⇄<br>policy</div>
@@ -171,7 +173,7 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
         </dl>
       </div>
     </div>
-    <p class="muted">In study sessions the app hides its on-screen help buttons while the ESP32 is connected (keyboard Alt+1/2/3 stays as backup), so the device really mediates the interaction. The app already accepts the confidence event; the dial needs firmware in Week 9.</p>
+    <p class="muted">In study sessions the app hides its on-screen help buttons while the ESP32 is connected (keyboard Alt+1/2/3 stays as backup), so the device really mediates the interaction. Firmware v2 makes the device active: it keeps the Silence/Defer state itself, refuses AI offers the learner has deferred or silenced, signals the hint level as 1–4 pulses, and its signal behaviour can be changed live from the app, the serial console or the device itself (docs/EVALUATION_PROTOCOL.md §5).</p>
   </section>
 
   <section aria-labelledby="plan-h">
@@ -187,7 +189,7 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
     </div>
     <div class="weeks" id="weeks">
 
-      <div class="week current">
+      <div class="week">
         <div class="wk"><b>Week 7</b><span class="dates">Nov 9–13</span><span class="milestone">PP1 · 7%</span></div>
         <ul class="tasks">
           <li class="task" data-owner="all"><span class="st done">done</span><span class="t">Repo, plan, sprint plan, 12-slide PP1 deck<small>docs/PP1_Calibrated_AI_Feedback.pptx, PP1_SPRINT.md</small></span><span class="own">Team</span></li>
@@ -202,11 +204,17 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
         </ul>
       </div>
 
-      <div class="week">
+      <div class="week current">
         <div class="wk"><b>Week 8</b><span class="dates">Nov 16–20</span><span class="milestone">midterm · keep light</span></div>
         <ul class="tasks">
           <li class="task" data-owner="P1"><span class="st todo">to do</span><span class="t">Order parts: 3 buttons, RGB LED, coin vibration motor + NPN transistor + diode, 10 kΩ potentiometer, breadboard, jumpers, USB cable</span><span class="own">P1</span></li>
           <li class="task" data-owner="P5 P3"><span class="st todo">to do</span><span class="t">Generate hint ladders L1–L4 for T1–T3, review each level by hand, freeze them<small>Tasks: longest rising run, most common word, average of valid scores (one root cause each, no crash, some tests pass). Live hints leak the cause and sometimes add wrong advice; frozen ladders keep conditions comparable</small></span><span class="own">P5 · P3</span></li>
+          <li class="task" data-owner="all"><span class="st done">done</span><span class="t">Evaluation protocol v2 after the instructor's notes: claims → evidence, hypotheses with H0, validated scales, fixed test decisions, hardware verification<small>docs/EVALUATION_PROTOCOL.md</small></span><span class="own">Team</span></li>
+          <li class="task" data-owner="P1"><span class="st done">done</span><span class="t">Firmware v2: device owns Silence/Defer, refuses offers, level pulses, live reconfiguration (app · serial · on-device), Wi-Fi ↔ USB switch, ack + latency<small>firmware/calibrated_device/, demo/serial_bridge.py, demo/fake_esp32.py · not yet flashed on a real board</small></span><span class="own">P1</span></li>
+          <li class="task" data-owner="P3"><span class="st done">done</span><span class="t">Analysis pipeline: Cronbach's α per scale and condition, Cochran/McNemar, RM-ANOVA or Friedman by rule, Holm, effect sizes, κ, power<small>analysis/analyze.py · tested on synthetic data only</small></span><span class="own">P3</span></li>
+          <li class="task" data-owner="P4"><span class="st todo">to do</span><span class="t">Autonomy scale: LCQ-6 chosen and in the app (items checked against the official form). Read α, population and scale in Williams &amp; Deci 1996 and Black &amp; Deci 2000; fill in docs/QUESTIONNAIRES.md<small>SUS-TR (α .84) and TENS (α &gt; .75) already checked</small></span><span class="own">P4</span></li>
+          <li class="task" data-owner="P4"><span class="st todo">to do</span><span class="t">Compare our decision rules with the instructor's statistics flowchart PDF and sign off<small>Protocol §4</small></span><span class="own">P4</span></li>
+          <li class="task" data-owner="P5"><span class="st todo">to do</span><span class="t">Check every reference and claim C1–C11 in Google Scholar; drop unsupported claims from the deck<small>Protocol §1, §7</small></span><span class="own">P5</span></li>
           <li class="task" data-owner="all"><span class="st todo">to do</span><span class="t">Decide with the TA: show the solution to everyone after the questionnaire? (keeps condition B as a fixed hint-only baseline)</span><span class="own">All</span></li>
         </ul>
       </div>
@@ -214,10 +222,12 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
       <div class="week">
         <div class="wk"><b>Week 9</b><span class="dates">Nov 23–27</span><span class="milestone">expert evaluation</span></div>
         <ul class="tasks">
-          <li class="task" data-owner="P1"><span class="st todo">to do</span><span class="t">Firmware: Request / Defer / Silence buttons, confidence dial, RGB LED states, vibration on offers, serial fallback<small>Events: request · defer · silence · confidence {value 1–5}</small></span><span class="own">P1</span></li>
+          <li class="task" data-owner="P1"><span class="st todo">to do</span><span class="t">Print the enclosure (fit template first; base ~8 h + lid ~5 h on the school printer, book 2 slots) and assemble<small>hardware/enclosure/README.md · STL files ready, parametric</small></span><span class="own">P1</span></li>
+          <li class="task" data-owner="P1"><span class="st todo">to do</span><span class="t">Flash firmware v2 on the wired board; run verification V1–V5 (latency, debounce, tacton recognition, state consistency, transport failover)<small>Protocol §5.3 · results go on the PP2 slides</small></span><span class="own">P1</span></li>
           <li class="task" data-owner="P3"><span class="st todo">to do</span><span class="t">“Frozen ladder” mode: load reviewed hints from a JSON file instead of live generation; keep live mode for the demo</span><span class="own">P3</span></li>
+          <li class="task" data-owner="P5"><span class="st todo">to do</span><span class="t">Write the explain-the-bug rubric (0–2) with examples; two raters, blind to condition<small>Reliability = weighted κ ≥ .61</small></span><span class="own">P5</span></li>
           <li class="task" data-owner="P2"><span class="st todo">to do</span><span class="t">Frontend polish from the internal review; keyboard and screen-reader pass</span><span class="own">P2</span></li>
-          <li class="task" data-owner="P4"><span class="st todo">to do</span><span class="t">Study protocol, consent form, final questionnaires; recruit through IF100 / CS201 TAs</span><span class="own">P4</span></li>
+          <li class="task" data-owner="P4"><span class="st todo">to do</span><span class="t">Study protocol, consent form, final questionnaires (SUS + Raw TLX + chosen autonomy scale); pilot the wording with 3–5 students; recruit through IF100 / CS201 TAs</span><span class="own">P4</span></li>
           <li class="task" data-owner="P4 all"><span class="st todo">to do</span><span class="t">Expert evaluation with 3–5 TAs: cognitive walkthrough + heuristic check (plan below)</span><span class="own">P4 lead · All</span></li>
         </ul>
       </div>
@@ -226,15 +236,15 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
         <div class="wk"><b>Week 10</b><span class="dates">Nov 30–Dec 4</span><span class="milestone">PP2 · 8%</span></div>
         <ul class="tasks">
           <li class="task" data-owner="all"><span class="st todo">to do</span><span class="t">Fix the top expert findings and document the design iteration: issue → change → reason</span><span class="own">All</span></li>
-          <li class="task" data-owner="all"><span class="st todo">to do</span><span class="t">PP2: live end-to-end task with the real ESP32, expert results, the design change, final plan</span><span class="own">All</span></li>
+          <li class="task" data-owner="all"><span class="st todo">to do</span><span class="t">PP2: live end-to-end task with the real ESP32 (be ready to change the signal behaviour live, protocol §5.2), V1–V5 results, expert results, the design change, final plan</span><span class="own">All</span></li>
         </ul>
       </div>
 
       <div class="week">
         <div class="wk"><b>Weeks 11–12</b><span class="dates">Dec 7–18</span><span class="milestone">user study</span></div>
         <ul class="tasks">
-          <li class="task" data-owner="P4 P5"><span class="st todo">to do</span><span class="t">Run 24 participants (practice + 3 tasks, counterbalanced by participant ID), ~45 min each</span><span class="own">P4 · P5</span></li>
-          <li class="task" data-owner="P3"><span class="st todo">to do</span><span class="t">Analysis from the exported logs: success, time to fix, hint levels, explanation score, autonomy, NASA-TLX per condition</span><span class="own">P3</span></li>
+          <li class="task" data-owner="P4 P5"><span class="st todo">to do</span><span class="t">Run 30 participants (minimum 24; practice + 3 tasks, counterbalanced by participant ID), ~50 min each<small>n = 30 gives power .84 for a medium effect, n = 24 only .74</small></span><span class="own">P4 · P5</span></li>
+          <li class="task" data-owner="P3"><span class="st todo">to do</span><span class="t">Run analysis/analyze.py on the exported logs; report α (original vs ours), every pre-registered test, effect sizes<small>Non-significant = “no evidence of a difference”, never “no difference”</small></span><span class="own">P3</span></li>
           <li class="task" data-owner="P1 P2"><span class="st todo">to do</span><span class="t">Stability fixes and a backup demo video</span><span class="own">P1 · P2</span></li>
         </ul>
       </div>
@@ -328,7 +338,7 @@ footer { margin-top: 48px; font-size: 14px; color: var(--muted); }
           <tr><td>Live LLM hints exceed their level, and can add a wrong extra suggestion (T1 L3 told learners to start <code>best</code> at 0, which is not the bug)</td><td>Freeze reviewed ladders for the study; report both problems as design evidence</td><td>P5 · P3</td></tr>
           <tr><td>Ethics not yet confirmed</td><td>No data collection before written confirmation</td><td>P4</td></tr>
           <tr><td>Hardware not running yet (no cable, no parts)</td><td>Cable this week, parts in Week 8; simulated ESP32 and keyboard as backup</td><td>P1</td></tr>
-          <tr><td>Fewer than 20 participants</td><td>Target 24; recruit through TAs from Week 9</td><td>P4 · P5</td></tr>
+          <tr><td>Fewer than 20 participants</td><td>Target 30 (min 24); recruit through TAs from Week 9</td><td>P4 · P5</td></tr>
           <tr><td>Condition B can leave learners stuck</td><td>Measured on purpose (H3); show the solution to everyone after the questionnaire if the TA agrees</td><td>All</td></tr>
           <tr><td>Study laptop needs a GPU for the local model</td><td>Use the laptop with the RTX GPU for sessions, or smaller model gemma4:e4b; frozen ladders remove this need</td><td>P3</td></tr>
         </tbody>
