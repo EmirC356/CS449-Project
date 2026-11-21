@@ -17,7 +17,7 @@ Inputs: ESP32 buttons through the relay, on-screen buttons, or Alt+1 / Alt+2 / A
 
 **Device protocol v2** (`firmware/calibrated_device/`, simulated by `fake_esp32.py`): the device keeps the Silence/Defer state itself and the app follows it; offers go to the device as `{"cmd":"offer","level":n}` and are refused (`offer_blocked`) while the learner has deferred or silenced; every command is acknowledged so *Settings → Device → Latency test* shows the round-trip time; *Settings → Device* changes the vibration pattern, pulse length, strength, defer length, LED brightness and transport live. USB fallback: set transport to *USB serial*, then `pip install pyserial` and `python demo/serial_bridge.py COM5`. The post-task questionnaire now includes the SUS (Brooke 1996); see `docs/EVALUATION_PROTOCOL.md`.
 
-**Known limitation:** live generation does not always respect the level rules (a 20B model sometimes leaks the cause at L1/L2). For the user study, review and freeze the hint ladders as planned.
+**Frozen hint ladders (default):** study sessions show reviewed, pre-written L1–L4 hints from `demo/hints/ladders.json` (*Settings → Hint source*), so every participant in a condition reads the same text and no LLM is needed. Live generation stays available for the free demo; it does not always respect the level rules (models leak the cause at L1/L2 or give a wrong explanation). Review workflow, checker and logging: [`demo/hints/README.md`](hints/README.md).
 
 # PP1 demo: ESP32 BOOT button → browser hint panel
 

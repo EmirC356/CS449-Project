@@ -5,6 +5,7 @@
 
     http://localhost:8765/       full app (app.html, live local-LLM hints)
     http://localhost:8765/demo   PP1 hint-panel demo (index.html)
+    http://localhost:8765/hints/ladders.json   frozen hint ladders (study sessions)
     ws://<laptop-ip>:8765        WebSocket relay for the ESP32 and the pages
 
 Every WebSocket message is appended to events.jsonl with a timestamp.
@@ -28,7 +29,9 @@ from websockets.http11 import Response
 PORT = 8765
 HERE = Path(__file__).parent
 LOG_PATH = HERE / "events.jsonl"
-ROUTES = {"/": "app.html", "/app": "app.html", "/demo": "index.html"}
+ROUTES = {"/": "app.html", "/app": "app.html", "/demo": "index.html",
+          "/hints/ladders.json": "hints/ladders.json"}  # frozen hint ladders for study sessions
+TYPES = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8"}
 clients = set()
 
 
@@ -57,9 +60,12 @@ def process_request(connection, request):
     name = ROUTES.get(path)
     if name is None:
         return connection.respond(404, "Not found\n")
-    body = (HERE / name).read_bytes()
+    try:
+        body = (HERE / name).read_bytes()
+    except FileNotFoundError:
+        return connection.respond(404, f"{name} not found\n")
     headers = Headers([
-        ("Content-Type", "text/html; charset=utf-8"),
+        ("Content-Type", TYPES[Path(name).suffix]),
         ("Content-Length", str(len(body))),
         ("Cache-Control", "no-store"),
     ])

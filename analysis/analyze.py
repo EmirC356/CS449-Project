@@ -77,6 +77,45 @@ def build_table(recs: list) -> dict:
     return rows
 
 
+def hint_source_section(recs: list, out: list) -> None:
+    """Data check: every measured hint must come from the SAME reviewed frozen ladder version.
+
+    Live LLM hints differ between participants (and can exceed their level), so a session that used
+    them is not comparable with the others. Logs from before the frozen-ladder mode have no "source"
+    field; their hints count as live unless the model is "canned".
+    """
+    out.append("\n## 0. Data check: hint source\n")
+    shown = [r for r in recs if r.get("ev") == "hint_shown" and r.get("cond") in CONDS and not r.get("error")]
+    if not shown:
+        out.append("No measured hints in the log.")
+        return
+    by_label = defaultdict(set)
+    for r in shown:
+        src = r.get("source") or ("canned" if r.get("model") == "canned" else "live")
+        by_label[f"{src} · {r.get('model') or '?'}"].add(r.get("pid"))
+    out.append("| Hint source · version/model | Participants | IDs |\n|---|---|---|")
+    for label, pids in sorted(by_label.items()):
+        out.append(f"| {label} | {len(pids)} | {', '.join(sorted(map(str, pids)))} |")
+    live = sorted({str(r.get("pid")) for r in shown if (r.get("source") or "live") == "live" and r.get("model") != "canned"})
+    frozen_versions = {r.get("model") for r in shown if r.get("source") == "frozen"}
+    unreviewed = sorted({str(r.get("pid")) for r in recs if r.get("ev") == "session_start" and r.get("ladders_unreviewed")})
+    failed = sorted({str(r.get("pid")) for r in recs if r.get("ev") == "hint_unavailable" and r.get("cond") in CONDS})
+    if live:
+        out.append(f"\n> ⚠ Live LLM hints in measured tasks: {', '.join(live)}. These hints differ per participant; "
+                   "analyse without these sessions (or report them separately).")
+    if len(frozen_versions) > 1:
+        out.append(f"\n> ⚠ More than one frozen ladder version: {', '.join(sorted(frozen_versions))}. "
+                   "Participants did not all read the same hints; report which version each participant had.")
+    if unreviewed:
+        out.append(f"\n> ⚠ Sessions started while some study ladders were not reviewed yet: {', '.join(unreviewed)} "
+                   "(fine for pilots, not for the real study).")
+    if failed:
+        out.append(f"\n> ⚠ Help was not available at least once (hint_unavailable) for: {', '.join(failed)}. "
+                   "Check the session notes; a failed hint may affect success and autonomy ratings.")
+    if not (live or len(frozen_versions) > 1 or unreviewed or failed):
+        out.append("\nAll measured hints came from one frozen ladder version. ✓")
+
+
 def complete_matrix(rows: dict, measure: str):
     """Participants x conditions matrix with listwise deletion."""
     pids = sorted({p for p, _ in rows})
@@ -356,7 +395,8 @@ def main():
         return
     if not args.log:
         ap.error("give a log file, or --power")
-    rows = build_table(load_records(args.log))
+    recs = load_records(args.log)
+    rows = build_table(recs)
     pids = sorted({p for p, _ in rows})
     out = [f"# Study analysis\n\nSource: `{args.log.name}` · participants with data: {len(pids)}"]
     scale_ids = {json.dumps(v.get("scales"), sort_keys=True) for v in rows.values() if v.get("scales")}
@@ -364,6 +404,7 @@ def main():
         out.append("\n> ⚠ The log mixes questionnaire versions: " + " | ".join(sorted(scale_ids)) + ". Analyse each version separately.")
     if any(str(p).startswith("SYN") for p in pids):
         out.append("\n> **SYNTHETIC DATA** — pipeline test only. Never report these numbers.")
+    hint_source_section(recs, out)
     reliability_section(rows, out)
     if args.rubric:
         rubric_section(args.rubric, out)
