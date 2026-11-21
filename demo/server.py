@@ -16,6 +16,7 @@ The pages must be opened through this server (http://localhost), not as
 file:// - Ollama rejects requests from file:// pages (CORS).
 """
 
+import argparse
 import asyncio
 import json
 import socket
@@ -81,6 +82,8 @@ async def handler(ws):
                 data = json.loads(message)
             except json.JSONDecodeError:
                 data = {"raw": message}
+            if not isinstance(data, dict):   # valid JSON but not an object (e.g. 5 or [..]): keep it, don't crash
+                data = {"raw": message}
             log(dict(data))
             if data.get("type") == "log":
                 continue  # study log record: file only, never sent to the ESP32
@@ -92,11 +95,18 @@ async def handler(ws):
 
 
 async def main() -> None:
+    global PORT, LOG_PATH
+    ap = argparse.ArgumentParser(description="Relay + static server for the study app.")
+    ap.add_argument("--port", type=int, default=PORT, help="default 8765 (the ESP32 sketch uses 8765)")
+    ap.add_argument("--log", type=Path, default=LOG_PATH, help="event log file (default demo/events.jsonl)")
+    args = ap.parse_args()
+    PORT, LOG_PATH = args.port, args.log
     async with serve(handler, "0.0.0.0", PORT, process_request=process_request):
         ip = local_ip()
         print(f"App:   http://localhost:{PORT}/")
         print(f"Demo:  http://localhost:{PORT}/demo")
         print(f"Relay: ws://{ip}:{PORT}   (put {ip} into SERVER_IP in the ESP32 sketch)")
+        print(f"Log:   {LOG_PATH}", flush=True)
         await asyncio.Future()
 
 

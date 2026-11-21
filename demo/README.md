@@ -47,6 +47,13 @@ on-board LED ◄──────────────── "blink" / "led_
 4. Open `demo/index.html` in the browser. The status should say *Connected to relay*. If the relay runs on another machine, use `index.html?ws=ws://<ip>:8765`.
 5. Press BOOT → the hint level changes in the browser. Every event is also appended to `demo/events.jsonl`.
 
+## Before a rehearsal or study day: end-to-end smoke test
+
+```
+python demo/e2e_smoke.py
+```
+Starts its own relay on port 8799 with a temporary log (nothing is written to `demo/events.jsonl`), opens the app in headless Chrome/Edge, connects the simulated ESP32 and checks: frozen hints load, device Request → L1 hint, Defer/Silence/dial follow the device, an offer while deferred is refused by the device, live config is confirmed, pings are answered, and every app record reaches the relay log. `--show` opens a visible window. It proves the software side only; the real board still needs the V1–V5 tests. `server.py` also takes `--port` and `--log`.
+
 ## No hardware yet? Simulated ESP32 (backup mode)
 
 With `server.py` running and `index.html` open, in a second terminal:

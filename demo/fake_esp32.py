@@ -7,6 +7,7 @@ accepts live config changes.
 
     python demo/fake_esp32.py                 # relay on this laptop
     python demo/fake_esp32.py 192.168.1.10    # relay on another machine
+    python demo/fake_esp32.py localhost:8799  # relay on another port
 
 Keys (then Enter):
     (empty) = request   d = defer   s = silence   1-5 = confidence dial
@@ -21,7 +22,7 @@ import time
 from websockets.asyncio.client import connect
 
 HOST = sys.argv[1] if len(sys.argv) > 1 else "localhost"
-URL = f"ws://{HOST}:8765"
+URL = f"ws://{HOST}" if ":" in HOST else f"ws://{HOST}:8765"
 PATTERNS = ["off", "single", "pulses"]
 
 cfg = {"vib_ms": 300, "vib_strength": 255, "pattern": "pulses", "defer_s": 120,
@@ -119,7 +120,7 @@ async def watch_defer(ws):
 
 async def main():
     async with connect(URL) as ws:
-        print(f"Fake ESP32 (protocol v2) connected to {URL}")
+        print(f"Fake ESP32 (protocol v2) connected to {URL}", flush=True)
         print("Enter = request | d = defer | s = silence | 1-5 = dial | p = pattern hold | get | q")
         left = max(0, int(state["defer_until"] - time.monotonic() + 0.999)) if deferred() else 0
         await send(ws, "hello", fw="2.0-sim", cfg=cfg, silenced=state["silenced"], defer_left_s=left)
