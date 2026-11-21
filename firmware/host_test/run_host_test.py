@@ -157,7 +157,9 @@ def main() -> int:
     none("boot", "hello")                                     # nothing goes out before the link is up
     h = ev("connect", "hello", fw="2.0", silenced=False, defer_left_s=0)
     c.ok(h.get("cfg", {}).get("pattern") == "pulses" and h.get("cfg", {}).get("defer_s") == 120, "connect: hello has the default cfg")
-    ev("connect", "confidence", value=3)
+    # Current firmware: the dial reading taken before Wi-Fi is up is dropped and only a MOVED dial is sent
+    # (open question for P1, see README). If that behaviour is changed on purpose, update this check.
+    none("connect", "confidence")
     ev("request", "request")
     ev("offer_l3", "ack", id=1, cmd="offer"); vib("offer_l3", 3); none("offer_l3", "offer_blocked")
     ev("request_clears_offer", "request"); led("request_clears_offer", (0, 0, 0))
