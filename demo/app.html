@@ -1445,6 +1445,9 @@ function renderPlanPreview() {
 function renderSessLLM() {
   const el = $("sessLLM"); if (!el) return;
   const col = (c, t) => `<span style="color:var(--${c})">${t}</span>`;
+  const studyPicked = !!document.querySelector("input[name=mode][value=study]:checked");
+  const blocked = studyPicked ? studyBlocker() : null;
+  if (blocked) { el.innerHTML = col("red", `A study session will not start: ${esc(blocked)}`); return; }
   if (useFrozen()) {
     if (!S.ladders) { el.innerHTML = col("red", `Frozen hints not loaded (${esc(S.laddersErr || "loading…")}). Tasks T1–T4 cannot give help.`); return; }
     const draft = draftLadders();
@@ -1455,11 +1458,28 @@ function renderSessLLM() {
   }
   el.innerHTML = (S.llmOk ? col("green", `LLM ready: ${esc(S.settings.model)}.`)
     : col("red", `LLM not reachable at ${esc(S.settings.endpoint)}. Start Ollama or open settings.`))
-    + " " + col("amber", "Live hints: use for the free demo only; study sessions should use frozen ladders.");
+    + " " + col("amber", "Live hints: free demo only.");
+}
+// A study session must never run on live hints or with a hole in a ladder: every participant in a condition
+// has to read the same text. Returns the reason the session cannot start, or null.
+function studyBlocker() {
+  if (!useFrozen()) return "Study sessions must use frozen hints. Open settings and set Hint source to Frozen ladders.";
+  if (!S.ladders) return `Frozen hints are not loaded (${S.laddersErr || "still loading"}). Study sessions cannot start without them.`;
+  const missing = STUDY_TASKS.flatMap((t) => [1, 2, 3, 4].filter((l) => !frozenHint(t, l)).map((l) => `${t} L${l}`));
+  return missing.length ? `Frozen hints missing for ${missing.join(", ")}. Fix demo/hints/ladders.json before a study session.` : null;
 }
 async function startSession() {
   const pid = ($("inPid").value.trim() || "P01").replace(/[^A-Za-z0-9_-]/g, "");
   const mode = document.querySelector('input[name=mode]:checked').value;
+  if (mode === "study") {
+    await S.laddersLoad;
+    const blocked = studyBlocker();
+    if (blocked) {
+      $("sessLLM").innerHTML = `<span style="color:var(--red)"><b>Cannot start the study session.</b> ${esc(blocked)}</span>`;
+      log("session_blocked", { pid, reason: blocked });
+      return;
+    }
+  }
   S.session = { pid, mode, plan: mode === "study" ? planFor(pid) : [], step: 0 };
   $("dlgSession").close();
   await Promise.all([S.llmCheck, S.laddersLoad]); // log what will actually be used, not an empty value
@@ -1719,7 +1739,7 @@ $("btnPostSubmit").onclick = submitPost;
 $("btnSessStart").onclick = startSession;
 $("btnNewSession").onclick = () => { $("dlgDone").close(); renderPlanPreview(); $("dlgSession").showModal(); };
 $("inPid").oninput = renderPlanPreview;
-document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = renderPlanPreview));
+document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { renderPlanPreview(); renderSessLLM(); }));
 $("btnRestart").onclick = () => { if (S.active) finishTask("ended"); prepareTask($("selTask").value, $("selCond").value); };
 $("selTask").onchange = $("selCond").onchange = () => { if (S.active) finishTask("ended"); prepareTask($("selTask").value, $("selCond").value); };
 // Esc = the dialog's Back action where one exists; otherwise Esc does nothing (no accidental skips)

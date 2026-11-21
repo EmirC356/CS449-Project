@@ -10,6 +10,8 @@ Edge, connects the simulated device and checks the whole loop:
   Defer / Silence on the device -> app state follows; an offer while deferred is refused BY THE DEVICE;
   dial -> confidence; live config from the app -> device confirms; latency pings answered;
   every app log record also reaches the relay's log file.
+  Then, with NO LLM reachable: a study session on live hints is refused; a full study session
+  (practice, 3 tasks, questionnaires) runs on frozen hints; its log goes through analysis/analyze.py.
 
 With the real board instead: run `python demo/server.py`, connect the ESP32 and use the V1-V5
 procedure in docs/EVALUATION_PROTOCOL.md section 5.3. This script only proves that the software
@@ -150,6 +152,69 @@ async def scenario(page, device, results):
     await page.js("finishTask('ended'); return 1;")
 
 
+async def study_scenario(page, results, tmp: Path):
+    """A whole study session (practice + 3 measured tasks + questionnaires) with NO LLM reachable,
+    then the exported log goes through analysis/analyze.py."""
+    def check(ok, what):
+        results.append((bool(ok), what))
+        print(("PASS " if ok else "FAIL ") + what, flush=True)
+
+    check(await page.js("return S.llmOk === false;"), "LLM endpoint is unreachable for this run (frozen hints must not need it)")
+
+    # 1. a study session must refuse to start on live hints
+    await page.js("""S.settings.hintSource = 'live'; renderHintSource();
+                     if (!$('dlgSession').open) $('dlgSession').showModal();
+                     document.querySelector('input[name=mode][value=study]').checked = true; $('inPid').value = 'P02';
+                     await startSession(); return 1;""")
+    check(await page.js("return $('dlgSession').open && S.log.some(r => r.ev === 'session_blocked');"),
+          "study session with Hint source = live is refused")
+    await page.js("S.settings.hintSource = 'frozen'; renderHintSource(); return 1;")
+
+    # 2. the full session
+    await page.js("await startSession(); return 1;")
+    check(await page.js("return $('dlgWelcome').open;"), "study session starts with frozen hints")
+    await page.js("$('btnWelcomeGo').click(); return 1;")
+    await page.until("$('dlgTask').open", 5, "practice pre-task dialog")
+    await page.js("$('preConf').children[2].click(); $('btnPreStart').click(); return 1;")
+    await page.js("act('request', 'screen'); return 1;")
+    await page.until("S.hints.length && !S.generating", 10, "practice hint")
+    await page.js("finishTask('solved'); return 1;")
+    await page.until("$('dlgTransition').open", 5, "transition dialog")
+    await page.js("$('btnTransGo').click(); return 1;")
+    for n in range(3):
+        await page.until("$('dlgTask').open", 5, f"pre-task dialog of task {n + 1}")
+        await page.js("$('preConf').children[2].click(); $('btnPreStart').click(); return 1;")
+        await page.js("act('request', 'screen'); return 1;")
+        await page.until("S.hints.length && !S.generating", 10, f"hint in task {n + 1}")
+        ok = await page.js("const h = S.hints[0]; const want = {A: 4, B: 2, C: 1}[S.cond]; "
+                           "return h.status === 'done' && h.level === want && h.text === S.ladders.tasks[S.task.id].English[want];")
+        cond = await page.js("return S.task.id + ' ' + S.cond;")
+        check(ok, f"task {n + 1} ({cond}): frozen hint at the right level without an LLM")
+        if n < 2:   # solve the first two with the reviewed fix, let the third one be given up
+            await page.js("editor.setValue(S.ladders.tasks[S.task.id].English[4].split('```')[1].replace(/^python\\n/, '')); await runCode(); return 1;")
+        else:
+            await page.js("finishTask('ended'); return 1;")
+        await page.until("$('dlgPost').open", 10, f"questionnaire after task {n + 1}")
+        await page.js("""$('postExplain').value = 'test answer';
+            AUT_ITEMS.forEach((_, i) => $('aut' + i).children[4].click());
+            SUS_ITEMS.forEach((_, i) => $('sus' + i).children[i % 2 ? 1 : 3].click());
+            TLX_ITEMS.forEach((_, i) => { const s = $('tlx' + i); s.value = 40; s.dispatchEvent(new Event('input')); });
+            $('btnPostSubmit').click(); return 1;""")
+    await page.until("$('dlgDone').open", 5, "session complete dialog")
+    check(True, "full study session ran to the end (practice, 3 tasks, 3 questionnaires)")
+
+    log = await page.js("return JSON.stringify(S.log);")
+    path = tmp / "study_log.json"
+    path.write_text(log, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(HERE.parent / "analysis" / "analyze.py"), str(path)], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    rep = r.stdout
+    check(r.returncode == 0 and "## 0. Data check: hint source" in rep, "exported log goes through analysis/analyze.py")
+    check("frozen · frozen:" in rep and "Live LLM hints" not in rep, "analysis §0: all measured hints frozen, no live hints")
+    if r.returncode:
+        print(r.stderr[-1500:])
+
+
 async def main_async(args):
     tmp = Path(tempfile.mkdtemp(prefix="e2e_"))
     log_path = tmp / "events.jsonl"
@@ -170,7 +235,8 @@ async def main_async(args):
             page = Page(ws)
             await page.call("Page.navigate", url=f"http://localhost:{PORT}/")
             await asyncio.sleep(1.5)
-            await page.js("localStorage.clear(); return 1;")              # default settings (frozen hints)
+            # default settings (frozen hints), but an LLM endpoint where nothing listens: hints must still work
+            await page.js("localStorage.clear(); localStorage.setItem('cdt_settings', JSON.stringify({ endpoint: 'http://127.0.0.1:9' })); return 1;")
             await page.call("Page.reload")
             await asyncio.sleep(1.5)
             device = subprocess.Popen([sys.executable, "-u", str(HERE / "fake_esp32.py"), f"localhost:{PORT}"],
@@ -178,6 +244,9 @@ async def main_async(args):
             procs.append(device)
             try:
                 await scenario(page, device, results)
+                await page.until("S.llmCheck", 5)
+                await page.js("await S.llmCheck; return 1;")
+                await study_scenario(page, results, tmp)
             except RuntimeError as e:
                 results.append((False, str(e)))
                 print("FAIL " + str(e))
