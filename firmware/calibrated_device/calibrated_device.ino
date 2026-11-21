@@ -156,6 +156,7 @@ void sendHello() {   // carries the device's own state: after a reconnect the ap
   long left = deferred(now) ? (long)(deferUntil - now + 999) / 1000 : 0;
   sendEvent("hello", String("\"fw\":\"") + FW_VERSION + "\",\"cfg\":" + cfgJson() +
             ",\"silenced\":" + (silenced ? "true" : "false") + ",\"defer_left_s\":" + left);
+  lastConf = -1;   // re-send the dial position after every (re)connect: values read while offline were lost
 }
 void info(const String& s) { Serial.print("# "); Serial.println(s); }   // '#' lines are ignored by the bridge
 
