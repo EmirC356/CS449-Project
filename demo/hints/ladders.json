@@ -1,8 +1,8 @@
 {
   "version": "2026-11-21-d1",
-  "status": "draft: written by P3 from LLM drafts, waiting for P5 review. Set frozen=true per task only after the review. Turkish ladders are a P3 translation of the English ones; check them with a native speaker during the review.",
-  "rules": "Level rules = LEVEL_RULES in app.html. L1 where to look (one sentence, no cause), L2 general concept (no names/values from the code, no symptom, no code), L3 what is wrong and why + kind of change (no exact replacement, max 3 sentences), L4 corrected function + two sentences.",
-  "provenance": "Raw drafts: drafts/2026-11-21_huihui_ai-qwen3-abliterated-14b_English.json (same prompts as the live app). Every level was rewritten by hand: the raw drafts named the wrong concept (T2 L2), explained the bug wrongly (T2 L3, T2 L4, T4 L3), returned unchanged buggy code as the fix (T4 L4) or leaked the cause at L1 (T4 L1). See README.md.",
+  "status": "draft: drafted on 21 Nov from the raw LLM drafts (see provenance); no team member has read or reviewed the text yet. Set review.frozen = true per task only after a person has reviewed BOTH languages of that task. The Turkish text is a draft translation of the English one; a native speaker should check it in the review.",
+  "rules": "Level rules = LEVEL_RULES in app.html. L1 where to look (one sentence, no cause), L2 general concept (no names/values from the code, no symptom, no code), L3 what is wrong and why + kind of change (no exact replacement, max 3 sentences), L4 corrected function + two sentences. Refer to code structure (\"the first loop\", \"the return line\"), not line numbers: line numbers change as soon as the student edits the code.",
+  "provenance": "Raw drafts: drafts/2026-11-21_huihui_ai-qwen3-abliterated-14b_English.json (same prompts as the live app). Every level was redrafted, not copied, because the raw drafts named the wrong concept (T2 L2), explained the bug wrongly (T2 L3, T2 L4, T4 L3), returned unchanged buggy code as the fix (T4 L4) or leaked the cause at L1 (T4 L1). See README.md.",
   "extra_tests_note": "extra_tests are only used by check_ladders.py to make sure each L4 fix is correct beyond the visible tests; participants never see them.",
   "tasks": {
     "T1": {
@@ -67,15 +67,15 @@
         "notes": ""
       },
       "English": {
-        "1": "Look at the first loop in most_common_word(), especially line 4.",
+        "1": "Look at the first loop in most_common_word(), especially the line right after the `for` line.",
         "2": "This is about how string methods work in Python. Strings cannot be changed in place, so a method such as upper() or replace() does not modify the original string; it returns a new string. If that returned value is not stored in a variable, the result is simply lost.",
-        "3": "On line 4, `word.strip(\".,!?\")` builds a cleaned copy of the word, but the copy is never stored, so `word` still has its punctuation when it is counted. That is why \"yes!\", \"yes,\" and \"yes\" are counted as three different words. The cleaned result has to be kept and used for the counting.",
+        "3": "Inside the first loop, `word.strip(\".,!?\")` builds a cleaned copy of the word, but the copy is never stored, so `word` still has its punctuation when it is counted. That is why \"yes!\", \"yes,\" and \"yes\" are counted as three different words. The cleaned result has to be kept and used for the counting.",
         "4": "```python\ndef most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word = word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n```\n`strip()` returns a new string instead of changing `word`, so its result must be assigned back to `word`. Now \"yes!\", \"yes,\" and \"yes\" all become \"yes\" before they are counted."
       },
       "Turkish": {
-        "1": "most_common_word() fonksiyonundaki ilk döngüye, özellikle 4. satıra bak.",
+        "1": "most_common_word() fonksiyonundaki ilk döngüye, özellikle `for` satırından hemen sonraki satıra bak.",
         "2": "Bu konu, Python'da metin (string) metotlarının nasıl çalıştığıyla ilgili. String'ler yerinde değiştirilemez; bu yüzden upper() veya replace() gibi bir metot asıl string'i değiştirmez, yeni bir string döndürür. Döndürülen bu değer bir değişkende saklanmazsa sonuç kaybolur.",
-        "3": "4. satırdaki `word.strip(\".,!?\")` kelimenin temizlenmiş bir kopyasını oluşturuyor, ama bu kopya hiçbir yerde saklanmıyor; bu yüzden `word` sayılırken noktalama işaretlerini hâlâ taşıyor. Bu nedenle \"yes!\", \"yes,\" ve \"yes\" üç farklı kelime olarak sayılıyor. Temizlenmiş sonucun saklanıp sayımda kullanılması gerekiyor.",
+        "3": "İlk döngünün içindeki `word.strip(\".,!?\")` kelimenin temizlenmiş bir kopyasını oluşturuyor, ama bu kopya hiçbir yerde saklanmıyor; bu yüzden `word` sayılırken noktalama işaretlerini hâlâ taşıyor. Bu nedenle \"yes!\", \"yes,\" ve \"yes\" üç farklı kelime olarak sayılıyor. Temizlenmiş sonucun saklanıp sayımda kullanılması gerekiyor.",
         "4": "```python\ndef most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word = word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n```\n`strip()` `word` değişkenini değiştirmez, yeni bir string döndürür; bu yüzden sonucunun tekrar `word` değişkenine atanması gerekir. Artık \"yes!\", \"yes,\" ve \"yes\" sayılmadan önce hepsi \"yes\" oluyor."
       }
     },
@@ -106,13 +106,13 @@
         "notes": ""
       },
       "English": {
-        "1": "Look at the `for` loop in clean_average(), lines 2 to 4.",
+        "1": "Look at the `for` loop at the top of clean_average().",
         "2": "This is about changing a list while you loop over it. A `for` loop walks through a list position by position; when an item is removed during the loop, every later item moves one place to the left, so the loop steps over the item that moved into the free place.",
         "3": "`scores.remove(s)` deletes items from the same list the loop is walking through, so the item right after each removed one is skipped and never checked. In [70, 150, 200, 90], removing 150 makes the loop jump over 200, which then stays in the average. The loop should not remove items from the list it is looping over; find another way to end up with only the valid scores.",
         "4": "```python\ndef clean_average(scores):\n    valid = [s for s in scores if 0 <= s <= 100]\n    if len(valid) == 0:\n        return 0\n    return sum(valid) / len(valid)\n```\nThe valid scores are collected into a new list, so the list being looped over never changes and no score is skipped. As a bonus, the caller's list is no longer modified."
       },
       "Turkish": {
-        "1": "clean_average() fonksiyonundaki `for` döngüsüne, 2–4. satırlara bak.",
+        "1": "clean_average() fonksiyonunun başındaki `for` döngüsüne bak.",
         "2": "Bu konu, bir liste üzerinde dönerken o listeyi değiştirmekle ilgili. `for` döngüsü listeyi konum konum gezer; döngü sırasında bir eleman silinince sonraki bütün elemanlar bir sola kayar ve döngü, boşalan yere kayan elemanın üzerinden atlar.",
         "3": "`scores.remove(s)`, döngünün gezdiği listenin kendisinden eleman siliyor; bu yüzden silinen her elemandan hemen sonraki eleman atlanıyor ve hiç kontrol edilmiyor. [70, 150, 200, 90] listesinde 150 silinince döngü 200'ün üzerinden atlıyor ve 200 ortalamada kalıyor. Döngü, üzerinde döndüğü listeden eleman silmemeli; yalnızca geçerli puanlara ulaşmanın başka bir yolunu bul.",
         "4": "```python\ndef clean_average(scores):\n    valid = [s for s in scores if 0 <= s <= 100]\n    if len(valid) == 0:\n        return 0\n    return sum(valid) / len(valid)\n```\nGeçerli puanlar yeni bir listede toplanıyor; böylece üzerinde dönülen liste hiç değişmiyor ve hiçbir puan atlanmıyor. Ek olarak, fonksiyonu çağıranın listesi de artık değiştirilmiyor."

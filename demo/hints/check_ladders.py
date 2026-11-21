@@ -14,6 +14,7 @@ WARNINGS - a reviewer should look at it:
   - more sentences than the level rule allows (L1: 1, L2: 3, L3: 3, L4 explanation: 2)
   - L2 names something from the student's code (function name, `identifier`) or a number from the tests
   - L1 names the cause (words from the task's "cause" note)
+  - L1-L3 refer to a line number (stale once the student edits the code)
 
 Run it after every edit to ladders.json and before freezing (P5 review).
 Needs Node.js (reads the tasks from app.html) and Python 3.9+.
@@ -74,6 +75,8 @@ def check_level(tid, lang, lv, text, task, fixed_lines, cause, err, warn):
         warn(f"{where}: {n} sentences (rule: at most {LIMITS[lv]})")
     if lv == "4":
         return
+    if re.search(r"(?<![A-Za-z])lines? [0-9]|[0-9]+[.]? (?:satır|satir)|(?<![A-Za-z])line number", strip_code(text), re.I):
+        warn(f"{where}: refers to a line number; it is wrong as soon as the student adds or removes a line")
     if "```" in text:
         err(f"{where}: contains a code block (only L4 may show code)")
     compact = re.sub(r"\s+", "", text)
