@@ -46,7 +46,8 @@ def sentences(text: str) -> int:
     prose = strip_code(text).strip()
     if not prose:
         return 0
-    return len([s for s in re.split(r"(?<=[.!?])\s+", prose) if re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]", s)])
+    # a new sentence starts with a capital or a digit; "4. satıra" (Turkish ordinal) does not end one
+    return len([s for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9])", prose) if re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]", s)])
 
 
 def identifiers(code: str) -> set:
@@ -105,6 +106,7 @@ def main() -> int:
     ap.add_argument("--file", type=Path, default=LADDERS_PATH)
     ap.add_argument("--study", action="store_true", help="fail if a study task is not frozen (use before the first session)")
     args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows consoles default to a legacy code page
 
     content = load_content()
     tasks = {t["id"]: t for t in content["tasks"]}
@@ -159,7 +161,7 @@ def main() -> int:
         elif not frozen:
             warn(f"{tid}: not reviewed/frozen yet")
 
-    print(f"{args.file.name} - version {data.get('version', '?')} - {len(data.get('tasks', {}))} tasks")
+    print(f"{args.file.name} · version {data.get('version', '?')} · {len(data.get('tasks', {}))} tasks")
     for e in errors:
         print("ERROR  ", e)
     for w in warnings:

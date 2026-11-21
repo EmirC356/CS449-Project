@@ -15,7 +15,7 @@ Needs Python 3.9+ and Node.js (the tools read the tasks straight from `app.html`
 ## How the app uses them
 
 - `python demo/server.py` serves the file at `http://localhost:8765/hints/ladders.json`; the app loads it at start-up. The header chip shows `Hints ✓ <version>` (amber `(draft)` while a study task is not reviewed yet).
-- **Hint source = Frozen ladders** (default): Request shows the ladder text for the task, level and hint language. Turkish falls back to English when a task has no Turkish ladder. Conditions use the same ladder: A shows L4, B shows L2, C walks L1 → L4.
+- **Hint source = Frozen ladders** (default): Request shows the ladder text for the task, level and hint language. Turkish ladders exist for T1–T4 (a P3 translation, check it in the review); a task or level without Turkish text falls back to English. Conditions use the same ladder: A shows L4, B shows L2, C walks L1 → L4.
 - If a level is missing, the app shows *"Help is not available, tell the researcher"* and logs `hint_unavailable`. It **never** silently switches to live generation, because that would mix two kinds of help in one study.
 - The practice task (T0) keeps its own pre-written hints in `app.html`.
 - Logged: `session_start` has `hint_source`, `ladders` (version) and `ladders_unreviewed`; every `hint_request` / `hint_shown` has `source` (`frozen` / `live` / `canned`), `model` (`frozen:<version>` for ladders) and `lang`.
