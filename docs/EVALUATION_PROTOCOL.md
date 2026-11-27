@@ -137,6 +137,7 @@ Outcome type?
 - *Missing data:* a participant missing a condition is excluded from that measure (listwise); report how many.
 - *Exclusions, decided now:* only technical failures (device or app down > 30 s, crash) or withdrawal. No outlier removal based on the results.
 - *Order effect check:* Friedman on time by position (1st/2nd/3rd).
+- *Hint source (added 27 Nov):* every measured task shows the reviewed, frozen hint ladders (`demo/hints/ladders.json`); the app refuses to start a study session on live LLM hints. All participants must have the same ladder version. Report §0 of the analysis output (hint source per participant). A session with live hints, or with a failed hint (`hint_unavailable`), counts as a technical failure under the exclusion rule above.
 - *Rubric:* weighted κ on all answers before the scores are analysed.
 
 **Tooling.** `analysis/analyze.py LOG.json [--rubric rubric.csv]` produces the full report. It has been checked on synthetic data (`analysis/make_synthetic_log.py`, IDs `SYN..`, stamped "SYNTHETIC").
@@ -197,6 +198,7 @@ Each member should be able to answer these without notes:
 9. What happens if Wi-Fi drops mid-task? (Device keeps state → reconnect → app adopts it; serial fallback.)
 10. Why 30 participants? What power do we have with 24?
 11. Why was H1 rewritten?
+12. Why frozen hints instead of live LLM hints? (Comparability: every participant in a condition reads the same text. In our draft run, 6 of 16 live-generated levels were wrong or revealed too much, e.g. a "full fix" that was the unchanged buggy code; see `docs/DESIGN_ITERATIONS.md`.)
 
 ---
 
