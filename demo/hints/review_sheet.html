@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hint Ladder Review</title>
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --text:#1b2430; --muted:#5b6b7f; --line:#d7dde5; --accent:#0f7b6c; --warn:#a15c00; --err:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --panel:#1c2128; --text:#e6e9ee; --muted:#9aa6b5; --line:#323a44; --accent:#4cc3ad; --warn:#f0b35a; --err:#ff8a7a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, sans-serif; }
+  header, article { max-width:1100px; margin:16px auto; padding:16px; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+  header { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  header h1 { font-size:18px; margin:0; flex:1 1 260px; }
+  header nav a { margin-right:10px; color:var(--accent); }
+  button { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:var(--accent); color:#fff; cursor:pointer; }
+  h2 { margin:0 0 4px; font-size:20px; } h3 { margin:0 0 8px; font-size:16px; } h3 span { font-weight:400; color:var(--muted); font-size:13px; margin-left:6px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:700px) { .pair { grid-template-columns:1fr; } }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; overflow-x:auto; font:13px/1.45 Consolas, monospace; }
+  code { font:13px Consolas, monospace; }
+  .level { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }
+  .hint { border-left:3px solid var(--accent); padding:4px 10px; margin-top:4px; }
+  .checks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 0; }
+  textarea { width:100%; min-height:44px; font:inherit; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; }
+  .warn li.warning { color:var(--warn); } .warn li.error { color:var(--err); font-weight:600; }
+  .verdict { display:block; margin-top:14px; padding:10px; border:1px dashed var(--accent); border-radius:8px; }
+  .muted { color:var(--muted); }
+</style></head><body>
+<header>
+  <h1>Hint ladder review · version 2026-11-21-d1</h1>
+  <nav><a href="#T1">T1</a><a href="#T2">T2</a><a href="#T3">T3</a><a href="#T4">T4</a></nav>
+  <span id="progress" class="muted"></span>
+  <button id="dl" type="button">Download my review</button>
+</header>
+<header style="position:static;display:block">
+  <p style="margin:0">For each level, read the text against the rule next to it and tick what holds. Write a better wording in the box when something is off.
+  When a task is fine in <b>both</b> languages, tick “ready to freeze”. Then send the downloaded file to P3, or edit <code>ladders.json</code> directly
+  (set <code>review.reviewer</code>, <code>review.date</code>, <code>review.frozen: true</code>) and run <code>python demo/hints/check_ladders.py</code>.
+  Ticks are saved in this browser only.</p>
+</header>
+
+  <article id="T1">
+    <h2>T1 · Longest rising run</h2>
+    <p>longest_rise(nums) should return the length of the longest run of numbers that keep getting bigger, one after another. Example: in [1, 2, 9, 4, 5] the longest run is 1, 2, 9, so the answer is 3. An empty list gives 0.</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def longest_rise(nums):
+    if not nums:
+        return 0
+    best = 1
+    current = 1
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i - 1]:
+            current += 1
+        else:
+            best = max(best, current)
+            current = 1
+    return best</pre></div>
+    <div><b>Tests</b><ul><li><code>longest_rise([1, 2, 9, 4, 5])</code> → <code>3</code></li><li><code>longest_rise([5, 1, 2, 3])</code> → <code>3</code></li><li><code>longest_rise([4, 6, 8, 10])</code> → <code>4</code></li><li><code>longest_rise([])</code> → <code>0</code></li></ul><b>Root cause</b><p>best is only updated in the else branch, so a rising run that is still open when the loop ends is never compared with best.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at longest_rise(), especially the last part: the end of the <code>for</code> loop and the <code>return</code> line after it.</div></div>
+        <div><b>Türkçe</b><div class="hint">longest_rise() fonksiyonunun son kısmına bak: <code>for</code> döngüsünün bitişine ve ondan sonraki <code>return</code> satırına.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T1.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T1.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T1.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T1.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T1.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about what is still unfinished when a loop ends. If a loop saves its result only at the moment a certain condition happens inside it, the last stretch of data may never trigger that condition, so values still held in variables after the last repetition also have to be taken into account before returning.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, bir döngü bittiğinde hâlâ tamamlanmamış kalan işle ilgili. Bir döngü sonucunu yalnızca içinde belirli bir koşul gerçekleştiği anda kaydediyorsa, verinin son parçası bu koşulu hiç tetiklemeyebilir; bu yüzden son tekrardan sonra değişkenlerde kalan değerlerin de geri döndürmeden önce hesaba katılması gerekir.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T1.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T1.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T1.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T1.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T1.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><code>best</code> is only updated in the <code>else</code> branch, which runs only when a rising run is broken. When the longest run reaches the end of the list, as in [4, 6, 8, 10] or [5, 1, 2, 3], it is never broken, so its length in <code>current</code> is never compared with <code>best</code>. The run that is still open when the loop finishes also has to be compared with <code>best</code>.</div></div>
+        <div><b>Türkçe</b><div class="hint"><code>best</code> yalnızca <code>else</code> dalında güncelleniyor ve bu dal sadece artan bir dizi bozulduğunda çalışıyor. En uzun dizi listenin sonuna kadar uzandığında, örneğin [4, 6, 8, 10] veya [5, 1, 2, 3] listelerinde, dizi hiç bozulmuyor ve <code>current</code> içindeki uzunluk <code>best</code> ile hiç karşılaştırılmıyor. Döngü bittiğinde hâlâ açık olan dizinin de <code>best</code> ile karşılaştırılması gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T1.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T1.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T1.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T1.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T1.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def longest_rise(nums):
+    if not nums:
+        return 0
+    best = 1
+    current = 1
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i - 1]:
+            current += 1
+        else:
+            best = max(best, current)
+            current = 1
+    return max(best, current)</pre>The loop only compares a run with <code>best</code> when the run is broken, so the last run was never checked. Returning <code>max(best, current)</code> also compares the run that is still open when the loop ends.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def longest_rise(nums):
+    if not nums:
+        return 0
+    best = 1
+    current = 1
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i - 1]:
+            current += 1
+        else:
+            best = max(best, current)
+            current = 1
+    return max(best, current)</pre>Döngü bir diziyi yalnızca dizi bozulduğunda <code>best</code> ile karşılaştırdığı için son dizi hiç kontrol edilmiyordu. <code>max(best, current)</code> döndürmek, döngü bittiğinde hâlâ açık olan diziyi de karşılaştırır.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T1.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T1.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T1.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T1.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T1.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T1.frozen"> <b>T1 is ready to freeze</b> (both languages)</label>
+  </article>
+  <article id="T2">
+    <h2>T2 · Most common word</h2>
+    <p>most_common_word(text) should return the word that appears most often, ignoring upper/lower case and the punctuation marks . , ! ? at the end of words. If there is a tie, return the word that appears first.</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def most_common_word(text):
+    counts = {}
+    for word in text.lower().split():
+        word.strip(&quot;.,!?&quot;)
+        if word in counts:
+            counts[word] += 1
+        else:
+            counts[word] = 1
+    best = None
+    for word in counts:
+        if best is None or counts[word] &gt; counts[best]:
+            best = word
+    return best</pre></div>
+    <div><b>Tests</b><ul><li><code>most_common_word(&quot;a b a&quot;)</code> → <code>&quot;a&quot;</code></li><li><code>most_common_word(&quot;Yes! yes, YES no no&quot;)</code> → <code>&quot;yes&quot;</code></li><li><code>most_common_word(&quot;Hello, world. Hello!&quot;)</code> → <code>&quot;hello&quot;</code></li></ul><b>Root cause</b><p>word.strip(&quot;.,!?&quot;) returns a new string that is thrown away; word keeps its punctuation, so &quot;yes!&quot; and &quot;yes&quot; are counted as different words.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the first loop in most_common_word(), especially the line right after the <code>for</code> line.</div></div>
+        <div><b>Türkçe</b><div class="hint">most_common_word() fonksiyonundaki ilk döngüye, özellikle <code>for</code> satırından hemen sonraki satıra bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T2.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T2.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T2.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T2.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T2.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about how string methods work in Python. Strings cannot be changed in place, so a method such as upper() or replace() does not modify the original string; it returns a new string. If that returned value is not stored in a variable, the result is simply lost.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, Python&#x27;da metin (string) metotlarının nasıl çalıştığıyla ilgili. String&#x27;ler yerinde değiştirilemez; bu yüzden upper() veya replace() gibi bir metot asıl string&#x27;i değiştirmez, yeni bir string döndürür. Döndürülen bu değer bir değişkende saklanmazsa sonuç kaybolur.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T2.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T2.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T2.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T2.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T2.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Inside the first loop, <code>word.strip(&quot;.,!?&quot;)</code> builds a cleaned copy of the word, but the copy is never stored, so <code>word</code> still has its punctuation when it is counted. That is why &quot;yes!&quot;, &quot;yes,&quot; and &quot;yes&quot; are counted as three different words. The cleaned result has to be kept and used for the counting.</div></div>
+        <div><b>Türkçe</b><div class="hint">İlk döngünün içindeki <code>word.strip(&quot;.,!?&quot;)</code> kelimenin temizlenmiş bir kopyasını oluşturuyor, ama bu kopya hiçbir yerde saklanmıyor; bu yüzden <code>word</code> sayılırken noktalama işaretlerini hâlâ taşıyor. Bu nedenle &quot;yes!&quot;, &quot;yes,&quot; ve &quot;yes&quot; üç farklı kelime olarak sayılıyor. Temizlenmiş sonucun saklanıp sayımda kullanılması gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T2.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T2.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T2.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T2.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T2.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def most_common_word(text):
+    counts = {}
+    for word in text.lower().split():
+        word = word.strip(&quot;.,!?&quot;)
+        if word in counts:
+            counts[word] += 1
+        else:
+            counts[word] = 1
+    best = None
+    for word in counts:
+        if best is None or counts[word] &gt; counts[best]:
+            best = word
+    return best</pre><code>strip()</code> returns a new string instead of changing <code>word</code>, so its result must be assigned back to <code>word</code>. Now &quot;yes!&quot;, &quot;yes,&quot; and &quot;yes&quot; all become &quot;yes&quot; before they are counted.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def most_common_word(text):
+    counts = {}
+    for word in text.lower().split():
+        word = word.strip(&quot;.,!?&quot;)
+        if word in counts:
+            counts[word] += 1
+        else:
+            counts[word] = 1
+    best = None
+    for word in counts:
+        if best is None or counts[word] &gt; counts[best]:
+            best = word
+    return best</pre><code>strip()</code> <code>word</code> değişkenini değiştirmez, yeni bir string döndürür; bu yüzden sonucunun tekrar <code>word</code> değişkenine atanması gerekir. Artık &quot;yes!&quot;, &quot;yes,&quot; ve &quot;yes&quot; sayılmadan önce hepsi &quot;yes&quot; oluyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T2.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T2.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T2.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T2.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T2.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T2.frozen"> <b>T2 is ready to freeze</b> (both languages)</label>
+  </article>
+  <article id="T3">
+    <h2>T3 · Average of valid scores</h2>
+    <p>clean_average(scores) should return the average of the valid scores. A valid score is between 0 and 100; all other scores are ignored. If no score is valid, return 0.</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def clean_average(scores):
+    for s in scores:
+        if s &lt; 0 or s &gt; 100:
+            scores.remove(s)
+    if len(scores) == 0:
+        return 0
+    return sum(scores) / len(scores)</pre></div>
+    <div><b>Tests</b><ul><li><code>clean_average([80, -5, 90])</code> → <code>85.0</code></li><li><code>clean_average([70, 150, 200, 90])</code> → <code>80.0</code></li><li><code>clean_average([-1, -2])</code> → <code>0</code></li></ul><b>Root cause</b><p>scores.remove(s) inside `for s in scores` shifts the list, so the element after each removed one is skipped and never checked.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the <code>for</code> loop at the top of clean_average().</div></div>
+        <div><b>Türkçe</b><div class="hint">clean_average() fonksiyonunun başındaki <code>for</code> döngüsüne bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T3.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T3.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T3.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T3.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T3.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about changing a list while you loop over it. A <code>for</code> loop walks through a list position by position; when an item is removed during the loop, every later item moves one place to the left, so the loop steps over the item that moved into the free place.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, bir liste üzerinde dönerken o listeyi değiştirmekle ilgili. <code>for</code> döngüsü listeyi konum konum gezer; döngü sırasında bir eleman silinince sonraki bütün elemanlar bir sola kayar ve döngü, boşalan yere kayan elemanın üzerinden atlar.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T3.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T3.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T3.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T3.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T3.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><code>scores.remove(s)</code> deletes items from the same list the loop is walking through, so the item right after each removed one is skipped and never checked. In [70, 150, 200, 90], removing 150 makes the loop jump over 200, which then stays in the average. The loop should not remove items from the list it is looping over; find another way to end up with only the valid scores.</div></div>
+        <div><b>Türkçe</b><div class="hint"><code>scores.remove(s)</code>, döngünün gezdiği listenin kendisinden eleman siliyor; bu yüzden silinen her elemandan hemen sonraki eleman atlanıyor ve hiç kontrol edilmiyor. [70, 150, 200, 90] listesinde 150 silinince döngü 200&#x27;ün üzerinden atlıyor ve 200 ortalamada kalıyor. Döngü, üzerinde döndüğü listeden eleman silmemeli; yalnızca geçerli puanlara ulaşmanın başka bir yolunu bul.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T3.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T3.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T3.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T3.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T3.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def clean_average(scores):
+    valid = [s for s in scores if 0 &lt;= s &lt;= 100]
+    if len(valid) == 0:
+        return 0
+    return sum(valid) / len(valid)</pre>The valid scores are collected into a new list, so the list being looped over never changes and no score is skipped. As a bonus, the caller&#x27;s list is no longer modified.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def clean_average(scores):
+    valid = [s for s in scores if 0 &lt;= s &lt;= 100]
+    if len(valid) == 0:
+        return 0
+    return sum(valid) / len(valid)</pre>Geçerli puanlar yeni bir listede toplanıyor; böylece üzerinde dönülen liste hiç değişmiyor ve hiçbir puan atlanmıyor. Ek olarak, fonksiyonu çağıranın listesi de artık değiştirilmiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T3.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T3.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T3.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T3.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T3.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T3.frozen"> <b>T3 is ready to freeze</b> (both languages)</label>
+  </article>
+  <article id="T4">
+    <h2>T4 · Second largest (spare) <small>(spare)</small></h2>
+    <p>second_largest(nums) should return the second largest different value in the list. Example: second_largest([5, 5, 3]) returns 3, because 5 only counts once.</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def second_largest(nums):
+    first = None
+    second = None
+    for n in nums:
+        if first is None or n &gt; first:
+            second = first
+            first = n
+        elif second is None or n &gt; second:
+            second = n
+    return second</pre></div>
+    <div><b>Tests</b><ul><li><code>second_largest([3, 9, 5])</code> → <code>5</code></li><li><code>second_largest([5, 5, 3])</code> → <code>3</code></li><li><code>second_largest([1, 4, 4, 2])</code> → <code>2</code></li></ul><b>Root cause</b><p>A value equal to first fails `n &gt; first`, falls through to the elif and is stored as second, so the largest value is returned as the second largest.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the loop in second_largest(), especially the <code>if</code> and <code>elif</code> lines and what each of them lets through.</div></div>
+        <div><b>Türkçe</b><div class="hint">second_largest() fonksiyonundaki döngüye, özellikle <code>if</code> ve <code>elif</code> satırlarına ve her birinin neyi içeri aldığına bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T4.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T4.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T4.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T4.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T4.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about what happens to equal values in a chain of if/elif conditions. When the first condition uses a strict comparison such as <code>&gt;</code>, a value that is equal to it is not caught there and falls through to the next branch, so the next branch has to decide on its own whether such a value is allowed.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, bir if/elif zincirinde eşit değerlere ne olduğuyla ilgili. İlk koşul <code>&gt;</code> gibi kesin bir karşılaştırma kullanıyorsa, ona eşit bir değer orada yakalanmaz ve bir sonraki dala düşer; bu yüzden sonraki dalın böyle bir değeri kabul edip etmeyeceğine kendisinin karar vermesi gerekir.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T4.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T4.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T4.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T4.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T4.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">When a number equal to <code>first</code> comes again, like the second 5 in [5, 5, 3], <code>n &gt; first</code> is false, so the <code>elif</code> runs and stores it as <code>second</code>. The largest value then ends up in both variables and is returned as the second largest. The <code>elif</code> branch has to reject a number that is the same as <code>first</code>.</div></div>
+        <div><b>Türkçe</b><div class="hint"><code>first</code> ile aynı olan bir sayı tekrar geldiğinde, örneğin [5, 5, 3] listesindeki ikinci 5, <code>n &gt; first</code> yanlış olur; bu yüzden <code>elif</code> çalışır ve sayıyı <code>second</code> olarak kaydeder. Böylece en büyük değer iki değişkende birden durur ve ikinci en büyük olarak döndürülür. <code>elif</code> dalının <code>first</code> ile aynı olan bir sayıyı reddetmesi gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T4.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T4.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T4.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T4.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T4.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def second_largest(nums):
+    first = None
+    second = None
+    for n in nums:
+        if first is None or n &gt; first:
+            second = first
+            first = n
+        elif n != first and (second is None or n &gt; second):
+            second = n
+    return second</pre>The extra check <code>n != first</code> stops a repeat of the largest value from becoming <code>second</code>. Only a value that is really different from <code>first</code> can now be the second largest.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def second_largest(nums):
+    first = None
+    second = None
+    for n in nums:
+        if first is None or n &gt; first:
+            second = first
+            first = n
+        elif n != first and (second is None or n &gt; second):
+            second = n
+    return second</pre>Eklenen <code>n != first</code> kontrolü, en büyük değerin tekrarının <code>second</code> olmasını engeller. Artık yalnızca <code>first</code> değerinden gerçekten farklı bir sayı ikinci en büyük olabilir.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T4.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T4.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T4.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T4.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T4.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T4.frozen"> <b>T4 is ready to freeze</b> (both languages)</label>
+  </article>
+<script>
+  const KEY = "ladder_review_2026-11-21-d1";
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { st = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} progress(); };
+  const els = document.querySelectorAll("[data-k]");
+  els.forEach((el) => {
+    const k = el.dataset.k;
+    if (el.type === "checkbox") { el.checked = !!st[k]; el.onchange = () => { st[k] = el.checked; save(); }; }
+    else { el.value = st[k] || ""; el.oninput = () => { st[k] = el.value; save(); }; }
+  });
+  function progress() {
+    const boxes = [...document.querySelectorAll("input[type=checkbox][data-k]")];
+    const frozen = boxes.filter((b) => b.dataset.k.endsWith(".frozen") && b.checked).map((b) => b.dataset.k.split(".")[0]);
+    document.getElementById("progress").textContent = `${boxes.filter((b) => b.checked).length}/${boxes.length} ticked · ready: ${frozen.join(", ") || "none"}`;
+  }
+  progress();
+  document.getElementById("dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: "2026-11-21-d1", reviewed: new Date().toISOString(), review: st }, null, 2)], { type: "application/json" }));
+    a.download = "ladder_review.json"; a.click();
+  };
+</script>
+</body></html>

@@ -7,6 +7,7 @@ Study sessions show **pre-written, reviewed** hints instead of generating them l
 | `ladders.json` | The hints the app shows: task → language → level 1–4, plus the root cause, edge-case tests and the review status per task |
 | `check_ladders.py` | Checks the ladders against the tasks in `app.html` (run after every edit) |
 | `generate_drafts.py` | Writes raw L1–L4 drafts with a local LLM, using the app's own prompts |
+| `make_review_sheet.py`, `review_sheet.html` | One-page review form for P5, generated from `ladders.json` |
 | `drafts/` | Raw LLM drafts. Input for the review only; never shown to participants |
 | `extract_content.js`, `common.py` | Helpers: read tasks/prompts from `app.html`, run code against the tests |
 
@@ -22,6 +23,8 @@ Needs Python 3.9+ and Node.js (the tools read the tasks straight from `app.html`
 - `analysis/analyze.py` starts its report with **§0 Data check: hint source**. It warns if a measured task used live hints, if participants saw different ladder versions, if sessions ran with unreviewed ladders, or if help failed (`hint_unavailable`).
 
 ## Review and freeze (P5, with P3)
+
+**Easiest way:** open `demo/hints/review_sheet.html` in a browser (double-click). It shows every level in both languages next to its rule, with the checker's warnings, a checklist and a notes box, and a *Download my review* button. Rebuild it after any edit: `python demo/hints/make_review_sheet.py`.
 
 1. Read each task in `ladders.json` next to the level rules (`LEVEL_RULES` in `app.html`, repeated in the file's `"rules"` field). Edit the text directly.
 2. Run `python demo/hints/check_ladders.py`. Fix every **ERROR**; look at every warning and either fix it or write in `review.notes` why it is fine.
