@@ -171,7 +171,10 @@ def session_section(recs: list, info: dict, excluded: list, out: list) -> None:
         elif ev == "questionnaire" and cond in CONDS:
             d["quest"][cond] += 1
     repeated, incomplete, off_plan, orders = [], [], [], defaultdict(list)
-    for pid in sorted(per, key=str):
+    # Before a session starts the app tags its records with the default ID and mode (P01, study):
+    # an ID without a session start is not a participant.
+    stray = {str(p): sum(1 for r in recs if r.get("pid") == p) for p, d in per.items() if not d["starts"]}
+    for pid in sorted((p for p in per if per[p]["starts"]), key=str):
         d = per[pid]
         if d["starts"] > 1 or any(n > 1 for n in d["done"].values()) or any(n > 1 for n in d["quest"].values()):
             repeated.append(f"{pid} ({d['starts']} session starts, task ends per condition "
@@ -185,8 +188,9 @@ def session_section(recs: list, info: dict, excluded: list, out: list) -> None:
             orders["".join(d["seq"])].append(str(pid))
     if repeated:
         out.append("\n> ⚠ More than one session (restart or shared ID) for: " + "; ".join(repeated) + ". "
-                   "The comparisons below use the last run of each condition. Check the session notes, then keep "
-                   "one run or exclude the ID with --exclude (technical failure rule, protocol §4).")
+                   "Until this is resolved the comparisons below use the last run of each condition, which can mix "
+                   "two runs or two people. Decide from the session notes (technical failure rule, protocol §4): "
+                   "--exclude drops the whole ID; to keep one run, delete the other run's records from the log file.")
     if incomplete:
         out.append("\n> ⚠ Incomplete sessions (left out of the measures they miss, listwise): " + "; ".join(incomplete) + ".")
     if off_plan:
@@ -196,9 +200,12 @@ def session_section(recs: list, info: dict, excluded: list, out: list) -> None:
         out.append("\n| Condition order (T1 T2 T3) | Participants | IDs |\n|---|---|---|")
         for o in sorted(orders):
             out.append(f"| {' '.join(o)} | {len(orders[o])} | {', '.join(orders[o])} |")
-        if len(orders) < 6 or max(counts) - min(counts) > 1:
+        if sum(counts) >= 6 and (len(orders) < 6 or max(counts) - min(counts) > 1):
             out.append(f"\n> ⚠ Orders are not balanced ({len(orders)} of 6 orders used, {min(counts)}–{max(counts)} "
                        "participants each). With 30 participants each order should appear 5 times.")
+    if stray:
+        out.append("\nRecords outside any study session (logged before a session started; not analysed): "
+                   + ", ".join(f"{p} {n}" for p, n in sorted(stray.items())) + ".")
     if not (repeated or incomplete or off_plan):
         out.append("\nOne complete session per participant, in the planned order. ✓")
 

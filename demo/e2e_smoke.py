@@ -211,8 +211,22 @@ async def study_scenario(page, results, tmp: Path):
     rep = r.stdout
     check(r.returncode == 0 and "## 0. Data check: hint source" in rep, "exported log goes through analysis/analyze.py")
     check("frozen · frozen:" in rep and "Live LLM hints" not in rep, "analysis §0: all measured hints frozen, no live hints")
+    check("One complete session per participant, in the planned order. ✓" in rep,
+          "analysis §0b: one complete session, conditions in the planned order")
+    if "## 0b." in rep and "planned order. ✓" not in rep:   # show why
+        print(rep[rep.index("## 0b."):rep.find("## 1.")].strip())
     if r.returncode:
         print(r.stderr[-1500:])
+
+    # the browser export and the relay's events.jsonl hold the same events: merged, each counts once
+    study = [x for x in json.loads(log) if x.get("type") == "log" and x.get("mode") == "study"]
+    r2 = subprocess.run([sys.executable, str(HERE.parent / "analysis" / "analyze.py"), str(path), str(tmp / "events.jsonl")],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    body = lambda s: s[s.find("## 1."):]
+    check(r2.returncode == 0 and f"{len(study)} duplicate(s) counted once" in r2.stdout and body(r2.stdout) == body(rep),
+          f"export + relay log merged: all {len(study)} relay copies matched, same statistics")
+    if r2.returncode or f"{len(study)} duplicate(s)" not in r2.stdout:
+        print(next((ln for ln in r2.stdout.splitlines() if ln.startswith("Input:")), r2.stderr[-800:]))
 
 
 async def main_async(args):

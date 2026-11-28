@@ -125,6 +125,14 @@ def main() -> None:
         rep = run(tmp, write(tmp, "n24x.json", [r for r in base if int(r["pid"][3:]) % 6 != 0]))
         check("Orders are not balanced (5 of 6 orders used" in rep, "a missing order is flagged")
 
+        # 8. records logged before any session started carry the app's default ID (P01) in study mode
+        pre = [{"type": "log", "ev": ev, "ts": "2026-12-07T08:59:00Z", "pid": "P01", "mode": "study", "task": None, "cond": None}
+               for ev in ("device_connected", "settings_changed")]
+        rep = run(tmp, write(tmp, "pre.json", pre + base))
+        check("Records outside any study session (logged before a session started; not analysed): P01 2." in rep
+              and "One complete session per participant" in rep and "participants with data: 30" in rep,
+              "pre-session records are reported, not counted as a participant")
+
     print(f"\n{'all checks passed' if not fails else f'{fails} check(s) FAILED'}")
     sys.exit(1 if fails else 0)
 
