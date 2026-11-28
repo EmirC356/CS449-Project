@@ -26,7 +26,7 @@ Optional visual: the T4 L4 draft side by side with the buggy code (identical) an
 - **Tests decided now:** success → Cochran's Q → McNemar; time, SUS, TLX, autonomy → Shapiro-Wilk → RM-ANOVA *or* Friedman; Holm for pairs; effect sizes always.
 - **Sample:** 30 participants → power .84 for a medium effect (24 → .74).
 - **Reliability in our data:** Cronbach's α per scale, next to the original α.
-- **Data checks before any test:** same frozen hint version for everyone, no live or failed hints, κ for the two raters.
+- **Data checks before any test:** same frozen hint version for everyone, no live or failed hints, one complete session per participant ID, condition orders balanced, exclusions listed by ID, κ for the two raters.
 - **Tested end to end:** a full simulated session (practice, 3 tasks, questionnaires, no LLM) goes through the app, relay and analysis: 23/23 checks. Firmware v2 compiled on a PC against stubs and run through 25 protocol scenarios: 168/168 checks. *(Not a substitute for V1–V5 on the board: [V1 latency median … ms], [V2 …].)*
 
 ---

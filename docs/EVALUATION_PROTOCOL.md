@@ -136,11 +136,12 @@ Outcome type?
 - *Unsolved tasks:* time = 600 s (censored). Say this in the report.
 - *Missing data:* a participant missing a condition is excluded from that measure (listwise); report how many.
 - *Exclusions, decided now:* only technical failures (device or app down > 30 s, crash) or withdrawal. No outlier removal based on the results.
-- *Order effect check:* Friedman on time by position (1st/2nd/3rd).
+- *Order effect check:* Friedman on time by position (1st/2nd/3rd). Tasks always run T1 → T2 → T3, so position and task coincide: a significant result can come from task difficulty or from practice, and only the condition order is counterbalanced.
+- *Session check (added 28 Nov):* before any test, §0b of the analysis output lists repeated sessions (a restart, or two people on one ID), unfinished sessions, sessions that ran off their plan, and how many participants had each condition order. Exclusions are applied with `--exclude` and listed in the report.
 - *Hint source (added 27 Nov):* every measured task shows the reviewed, frozen hint ladders (`demo/hints/ladders.json`); the app refuses to start a study session on live LLM hints. All participants must have the same ladder version. Report §0 of the analysis output (hint source per participant). A session with live hints, or with a failed hint (`hint_unavailable`), counts as a technical failure under the exclusion rule above.
 - *Rubric:* weighted κ on all answers before the scores are analysed.
 
-**Tooling.** `analysis/analyze.py LOG.json [--rubric rubric.csv]` produces the full report. It has been checked on synthetic data (`analysis/make_synthetic_log.py`, IDs `SYN..`, stamped "SYNTHETIC").
+**Tooling.** `analysis/analyze.py LOG [LOG ...] [--exclude ID,ID] [--rubric rubric.csv]` produces the full report. It takes every export file (or a folder) at once and counts an event that appears in several files once, so exports from more than one laptop and the relay's `events.jsonl` can be combined. It has been checked on synthetic data (`analysis/make_synthetic_log.py`, IDs `SYN..`, stamped "SYNTHETIC"); `analysis/test_data_checks.py` checks that the data checks catch broken logs.
 
 ---
 

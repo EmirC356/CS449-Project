@@ -62,7 +62,7 @@ Live end-to-end task with real hardware · expert eval results · the design cha
 ## Phase 3: Evaluate (Week 10–12, until Dec 18)
 
 - [ ] **Person 4 + Person 5:** Recruit and run **30** participants (minimum 24; multiple of 6 for counterbalancing). Power for a medium effect: .84 with 30, .74 with 24 (`python analysis/analyze.py --power`).
-- [ ] **Person 3:** Export logs → `python analysis/analyze.py LOG.json --rubric rubric.csv`: α per scale (ours vs original), pre-registered tests, effect sizes. Non-significant = "no evidence of a difference".
+- [ ] **Person 3:** Export logs → `python analysis/analyze.py LOGS_FOLDER --rubric rubric.csv [--exclude ID,ID]` (check §0 and §0b first): α per scale (ours vs original), pre-registered tests, effect sizes. Non-significant = "no evidence of a difference".
 - [ ] **Person 1 + Person 2:** Bug fixes, stability, record a **backup demo video**.
 
 ## Phase 4: Ship (Week 13–14)

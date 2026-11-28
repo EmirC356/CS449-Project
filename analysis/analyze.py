@@ -1,9 +1,14 @@
 """Study analysis: reliability + pre-registered statistical tests (docs/EVALUATION_PROTOCOL.md §4-5).
 
-    python analysis/analyze.py LOG.json [--rubric rubric.csv] [--out report.md]
+    python analysis/analyze.py LOG [LOG ...] [--exclude ID,ID] [--rubric rubric.csv] [--out report.md]
     python analysis/analyze.py --power            # a-priori power table
 
-LOG.json   the app export (Settings -> Export JSON), or demo/events.jsonl.
+LOG        the app export (Settings -> Export JSON), demo/events.jsonl, or a folder of them.
+           Several files are merged; a record that appears in more than one file (the browser
+           export and the relay log hold the same events) is counted once.
+--exclude  participant IDs to leave out (pilots, TA sessions, technical failures, withdrawals;
+           protocol §4). Decide them from the session notes before looking at results; the
+           report lists them.
 rubric.csv optional "explain the bug" scores from two independent raters:
            pid,task,rater1,rater2   (0 = wrong/none, 1 = partly, 2 = correct cause + why)
 
@@ -40,13 +45,37 @@ ALPHA = 0.05
 
 
 # ----------------------------------------------------------------------------- loading
-def load_records(path: Path) -> list:
-    text = path.read_text(encoding="utf-8").strip()
-    if text.startswith("["):
-        recs = json.loads(text)
-    else:
-        recs = [json.loads(line) for line in text.splitlines() if line.strip()]
-    return [r for r in recs if r.get("type") == "log" and r.get("mode") == "study"]
+def log_files(paths: list) -> list:
+    files = []
+    for p in paths:
+        files += sorted(q for q in p.iterdir() if q.suffix in (".json", ".jsonl")) if p.is_dir() else [p]
+    return files
+
+
+def load_records(paths: list) -> tuple:
+    """Study-mode log records from one or more files, each event once, in time order.
+
+    The relay copy of an event (demo/events.jsonl) only adds a receive time "t", and every browser
+    export repeats all earlier records, so duplicates are matched on everything except "t".
+    """
+    files = log_files(paths)
+    seen, recs, total = set(), [], 0
+    for f in files:
+        text = f.read_text(encoding="utf-8").strip()
+        if not text:
+            continue
+        raw = json.loads(text) if text.startswith("[") else [json.loads(line) for line in text.splitlines() if line.strip()]
+        for r in raw:
+            if not isinstance(r, dict) or r.get("type") != "log" or r.get("mode") != "study":
+                continue
+            total += 1
+            key = json.dumps({k: v for k, v in r.items() if k != "t"}, sort_keys=True, ensure_ascii=False)
+            if key not in seen:
+                seen.add(key)
+                recs.append(r)
+    if len(files) > 1 and all(r.get("ts") for r in recs):
+        recs.sort(key=lambda r: r["ts"])   # ISO 8601 UTC strings sort in time order; the sort is stable
+    return recs, {"files": [f.name for f in files], "records": total, "duplicates": total - len(recs)}
 
 
 def build_table(recs: list) -> dict:
@@ -55,6 +84,8 @@ def build_table(recs: list) -> dict:
     order = defaultdict(int)
     for r in recs:
         pid, cond = r.get("pid"), r.get("cond")
+        if r.get("ev") == "session_start":
+            order[pid] = 0   # a restarted session counts positions again (flagged in section 0b)
         if cond not in CONDS:
             continue
         key = (pid, cond)
@@ -114,6 +145,62 @@ def hint_source_section(recs: list, out: list) -> None:
                    "Check the session notes; a failed hint may affect success and autonomy ratings.")
     if not (live or len(frozen_versions) > 1 or unreviewed or failed):
         out.append("\nAll measured hints came from one frozen ladder version. ✓")
+
+
+def session_section(recs: list, info: dict, excluded: list, out: list) -> None:
+    """Data check: one complete, correctly ordered study session per participant ID.
+
+    Nothing is dropped here: repeated sessions, shared IDs and incomplete sessions are listed so the
+    researcher can apply the exclusion rule (protocol §4) with --exclude and re-run.
+    """
+    out.append("\n## 0b. Data check: sessions\n")
+    out.append(f"Input: {len(info['files'])} file(s), {info['records']} study records, "
+               f"{info['duplicates']} duplicate(s) counted once.")
+    if excluded:
+        out.append(f"\nExcluded with --exclude (decided before the analysis): **{', '.join(excluded)}**.")
+    per = defaultdict(lambda: {"starts": 0, "quest": defaultdict(int), "done": defaultdict(int), "seq": [], "plan": None})
+    for r in recs:
+        d, ev, cond = per[r.get("pid")], r.get("ev"), r.get("cond")
+        if ev == "session_start":
+            d["starts"] += 1
+            d["seq"] = []
+            d["plan"] = [s.get("cond") for s in (r.get("plan") or []) if isinstance(s, dict) and s.get("cond") in CONDS] or None
+        elif ev == "task_end" and cond in CONDS:
+            d["done"][cond] += 1
+            d["seq"].append(cond)
+        elif ev == "questionnaire" and cond in CONDS:
+            d["quest"][cond] += 1
+    repeated, incomplete, off_plan, orders = [], [], [], defaultdict(list)
+    for pid in sorted(per, key=str):
+        d = per[pid]
+        if d["starts"] > 1 or any(n > 1 for n in d["done"].values()) or any(n > 1 for n in d["quest"].values()):
+            repeated.append(f"{pid} ({d['starts']} session starts, task ends per condition "
+                            f"{', '.join(f'{c} {n}' for c, n in sorted(d['done'].items()))})")
+        missing = [c for c in CONDS if not d["done"].get(c) or not d["quest"].get(c)]
+        if missing:
+            incomplete.append(f"{pid} (no task end or questionnaire for {', '.join(missing)})")
+        if d["plan"] and d["seq"] and d["seq"] != d["plan"][:len(d["seq"])]:
+            off_plan.append(f"{pid} (planned {''.join(d['plan'])}, ran {''.join(d['seq'])})")
+        if len(d["seq"]) == 3:
+            orders["".join(d["seq"])].append(str(pid))
+    if repeated:
+        out.append("\n> ⚠ More than one session (restart or shared ID) for: " + "; ".join(repeated) + ". "
+                   "The comparisons below use the last run of each condition. Check the session notes, then keep "
+                   "one run or exclude the ID with --exclude (technical failure rule, protocol §4).")
+    if incomplete:
+        out.append("\n> ⚠ Incomplete sessions (left out of the measures they miss, listwise): " + "; ".join(incomplete) + ".")
+    if off_plan:
+        out.append("\n> ⚠ Condition order differs from the session plan: " + "; ".join(off_plan) + ".")
+    if orders:
+        counts = [len(v) for v in orders.values()]
+        out.append("\n| Condition order (T1 T2 T3) | Participants | IDs |\n|---|---|---|")
+        for o in sorted(orders):
+            out.append(f"| {' '.join(o)} | {len(orders[o])} | {', '.join(orders[o])} |")
+        if len(orders) < 6 or max(counts) - min(counts) > 1:
+            out.append(f"\n> ⚠ Orders are not balanced ({len(orders)} of 6 orders used, {min(counts)}–{max(counts)} "
+                       "participants each). With 30 participants each order should appear 5 times.")
+    if not (repeated or incomplete or off_plan):
+        out.append("\nOne complete session per participant, in the planned order. ✓")
 
 
 def complete_matrix(rows: dict, measure: str):
@@ -367,8 +454,10 @@ def order_section(rows, out):
         return
     chi, p = stats.friedmanchisquare(*[y[:, j] for j in range(3)])
     out.append(f"Time to fix by task position (1st/2nd/3rd): medians {np.median(y, 0).round(0).tolist()} s; "
-               f"Friedman χ²(2) = {chi:.2f}, p {fmt_p(p)}. A significant result means a practice/fatigue effect: "
-               "counterbalancing spreads it evenly over conditions, but mention it in the report.")
+               f"Friedman χ²(2) = {chi:.2f}, p {fmt_p(p)}. The tasks always run in the order T1, T2, T3, so position "
+               "and task are the same here: a significant result can come from task difficulty or from practice/"
+               "fatigue, and this check cannot tell them apart. Counterbalancing spreads both evenly over the "
+               "conditions; mention the result in the report.")
 
 
 def power_table():
@@ -384,7 +473,8 @@ def power_table():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("log", nargs="?", type=Path)
+    ap.add_argument("log", nargs="*", type=Path)
+    ap.add_argument("--exclude", default="", help="comma-separated participant IDs to leave out")
     ap.add_argument("--rubric", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--power", action="store_true")
@@ -395,16 +485,24 @@ def main():
         return
     if not args.log:
         ap.error("give a log file, or --power")
-    recs = load_records(args.log)
+    recs, info = load_records(args.log)
+    excluded = sorted({x.strip() for x in args.exclude.split(",") if x.strip()})
+    unknown = [x for x in excluded if x not in {str(r.get("pid")) for r in recs}]
+    recs = [r for r in recs if str(r.get("pid")) not in excluded]
     rows = build_table(recs)
     pids = sorted({p for p, _ in rows})
-    out = [f"# Study analysis\n\nSource: `{args.log.name}` · participants with data: {len(pids)}"]
+    names = info["files"]
+    src = ", ".join(f"`{n}`" for n in names[:5]) + (f" (+{len(names) - 5} more)" if len(names) > 5 else "")
+    out = [f"# Study analysis\n\nSource: {src} · participants with data: {len(pids)}"]
+    if unknown:
+        out.append(f"\n> ⚠ --exclude names IDs that are not in the log: {', '.join(unknown)}. Check for typos.")
     scale_ids = {json.dumps(v.get("scales"), sort_keys=True) for v in rows.values() if v.get("scales")}
     if len(scale_ids) > 1:
         out.append("\n> ⚠ The log mixes questionnaire versions: " + " | ".join(sorted(scale_ids)) + ". Analyse each version separately.")
     if any(str(p).startswith("SYN") for p in pids):
         out.append("\n> **SYNTHETIC DATA** — pipeline test only. Never report these numbers.")
     hint_source_section(recs, out)
+    session_section(recs, info, excluded, out)
     reliability_section(rows, out)
     if args.rubric:
         rubric_section(args.rubric, out)
