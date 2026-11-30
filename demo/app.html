@@ -505,9 +505,13 @@ const CONDS = {
   C: { name: "Calibrated", note: "Press Request when you want help. The tutor may also offer help; you can defer or silence offers.", demoNote: "Hints get more specific step by step. You control them." },
   P: { name: "Practice", note: "Practice: try Request, Defer and Silence. The help here is pre-written.", demoNote: "Practice mode with pre-written hints." },
 };
+// HE-9 (E3, 30 Nov): runs with unchanged code do not count toward offers (Run-spamming could escalate help),
+// and after this many failed *edited* attempts an offer comes even at confidence 4–5 (self-report vs behaviour).
+const STUCK_ATTEMPTS = 6;
 const OFFER_REASONS = {
   low_confidence_first_fail: "Your first run did not pass and you said you were not very confident.",
   same_result_3_runs: "You got the same test result 3 runs in a row.",
+  stuck_despite_confidence: `You rated your confidence 4–5, but your last ${STUCK_ATTEMPTS} changed attempts still fail.`,
   practice_demo: "Practice: this offer shows you how offers look and feel.",
 };
 // Guided practice: each step is ticked when the participant actually does it
@@ -626,6 +630,7 @@ const S = {
   session: { pid: "P01", mode: "study", plan: [], step: 0 },
   task: null, cond: "C", active: false, t0: 0, timerId: null,
   runs: 0, lastRun: null, failedRuns: 0, lastSig: null, streak: 0, bestPassed: 0, firstRunDone: false,
+  lastRunCode: null, attemptsSinceHelp: 0, attemptsLevel: 0,
   level: 0, runsSinceL3: 0, hints: [], confidence: null, silenced: false, deferUntil: 0, offer: null,
   generating: false, noThink: false, models: [], llmOk: false, deviceSeen: false,
   device: null, rtts: [],   // device = { fw, cfg } as reported by the ESP32; rtts = command round trips (ms)
@@ -1054,8 +1059,9 @@ function markStep(k) {
   log("practice_step", { step: k });
   renderGuide();
 }
-function offer(level, rule) {
-  const blocked = offersBlocked();
+function offer(level, rule, overrideConfidence = false) {
+  let blocked = offersBlocked();
+  if (blocked === "high_confidence" && overrideConfidence) blocked = null;   // Silence / Defer are never overridden
   if (blocked) { log("offer_suppressed", { level, rule, reason: blocked }); return; }
   S.offer = { level, rule };
   log("offer", { level, rule });
@@ -1063,7 +1069,14 @@ function offer(level, rule) {
   announce(`A level ${level} hint is available. ${OFFER_REASONS[rule] || ""} Press Request to see it, or Defer.`);
   renderAll();
 }
-function policyAfterRun(r, passed, total) {
+function policyAfterRun(r, passed, total, code) {
+  const unchanged = S.lastRunCode !== null && code === S.lastRunCode;
+  S.lastRunCode = code;
+  if (unchanged) {
+    log("policy", { rule: "unchanged_code_run_ignored" });
+    notice("Same code as your last run. Change something before running again; this run does not count toward help offers.");
+    return;
+  }
   if (S.level >= 3) S.runsSinceL3++;
   if (S.firstRunDone && passed > S.bestPassed && passed < total && S.level > 0) {
     S.level = 0; S.offer = null;
@@ -1078,11 +1091,21 @@ function policyAfterRun(r, passed, total) {
   S.lastSig = sig;
   if (S.task.practice && S.level === 0 && S.failedRuns === 1) { offer(1, "practice_demo"); return; }
   if (S.confidence !== null && S.confidence <= 2 && S.level === 0 && S.failedRuns === 1) { offer(1, "low_confidence_first_fail"); return; }
+  if (S.attemptsLevel !== S.level) { S.attemptsLevel = S.level; S.attemptsSinceHelp = 0; }
+  S.attemptsSinceHelp++;
   if (S.streak >= 3 && S.level < 4) {
     const next = S.level + 1;
+    if (!(next === 4 && S.runsSinceL3 < 1)) {
+      S.streak = 0;
+      offer(next, "same_result_3_runs");
+      if (S.offer) return;
+    }
+  }
+  if (S.confidence !== null && S.confidence >= 4 && S.attemptsSinceHelp >= STUCK_ATTEMPTS && S.level < 4 && !S.offer) {
+    const next = S.level + 1;
     if (next === 4 && S.runsSinceL3 < 1) return;
-    S.streak = 0;
-    offer(next, "same_result_3_runs");
+    S.attemptsSinceHelp = 0;
+    offer(next, "stuck_despite_confidence", true);
   }
 }
 
@@ -1180,7 +1203,7 @@ async function runCode() {
     finishTask("solved");
     return;
   }
-  if (isLadder()) policyAfterRun(r, passed, total);
+  if (isLadder()) policyAfterRun(r, passed, total, code);
   renderAll();
 }
 function resetCode() {
@@ -1194,6 +1217,7 @@ function resetCode() {
 /* ============================== task flow ============================== */
 function resetTaskState() {
   Object.assign(S, { runs: 0, lastRun: null, failedRuns: 0, lastSig: null, streak: 0, bestPassed: 0, firstRunDone: false,
+    lastRunCode: null, attemptsSinceHelp: 0, attemptsLevel: 0,
     level: 0, runsSinceL3: 0, hints: [], confidence: null, silenced: false, deferUntil: 0, offer: null, generating: false, active: false,
     practiceSteps: {}, practiceSilenced: false });
   clearInterval(S.timerId);
@@ -1580,7 +1604,7 @@ function renderConfStatus() {
     msg = `<span class="dot d"></span><b>Proactive offers deferred (${sec}s).</b> Press Red Defer again to cancel, or Green Request anytime.`;
   } else if (blocked === "high_confidence") {
     cls = "paused";
-    msg = '<span class="dot amber"></span><b>Proactive offers paused (confidence 4–5).</b> Lower the dial to 1–3 for automatic offers, or press Green Request anytime.';
+    msg = `<span class="dot amber"></span><b>Proactive offers paused (confidence 4–5).</b> Lower the dial to 1–3, or press Green Request anytime. After ${STUCK_ATTEMPTS} failed changed attempts the tutor offers help anyway.`;
   } else {
     cls = "active";
     msg = '<span class="dot r"></span><b>Proactive offers active.</b> Light + vibration will offer help if you get stuck (or press Green Request anytime).';
@@ -1595,7 +1619,7 @@ function renderPolicy() {
   el.classList.remove("hidden");
   const blocked = offersBlocked();
   const defer = Date.now() < S.deferUntil ? ` ${Math.ceil((S.deferUntil - Date.now()) / 1000)}s` : "";
-  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
+  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · failed edits ${S.attemptsSinceHelp}/${STUCK_ATTEMPTS} · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
 }
 function renderResults(r, passed, total) {
   let h = "";
