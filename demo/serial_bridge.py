@@ -22,6 +22,14 @@ import sys
 import serial  # pyserial
 from websockets.asyncio.client import connect
 
+# ESP32 boot noise can contain bytes the Windows console code page (e.g. cp1254) cannot print;
+# print a placeholder instead of crashing the bridge.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except AttributeError:
+        pass
+
 PORT = sys.argv[1] if len(sys.argv) > 1 else "COM5"
 RELAY = sys.argv[2] if len(sys.argv) > 2 else "ws://localhost:8765"
 
