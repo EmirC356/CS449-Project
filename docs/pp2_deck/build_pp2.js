@@ -74,7 +74,7 @@ function pill(s, text, x, y, w, h, fill, color, o = {}) {
 function head(s, kicker, title, speaker, dark) {
   s.addText(kicker, { placeholder: "kicker" });
   s.addText(title, { placeholder: "title" });
-  if (speaker) pill(s, "Speaker: " + speaker, 8.2, 0.26, 1.3, 0.26, dark ? P.cardD : "E4EAEC", dark ? P.tealBr : P.mutedL);
+  if (false) pill(s, "Speaker: " + speaker, 8.2, 0.26, 1.3, 0.26, dark ? P.cardD : "E4EAEC", dark ? P.tealBr : P.mutedL);
 }
 function num(s, n, x, y, d, fill, color = "FFFFFF", fs = 10) {
   s.addText(String(n), { x, y, w: d, h: d, shape: pres.shapes.OVAL, fill: { color: fill }, fontFace: F, fontSize: fs, bold: true,
@@ -113,31 +113,25 @@ pres.addSection({ title: "Opening" });
 {
   const s = pres.addSlide({ masterName: "TITLE", sectionTitle: "Opening" });
   txt(s, "CS 449 / 549 · PROGRESS PRESENTATION II · TOPIC #2 · GROUP 18", 0.5, 0.32, 7.4, 0.24, { fontFace: MONO, fontSize: 9.5, bold: true, color: P.tealBr });
-  pill(s, "Speaker: P5", 8.2, 0.32, 1.3, 0.26, P.cardD, P.tealBr);
-  txt(s, "Calibrated AI Feedback for Novice Programmers", 0.5, 0.64, 9.0, 0.52, { fontSize: 26, bold: true, color: "FFFFFF", valign: "middle" });
-  txt(s, "Hint depth adapts to the learner's confidence and debugging actions; the learner controls interruptions with a physical Request · Defer · Silence device",
-    0.5, 1.2, 9.0, 0.44, { fontSize: 12, color: P.mutedD });
+  txt(s, "Calibrated AI Feedback for Novice Programmers", 0.5, 0.7, 9.0, 0.56, { fontSize: 28, bold: true, color: "FFFFFF", valign: "middle" });
+  txt(s, "AI hints that grow step by step, controlled with a physical device", 0.5, 1.3, 9.0, 0.36, { fontSize: 15, color: P.mutedD });
 
-  box(s, 0.5, 1.76, 9.0, 1.3, { fill: P.cardD, line: P.lineD });
-  txt(s, "RESEARCH QUESTION", 0.7, 1.85, 4, 0.2, { fontFace: MONO, fontSize: 8.5, bold: true, color: P.tealBr });
-  txt(s, "For first-year Python learners (IF100 / CS201), how does calibrated AI feedback with physical interruption control compare with full-answer (A) and hint-only (B) feedback on debugging success, bug understanding, perceived autonomy support, time, usability and workload?",
-    0.7, 2.07, 8.6, 0.5, { fontSize: 10.5, color: P.txtD });
-  txt(s, [
-    { text: "Why: ", options: { bold: true, color: P.tealBr } },
-    { text: "unrestricted AI help can improve practice yet harm later unaided performance (Bastani et al., 2025); novices struggle to regulate AI assistants (Prather et al., 2023); guardrailed tutors (CodeHelp, CodeAid, CS50 Duck) stay reactive chats with no learner-state calibration or eyes-free control." },
-  ], 0.7, 2.64, 8.6, 0.36, { fontSize: 9, color: P.mutedD });
+  box(s, 0.5, 1.92, 9.0, 0.82, { fill: P.cardD, line: P.lineD });
+  txt(s, "RESEARCH QUESTION", 0.7, 2.0, 4, 0.2, { fontFace: MONO, fontSize: 8.5, bold: true, color: P.tealBr });
+  txt(s, "Do calibrated hints help first-year Python students debug and understand bugs better than a full answer or a single hint?",
+    0.7, 2.22, 8.6, 0.46, { fontSize: 12.5, color: P.txtD });
 
   const conds = [
-    ["CONDITION A · BASELINE", "Full Answer", "One Request returns the complete fix (L4). No proactive offers, no Defer / Silence.", P.amber, P.amberT],
-    ["CONDITION B · BASELINE", "Hint-Only (fixed L2)", "One Request returns one conceptual hint. It never escalates or adapts to a stuck learner.", P.blue, P.blueT],
-    ["CONDITION C · PROPOSED", "Calibrated + Device", "L1 where → L2 concept → L3 targeted → L4 fix, driven by the dial and failed runs. Offers via LED + vibration; Defer / Silence on the device.", P.teal, P.tealT],
+    ["A · BASELINE", "Full Answer", "The complete fix at once", P.amber, P.amberT],
+    ["B · BASELINE", "Hint-Only", "One hint, never more", P.blue, P.blueT],
+    ["C · OURS", "Calibrated + Device", "Hints get more specific step by step; the device offers and blocks help", P.teal, P.tealT],
   ];
   conds.forEach((c, i) => {
-    const x = 0.5 + i * 3.06, w = 2.88, y = 3.2;
-    box(s, x, y, w, 1.52, { fill: "FFFFFF", line: "FFFFFF" });
-    pill(s, c[0], x + 0.16, y + 0.14, 1.95, 0.24, c[4], c[3], { fontSize: 7.5 });
-    txt(s, c[1], x + 0.16, y + 0.45, w - 0.32, 0.28, { fontSize: 13, bold: true });
-    txt(s, c[2], x + 0.16, y + 0.76, w - 0.32, 0.72, { fontSize: 9.5, color: P.mutedL });
+    const x = 0.5 + i * 3.06, w = 2.88, y = 2.98;
+    box(s, x, y, w, 1.6, { fill: "FFFFFF", line: "FFFFFF" });
+    pill(s, c[0], x + 0.18, y + 0.18, 1.3, 0.26, c[4], c[3], { fontSize: 8 });
+    txt(s, c[1], x + 0.18, y + 0.56, w - 0.36, 0.34, { fontSize: 15, bold: true });
+    txt(s, c[2], x + 0.18, y + 0.94, w - 0.36, 0.6, { fontSize: 11, color: P.mutedL });
   });
 
   box(s, 0.5, 4.86, 9.0, 0.5, { fill: P.cardD, line: P.cardD });
@@ -145,7 +139,7 @@ pres.addSection({ title: "Opening" });
   txt(s, "Bekir Can Aracı  ·  Ongun Arda Münüsoğlu  ·  Cem Özbaş  ·  Ozan Muhcu  ·  Emir Ceylan", 0.7, 5.08, 6.9, 0.24, { fontSize: 11, bold: true, color: "FFFFFF" });
   txt(s, "3 December 2026", 7.6, 5.08, 1.7, 0.24, { fontSize: 10, color: P.mutedD, align: "right" });
 
-  s.addNotes(`P5 (~35 s). Group 18, topic 2. Problem: beginners who get the full answer from AI solve the exercise but learn less (Bastani et al., 2025, PNAS); novices also struggle to regulate Copilot-style help (Prather et al., 2023). Guardrailed tutors such as CodeHelp, CodeAid and CS50 Duck withhold code, but they are reactive chats: they do not adapt to how stuck the learner is and offer no eyes-free control. We compare three conditions: A full answer, B one fixed hint, C our calibrated ladder plus a physical device. Hand over to P1 for the hardware.`);
+  s.addNotes(`(~35 s). Good afternoon, we are Group 18. When beginners ask AI for help, they usually get the full answer: they solve the exercise but learn less (Bastani et al., 2025), and novices struggle to regulate tools like Copilot (Prather et al., 2023). Tutors like CodeHelp hold back the code, but they cannot tell how stuck you are, and they interrupt on screen. We compare three conditions: A, the full answer; B, one fixed hint; and C, our calibrated hint ladder with a physical device.`);
 }
 
 // =====================================================================
@@ -154,7 +148,7 @@ pres.addSection({ title: "Opening" });
 pres.addSection({ title: "Prototype & Hardware" });
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Prototype & Hardware" });
-  head(s, "HARDWARE · SOFTWARE · INTERFACE INTEGRATION (20%)", "The Device Owns Help State and Filters the AI", "P1", false);
+  head(s, "HARDWARE · SOFTWARE · INTERFACE", "The Device Owns Help State and Filters the AI", "P1", false);
 
   // left: device illustration
   box(s, 0.5, 1.2, 3.55, 3.92, { shadow: true, name: "device panel" });
@@ -187,16 +181,16 @@ pres.addSection({ title: "Prototype & Hardware" });
   box(s, 4.25, 1.2, 5.25, 1.95, { shadow: true, name: "chain panel" });
   txt(s, "From physical action to interface response", 4.42, 1.3, 4.9, 0.26, { fontSize: 12, bold: true });
   const chain = [
-    ["1 · PHYSICAL ACTION", "Press green Request, or turn the confidence dial", P.tealT, P.teal],
-    ["2 · HARDWARE SIGNAL", "ESP32 debounces and sends a numbered JSON event (median 15 ms)", P.blueT, P.blue],
-    ["3 · SOFTWARE", "Policy picks the hint level from confidence + run history", "EEF1F4", P.txtL],
-    ["4 · INTERFACE", "Hint card in the IDE; offers return as LED + vibration", P.amberT, P.amber],
+    ["1 · PHYSICAL ACTION", "Press Request or turn the dial", P.tealT, P.teal],
+    ["2 · HARDWARE SIGNAL", "ESP32 sends a numbered event in ~15 ms", P.blueT, P.blue],
+    ["3 · SOFTWARE", "Policy picks the hint level", "EEF1F4", P.txtL],
+    ["4 · INTERFACE", "Hint appears; offers return as light + vibration", P.amberT, P.amber],
   ];
   chain.forEach((c, i) => {
     const x = 4.42 + i * 1.25, w = 1.08;
     box(s, x, 1.66, w, 1.36, { fill: c[2], line: c[2] });
     txt(s, c[0], x + 0.08, 1.74, w - 0.16, 0.3, { fontFace: MONO, fontSize: 7, bold: true, color: c[3] });
-    txt(s, c[1], x + 0.08, 2.06, w - 0.16, 0.92, { fontSize: 8.5, color: P.txtL });
+    txt(s, c[1], x + 0.08, 2.06, w - 0.16, 0.92, { fontSize: 9.5, color: P.txtL });
     if (i < 3) s.addShape(pres.shapes.LINE, { x: x + w + 0.02, y: 2.34, w: 0.13, h: 0, line: { color: P.mutedL, width: 1.25, endArrowType: "triangle" } });
   });
 
@@ -204,17 +198,17 @@ pres.addSection({ title: "Prototype & Hardware" });
   box(s, 4.25, 3.3, 5.25, 1.82, { fill: P.tealT, line: P.tealT, name: "why panel" });
   txt(s, "Why the hardware changes the interaction", 4.42, 3.38, 4.9, 0.26, { fontSize: 12, bold: true, color: P.teal });
   const why = [
-    ["Filters the AI on the device. ", "While Deferred or Silenced, the ESP32 itself rejects AI offers (offer_blocked): no popup, no buzz (McFarlane, 2002; Adamczyk & Bailey, 2004)."],
-    ["Eyes-free cues. ", "Yellow breathing LED + 4 × 450 ms vibration burst while the eyes stay on the code (Brewster & Brown, 2004)."],
-    ["Reconfigurable live. ", "Vibration pattern, Defer length and USB ↔ Wi-Fi change mid-task without a reset."],
+    ["Filters the AI. ", "While Deferred or Silenced, the ESP32 itself rejects AI offers (McFarlane, 2002)."],
+    ["Eyes-free cues. ", "Light + vibration while the eyes stay on the code (Brewster & Brown, 2004)."],
+    ["Changeable live. ", "Vibration, Defer length and USB ↔ Wi-Fi, mid-task."],
   ];
   why.forEach((w, i) => {
     const y = 3.7 + i * 0.47;
     num(s, i + 1, 4.42, y + 0.02, 0.24, P.teal, "FFFFFF", 9);
-    txt(s, [{ text: w[0], options: { bold: true } }, { text: w[1] }], 4.76, y, 4.6, 0.46, { fontSize: 9 });
+    txt(s, [{ text: w[0], options: { bold: true } }, { text: w[1] }], 4.76, y, 4.6, 0.46, { fontSize: 10, valign: "middle" });
   });
 
-  s.addNotes(`P1 (~45 s). The box holds an ESP32, three buttons (green Request, red Defer, black Silence), a confidence dial, an RGB LED and a vibration motor. Walk the chain: I press Request -> the ESP32 debounces and sends a numbered JSON event (median 15 ms) -> the policy chooses the hint level from my confidence and my run history -> the hint appears; when the policy wants to offer help, the offer comes back to the box as a yellow LED and a vibration burst. Why it is not a passive remote: the Silence and Defer state lives on the ESP32, and the device itself refuses AI offers while I am deferred or silenced. Interruption research (McFarlane 2002; Adamczyk & Bailey 2004) is the basis for letting the learner decide when help may interrupt.`);
+  s.addNotes(`(~45 s). This is our device: an ESP32 with a green Request, a red Defer and a black Silence button, a confidence dial, an RGB LED and a vibration motor. The chain: I press Request, the ESP32 sends a numbered event in about 15 milliseconds, the policy picks the hint level from my confidence and my runs, and the hint appears. When the tutor wants to offer help, the offer comes back to the box as a yellow light and a vibration. The key point: Silence and Defer live on the ESP32, so the device itself refuses AI interruptions.`);
 }
 
 // =====================================================================
@@ -222,58 +216,51 @@ pres.addSection({ title: "Prototype & Hardware" });
 // =====================================================================
 {
   const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Prototype & Hardware" });
-  head(s, "WORKING PROTOTYPE · LIVE DEMO (25%)", "Live Demo: One Debugging Task, End to End", "P1 + P2", true);
+  head(s, "WORKING PROTOTYPE · LIVE DEMO", "Live Demo: One Debugging Task, End to End", "P1 + P2", true);
   const steps = [
-    ["Rate & run", "Dial to 2 → run buggy T1 in the browser (Pyodide) → tests fail"],
-    ["Proactive offer", "Low confidence + failed run → yellow LED + vibration burst"],
-    ["Ask for help", "Green REQUEST → L1 where → L2 concept → L3 targeted hint"],
-    ["Block offers", "Red DEFER or black SILENCE → the next offer is rejected on the device"],
-    ["Change it live", "The jury picks: vibration pattern, Defer length, USB ↔ Wi-Fi"],
+    ["Rate & run", "Dial to 2, run the buggy code: tests fail"],
+    ["Help is offered", "The box glows yellow and vibrates"],
+    ["Ask for help", "Green button: where → concept → targeted hint"],
+    ["Block offers", "Red or black button: the box refuses new offers"],
+    ["Change it live", "Vibration, Defer length or USB ↔ Wi-Fi, no restart"],
   ];
   steps.forEach((st, i) => {
     const w = 1.68, x = 0.5 + i * (w + 0.15), y = 1.2;
-    box(s, x, y, w, 1.5, { fill: P.cardD, line: i === 4 ? P.tealBr : P.lineD });
+    box(s, x, y, w, 2.1, { fill: P.cardD, line: i === 4 ? P.tealBr : P.lineD });
     num(s, i + 1, x + 0.14, y + 0.14, 0.3, P.teal, "FFFFFF", 11);
     txt(s, st[0], x + 0.52, y + 0.14, w - 0.6, 0.3, { fontSize: 11, bold: true, color: "FFFFFF", valign: "middle" });
-    txt(s, st[1], x + 0.14, y + 0.56, w - 0.26, 0.88, { fontSize: 9.5, color: P.mutedD });
+    txt(s, st[1], x + 0.14, y + 0.62, w - 0.26, 1.4, { fontSize: 11.5, color: P.mutedD });
     if (i < 4) s.addShape(pres.shapes.LINE, { x: x + w + 0.015, y: y + 0.75, w: 0.12, h: 0, line: { color: P.tealBr, width: 1.25, endArrowType: "triangle" } });
   });
 
   const panels = [
-    ["IF THE JURY ASKS…", P.tealBr, P.cardD, [
-      ["“Longer / different vibration” ", "→ Settings → Device, or hold DEFER + SILENCE for 2 s"],
-      ["“Defer for 10 s” ", "→ the device acknowledges and ends the deferral on its own"],
-      ["“Switch the protocol” ", "→ USB ↔ Wi-Fi mid-task; event numbers continue, no reset"],
-    ]],
     ["IMPLEMENTED", "6EE7B7", "123A33", [
-      "3 conditions (A / B / C) in the browser IDE",
-      "Calibration policy + live L1–L4 hints (local LLM)",
-      "Device fw 2.0: dual transport, live configuration",
-      "In-app LCQ-6, SUS, Raw TLX + JSON event log",
-      "On-screen fallback buttons",
+      "3 conditions in the browser IDE",
+      "Live L1–L4 hints (local LLM)",
+      "Device: USB + Wi-Fi, live settings",
+      "Questionnaires + event log in the app",
     ]],
     ["STILL IN DEVELOPMENT", "FCD34D", "3A2E12", [
-      "Frozen, reviewed hint ladders (JSON) for the study",
-      "Background items (B1–B4) moved into the app",
-      "Enclosure v2: motor coupled to the side wall",
+      "Reviewed, frozen hints for the study",
+      "Enclosure v2 for stronger vibration",
     ]],
   ];
-  const pw = [3.3, 3.1, 2.3];
+  const pw = [4.45, 4.4];
   let px = 0.5;
   panels.forEach((p, i) => {
-    const y = 2.88, h = 2.24, w = pw[i];
-    box(s, px, y, w, h, { fill: p[2], line: i === 0 ? P.lineD : p[2] });
+    const y = 3.5, h = 1.62, w = pw[i];
+    box(s, px, y, w, h, { fill: p[2], line: p[2] });
     txt(s, p[0], px + 0.16, y + 0.12, w - 0.3, 0.2, { fontFace: MONO, fontSize: 8.5, bold: true, color: p[1] });
-    txt(s, paras(p[3], { bullet: i > 0, gap: 4, labelColor: "FFFFFF" }), px + 0.16, y + 0.42, w - 0.3, h - 0.52, { fontSize: 9.5, color: P.txtD });
+    txt(s, paras(p[3], { bullet: true, gap: 6, labelColor: "FFFFFF" }), px + 0.16, y + 0.46, w - 0.3, h - 0.56, { fontSize: 10.5, color: P.txtD });
     px += w + 0.15;
   });
 
-  s.addNotes(`P2 drives the screen, P1 the box (~2 min). Before: server + serial_bridge.py + local Ollama running, app.html in Condition C with T1 loaded, box on USB, hotspot ready, backup video open in a tab.
-1) P1 turns the dial to 2; the IDE shows confidence 2. P2 presses Run, tests fail.
-2) Low confidence + failed run: yellow breathing LED and the 4 x 450 ms burst.
-3) P1 presses green Request: L1 (where to look), again: L2 (which concept), again: L3 targeted. L4 stays locked until one more run after L3.
-4) P1 presses red Defer (LED dim green), presses again to cancel (toggle), then black Silence (LED blue). Trigger another offer: the ESP32 refuses it, offer_blocked appears in the log.
-5) Invite the jury to change something (protocol 5.2). Name what is implemented and what is still in development.`);
+  s.addNotes(`(~2 min, show, do not read; one person on the box, one on the screen). Before: Ollama, server.py and serial_bridge.py running (set PYTHONIOENCODING=utf-8), app open in Condition C with T1, box on USB, backup video open in a tab.
+1) Box: turn the dial to 2. Screen: press Run: tests fail, the box glows yellow and vibrates.
+2) Box: press green Request three times: L1 where to look, L2 which concept, L3 a targeted hint.
+3) Box: press red Defer (dim green LED), then black Silence (blue LED). Trigger an offer: the box refuses it, offer_blocked appears in the log.
+4) Offer to change something live: vibration pattern, Defer length, or USB to Wi-Fi.
+Say once: the three conditions, live hints and the device are implemented; frozen hint ladders for the study are still in development.`);
 }
 
 // =====================================================================
@@ -281,36 +268,32 @@ pres.addSection({ title: "Prototype & Hardware" });
 // =====================================================================
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Prototype & Hardware" });
-  head(s, "VERIFICATION ON THE BOXED DEVICE · 27–29 NOV 2026", "V1, V2, V4, V5 Passed on the Boxed ESP32", "P1", false);
-  const stats = [
-    ["14.9 ms", "V1 · USB median round trip", "p95 16.1 ms · 100 / 100 pings"],
-    ["150 / 150", "V2 · presses registered", "0 double presses · 0 lost"],
-    ["9 / 9", "V4 · state & AI-filter steps", "offer_blocked on the device"],
-    ["2.25 s", "V5 · USB → Wi-Fi failover", "back to USB in 0.09 s · 0 resets"],
+  head(s, "VERIFICATION ON THE BOXED DEVICE", "The Boxed Device Works in Real Time", null, false);
+  const cards = [
+    ["V1 · LATENCY", "14.9 ms", "median round trip (USB)", "Wi-Fi 15.0 ms; all 150 trips < 100 ms", "p95 < 200 ms"],
+    ["V2 · BUTTONS", "150/150", "presses received", "no double presses, none lost", "50 / 50 per button"],
+    ["V3 · VIBRATION", E3 ? "Felt" : "Fixed", E3 ? "after the fix (E3)" : "burst made longer", "E1, E2 found it weak → burst 4×220 → 4×450 ms", "noticed without looking"],
+    ["V4 · AI FILTER", "9/9", "state steps correct", "offers blocked while Silenced / Deferred", "device = screen"],
+    ["V5 · FAILOVER", "2.25 s", "USB → Wi-Fi switch", "back in 0.09 s, no reset", "no crash, no lost events"],
   ];
-  stats.forEach((st, i) => {
-    const w = 2.13, x = 0.5 + i * (w + 0.16);
-    box(s, x, 1.2, w, 1.12, { shadow: true });
-    txt(s, st[0], x + 0.16, 1.28, w - 0.3, 0.46, { fontSize: 24, bold: true, color: P.teal, valign: "middle" });
-    txt(s, st[1], x + 0.16, 1.76, w - 0.3, 0.22, { fontSize: 9.5, bold: true });
-    txt(s, st[2], x + 0.16, 1.98, w - 0.3, 0.22, { fontSize: 8.5, color: P.mutedL });
+  cards.forEach((c, i) => {
+    const w = 1.68, x = 0.5 + i * (w + 0.15), y = 1.22, h = 2.7;
+    box(s, x, y, w, h, { shadow: true });
+    txt(s, c[0], x + 0.14, y + 0.14, w - 0.24, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.teal });
+    txt(s, c[1], x + 0.14, y + 0.42, w - 0.24, 0.5, { fontSize: 24, bold: true, color: P.teal, valign: "middle" });
+    txt(s, c[2], x + 0.14, y + 0.96, w - 0.24, 0.4, { fontSize: 10, bold: true });
+    txt(s, c[3], x + 0.14, y + 1.38, w - 0.24, 0.62, { fontSize: 9, color: P.mutedL });
+    s.addShape(pres.shapes.LINE, { x: x + 0.14, y: y + 2.06, w: w - 0.28, h: 0, line: { color: P.lineL, width: 0.75 } });
+    txt(s, [{ text: "Target: ", options: { bold: true } }, { text: c[4] }], x + 0.14, y + 2.12, w - 0.24, 0.3, { fontSize: 8.5, color: P.mutedL });
+    pill(s, "PASS", x + 0.14, y + 2.44, 0.6, 0.18, P.tealT, P.teal, { fontSize: 7.5 });
   });
-  const pass = (t) => ({ text: t, options: { bold: true, color: P.teal, fill: { color: P.tealT }, align: "center" } });
-  const warn = (t) => ({ text: t, options: { bold: true, color: P.sev2, fill: { color: P.sev2T }, align: "center" } });
-  const v3res = E3 ? "E1, E2: subtle through PLA → burst 4×220 → 4×450 ms (HE-8); E3 felt the new burst clearly" :
-    "LED noticed 2/2; vibration subtle through PLA 2/2 → burst 4×220 → 4×450 ms (HE-8); E3 re-check 30 Nov";
-  table(s, [
-    ["Test", "Procedure (analysis/verify_hardware.py)", "Pass criterion", "Measured result", "Status"],
-    [B("V1 · Latency"), "100 USB + 50 Wi-Fi pings", "p95 < 200 ms, all < 1 s", "USB med 14.91 / p95 16.10 / max 25.58 ms · Wi-Fi med 14.98 / p95 30.06 / max 86.18 ms", pass("PASS")],
-    [B("V2 · Debounce"), "50 presses × 3 buttons", "50/50 each, no doubles, no loss", "150/150, 0 bounces, 0 lost (after USB JSON-recovery fix)", pass("PASS")],
-    [B("V3 · Haptic cue"), "Experts notice offers with eyes on the code", "Noticed without looking", v3res, E3 ? pass("PASS (E3)") : warn("MITIGATED")],
-    [B("V4 · State / filter"), "9-step scripted Silence / Defer / offer sequence", "Device = UI after every step", "9/9; autonomous defer expiry 4.79 s; 17/17 continuous seq", pass("PASS")],
-    [B("V5 · Failover"), "USB → Wi-Fi → USB in the middle of a task", "No crash, continuous seq", "2.25 s / 0.09 s, 0 resets, seq 5 → 84 unbroken", pass("PASS")],
-  ], 0.5, 2.48, 9.0, [1.2, 2.05, 1.6, 3.2, 0.95], { fs: 8.5, rowH: [0.28, 0.42, 0.34, 0.42, 0.34, 0.34] });
-  txt(s, "All 150 measured round trips stayed under the 100 ms limit for an \"instantaneous\" response (Miller, 1968; Nielsen, 1993). Raw logs: docs/VERIFICATION_RESULTS.md",
-    0.5, 4.92, 9.0, 0.26, { fontSize: 8.5, italic: true, color: P.mutedL });
+  box(s, 0.5, 4.16, 9.0, 0.72, { fill: P.tealT, line: P.tealT });
+  txt(s, [
+    { text: "Every round trip stayed under the 100 ms limit for an instant response ", options: { bold: true, color: P.teal } },
+    { text: "(Miller, 1968; Nielsen, 1993). Targets were fixed before testing; script analysis/verify_hardware.py, raw logs in docs/VERIFICATION_RESULTS.md." },
+  ], 0.68, 4.16, 8.7, 0.72, { fontSize: 10, valign: "middle" });
 
-  s.addNotes(`P1 (~45 s). We measured instead of assuming. V1: 100 USB pings, median 14.9 ms, p95 16.1 ms; Wi-Fi p95 30 ms; every round trip under the 100 ms instantaneous-response limit (Miller 1968; Nielsen 1993). V2: 50 presses per button, 150/150 events, no double presses after we added JSON recovery in the serial bridge. V4: 9/9 scripted steps, the device blocks offers while silenced or deferred and ends a deferral on its own. V5: USB to Wi-Fi in 2.25 s and back in 0.09 s mid-task, no reset, sequence numbers unbroken. V3 is the honest one: E1 and E2 noticed the LED but found the vibration subtle through the PLA case, so we made the burst longer (4 x 450 ms); E3, the first evaluator on the new burst, felt it clearly. That is one person, so the pilot re-tests it.`);
+  s.addNotes(`(~40 s). We measured instead of assuming. The median round trip over USB is 14.9 ms, and all 150 measured trips stayed under the 100 ms limit for an instant response. 150 of 150 button presses arrived, with no doubles. The device blocked offers correctly in 9 of 9 steps, and switching from USB to Wi-Fi mid-task took 2.25 s without a reset. V3: the first two experts found the vibration weak through the case, so we made it longer; the third expert felt it clearly.`);
 }
 
 // =====================================================================
@@ -319,22 +302,21 @@ pres.addSection({ title: "Prototype & Hardware" });
 pres.addSection({ title: "Evaluation" });
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Evaluation" });
-  head(s, "USER INTERACTION & EVALUATION PROTOCOL (20%)", "Study Protocol: 3 Conditions in One 50-min Session", "P4", false);
+  head(s, "STUDY PROTOCOL", "Study Protocol: 3 Conditions in One 50-min Session", "P4", false);
   const cards = [
     ["Participants & recruitment", P.teal, [
-      ["n = 30 target ", "(minimum 24, a multiple of 6) first-year IF100 / CS201 students"],
-      ["Recruited ", "through course TAs and lab announcements; voluntary, no effect on grades"],
-      ["Exclusions fixed now: ", "only technical failure (> 30 s down) or withdrawal"],
+      ["n = 30 ", "(at least 24) first-year IF100 / CS201 students"],
+      ["Recruited via TAs; ", "voluntary, no effect on grades"],
     ]],
     ["Conditions & tasks", P.blue, [
-      ["Within-subjects: ", "every participant uses A, B and C"],
-      ["3 short buggy Python programs ", "(T1–T3) + 1 unmeasured practice task"],
-      ["6-order Latin square ", "balances condition order and task pairing"],
+      ["Everyone uses A, B and C ", "(within-subjects)"],
+      ["3 buggy Python programs ", "+ 1 practice task"],
+      ["Latin square ", "balances the order"],
     ]],
     ["Consent, privacy & ethics", P.amber, [
-      ["Written consent first; ", "can stop at any time"],
-      ["Anonymous IDs; ", "only code, test results and button / hint events are logged; no recordings, no grades"],
-      ["Status: ", "low-risk ethics form submitted, written confirmation pending → no students tested yet"],
+      ["Written consent; ", "can stop at any time"],
+      ["Anonymous IDs; ", "no recordings, no grades"],
+      ["Ethics form submitted; ", "until confirmed, no students tested"],
     ]],
   ];
   cards.forEach((c, i) => {
@@ -342,7 +324,7 @@ pres.addSection({ title: "Evaluation" });
     box(s, x, 1.2, w, 2.12, { shadow: true });
     s.addShape(pres.shapes.OVAL, { x: x + 0.16, y: 1.33, w: 0.14, h: 0.14, fill: { color: c[1] }, line: { color: c[1], width: 0 } });
     txt(s, c[0], x + 0.38, 1.27, w - 0.5, 0.26, { fontSize: 11.5, bold: true, valign: "middle" });
-    txt(s, paras(c[2], { bullet: true, gap: 4 }), x + 0.16, 1.62, w - 0.3, 1.66, { fontSize: 9.5, color: P.txtL });
+    txt(s, paras(c[2], { bullet: true, gap: 6 }), x + 0.16, 1.66, w - 0.3, 1.62, { fontSize: 10.5, color: P.txtL });
   });
 
   txt(s, "ONE SESSION, STEP BY STEP (≈ 50 MIN)", 0.5, 3.5, 6, 0.2, { fontFace: MONO, fontSize: 8.5, bold: true, color: P.teal });
@@ -362,10 +344,10 @@ pres.addSection({ title: "Evaluation" });
   });
   box(s, 0.5, 4.72, 9.0, 0.42, { fill: P.tealT, line: P.tealT });
   txt(s, [{ text: "Logged automatically: ", options: { bold: true, color: P.teal } },
-    { text: "success (tests pass ≤ 10 min), time, runs, hint levels, offers accepted / blocked, every button event with a sequence number." }],
-    0.68, 4.72, 8.7, 0.42, { fontSize: 9.5, valign: "middle" });
+    { text: "success, time, runs, hint levels, offers and every button press." }],
+    0.68, 4.72, 8.7, 0.42, { fontSize: 10.5, valign: "middle" });
 
-  s.addNotes(`P4 (~45 s). Participants: 30 first-year IF100/CS201 students (minimum 24, a multiple of 6 so the six Latin-square orders are balanced), recruited through TAs and lab announcements, voluntary, no grade effect. Within-subjects: everyone uses A, B and C on three different buggy programs, order counterbalanced. Session about 50 minutes: consent and background, an unmeasured practice task to learn the device, then three tasks; each task: confidence rating, up to 10 minutes of debugging, explain the bug in their own words, then LCQ-6, SUS and Raw TLX. Ethics: written consent, anonymous IDs, only task code and interaction events, no recordings. Our low-risk ethics form is submitted; until written confirmation arrives we have tested no students, which is why we ran an expert evaluation first.`);
+  s.addNotes(`(~40 s). Our study: 30 first-year IF100 and CS201 students, at least 24, recruited through TAs, voluntary, with no effect on grades. Everyone uses all three conditions on three buggy programs, and a Latin square balances the order. One session takes about 50 minutes: consent, a practice task, then for each task a confidence rating, up to 10 minutes of debugging, explaining the bug, and three questionnaires. Data is anonymous, with no recordings. Our ethics form is submitted; until confirmation arrives we test no students.`);
 }
 
 // =====================================================================
@@ -373,47 +355,47 @@ pres.addSection({ title: "Evaluation" });
 // =====================================================================
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Evaluation" });
-  head(s, "MEASURES & ANALYSIS · FIXED BEFORE DATA COLLECTION", "Validated Scales and a Pre-Registered Test Plan", "P3", false);
+  head(s, "MEASURES & ANALYSIS", "Validated Scales and a Pre-Registered Test Plan", null, false);
   table(s, [
-    ["Hypothesis (H₁ vs H₀: no difference)", "Measure / instrument", "Reliability in the source", "Check in our data"],
-    [B("H1 · success differs (two-sided)"), "Tests pass ≤ 10 min (0/1), from the log", "Objective log measure", "—"],
-    [B("H2 · C > A, bug understanding"), "Explain-the-bug rubric 0–2, two blind raters", "Agreement target κ ≥ .61 (Landis & Koch, 1977)", "Quadratic-weighted κ"],
-    [B("H3 · C > A, autonomy support"), "LCQ-6, referent → \"the AI tutor\" (Williams & Deci, 1996)", "α = .93–.94 (Black & Deci, 2000); .96 (1996)", "α per condition; also without item 4"],
-    [B("H4 · C faster than B"), "Time to fix (unsolved = 600 s)", "Objective log measure", "—"],
-    [B("Secondary · usability, workload"), "SUS (Brooke, 1996) · Raw NASA-TLX (Hart, 2006)", "SUS α = .91 (Bangor et al., 2008); SUS-TR .84 · TLX test–retest ICC .71–.81", "α per condition; < .70 → exploratory"],
-  ], 0.5, 1.2, 5.75, [1.5, 1.55, 1.6, 1.1], { fs: 8.5, rowH: [0.34, 0.4, 0.46, 0.5, 0.4, 0.56] });
+    ["Hypothesis (H₀: no difference)", "Measure", "Published reliability"],
+    [B("H1 · success differs"), "Tests pass in 10 min (log)", "objective"],
+    [B("H2 · C > A, understanding"), "Explain-the-bug, 2 blind raters", "target κ ≥ .61"],
+    [B("H3 · C > A, autonomy"), "LCQ-6 (Williams & Deci, 1996)", "α = .93–.96"],
+    [B("H4 · C faster than B"), "Time to fix (log)", "objective"],
+    [B("Secondary"), "SUS · Raw NASA-TLX", "SUS α = .91 (Bangor, 2008)"],
+  ], 0.5, 1.2, 5.75, [2.05, 2.2, 1.5], { fs: 9.5, hfs: 9, rowH: [0.32, 0.38, 0.38, 0.38, 0.38, 0.38] });
+  txt(s, [{ text: "In our data: ", options: { bold: true, color: P.teal } }, { text: "Cronbach's α per condition; below .70 → treated as exploratory." }],
+    0.5, 3.6, 5.75, 0.26, { fontSize: 9.5 });
 
-  // right: test flow
   box(s, 6.45, 1.2, 3.05, 2.72, { shadow: true });
   txt(s, "Test selection (α = .05, Holm)", 6.6, 1.28, 2.8, 0.26, { fontSize: 11, bold: true });
   const flow = [
-    ["Binary outcome (H1)", "Cochran's Q → exact McNemar pairs", P.tealT, P.teal],
-    ["Continuous / scale (H2–H4, SUS, TLX)", "Shapiro-Wilk on residuals + Q-Q plot", P.blueT, P.blue],
-    ["Normal", "RM-ANOVA (GG) → paired t, Cohen's dz", "E7F6EC", P.pGreen],
-    ["Not normal", "Friedman → Wilcoxon, rank-biserial r", P.amberT, P.amber],
+    ["Success (yes / no)", "Cochran's Q → McNemar", P.tealT, P.teal],
+    ["Scores and time", "Shapiro-Wilk decides:", P.blueT, P.blue],
+    ["Normal", "RM-ANOVA → paired t", "E7F6EC", P.pGreen],
+    ["Not normal", "Friedman → Wilcoxon", P.amberT, P.amber],
   ];
   flow.forEach((f, i) => {
     const y = 1.6 + i * 0.57;
     box(s, 6.6, y, 2.75, 0.5, { fill: f[2], line: f[2], r: 0.05 });
-    txt(s, f[0], 6.7, y + 0.04, 2.6, 0.2, { fontSize: 8.5, bold: true, color: f[3] });
-    txt(s, f[1], 6.7, y + 0.24, 2.6, 0.22, { fontSize: 8, color: P.txtL });
+    txt(s, f[0], 6.7, y + 0.04, 2.6, 0.2, { fontSize: 9, bold: true, color: f[3] });
+    txt(s, f[1], 6.7, y + 0.24, 2.6, 0.22, { fontSize: 9, color: P.txtL });
   });
 
   box(s, 0.5, 4.08, 5.75, 1.06, { fill: P.blueT, line: P.blueT });
-  txt(s, "HYPOTHESIS DISCIPLINE (CHANGED AFTER PP1)", 0.66, 4.15, 5.4, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.blue });
+  txt(s, "CHANGED AFTER PP1", 0.66, 4.15, 5.4, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.blue });
   txt(s, paras([
-    "H1 rewritten as a two-sided test: our PP1 claim \"C ≥ A\" would need an equivalence test (TOST; Lakens, 2017)",
-    "A non-significant result is reported as \"no evidence of a difference\" + 95% CI, never as equivalence",
-    "Confidence (1–5) only feeds the policy; it is never tested as an outcome",
-  ], { bullet: true, gap: 2 }), 0.66, 4.38, 5.45, 0.74, { fontSize: 8.5 });
+    "Our PP1 claim \"C ≥ A\" is now a two-sided test (H1)",
+    "Non-significant = \"no evidence of a difference\", never \"as good as\"",
+  ], { bullet: true, gap: 4 }), 0.66, 4.42, 5.45, 0.66, { fontSize: 10 });
 
   box(s, 6.45, 4.08, 3.05, 1.06, { fill: P.tealT, line: P.tealT });
   txt(s, "SAMPLE SIZE", 6.6, 4.15, 2.8, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.teal });
   txt(s, [{ text: "n = 30 → power .84", options: { bold: true, breakLine: true } },
-    { text: "for a medium effect (f = .25); n = 24 → .74, reported if we fall short. analysis/analyze.py tested on synthetic logs.", options: { color: P.mutedL } }],
-    6.6, 4.37, 2.8, 0.75, { fontSize: 8.5 });
+    { text: "for a medium effect; n = 24 → .74", options: { color: P.mutedL } }],
+    6.6, 4.42, 2.8, 0.66, { fontSize: 10 });
 
-  s.addNotes(`P3 (~45 s). Each hypothesis has an H0 and a measure fixed before data collection. Only validated scales: LCQ-6 for autonomy support (alpha .93-.94 in Black & Deci 2000), SUS (alpha .91, Bangor et al. 2008; Turkish SUS-TR .84), Raw NASA-TLX. Because a validated scale is not automatically reliable in our sample, analyze.py computes Cronbach's alpha per condition; below .70 we treat that scale as exploratory. Bug understanding is our rubric, so its reliability is inter-rater agreement: two blind raters, weighted kappa, target .61. Tests: Cochran's Q then McNemar for success; Shapiro-Wilk decides RM-ANOVA or Friedman for the rest; Holm for pairwise. H1 was rewritten after PP1: failing to reject H0 does not prove "as good as". 30 participants give .84 power for a medium effect.`);
+  s.addNotes(`(~40 s). Every hypothesis has a null hypothesis and a test fixed in advance. We use only validated scales: LCQ-6 for autonomy support, SUS and NASA-TLX, each with its published reliability, and we compute Cronbach's alpha in our own data, because published reliability is not automatically ours. Bug understanding is scored by two blind raters with weighted kappa. A non-significant result means no evidence of a difference, never 'as good as', which is why we rewrote H1 after PP1. 30 participants give .84 power for a medium effect.`);
 }
 
 // =====================================================================
@@ -422,16 +404,15 @@ pres.addSection({ title: "Evaluation" });
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Evaluation" });
   const nFind = 8 + (E3 ? E3.sev.reduce((a, b) => a + b, 0) : 0);
-  head(s, "EVALUATION CARRIED OUT SO FAR (20%)", E3 ? "Expert Walkthroughs: 10 Issues, 8 Fixed, 2 Mitigated" : "Expert Walkthroughs: 8 Issues, 6 Fixed, 2 Mitigated", "P4", false);
+  head(s, "EVALUATION SO FAR", E3 ? "Expert Walkthroughs: 10 Issues, 8 Fixed, 2 Mitigated" : "Expert Walkthroughs: 8 Issues, 6 Fixed, 2 Mitigated", "P4", false);
 
   box(s, 0.5, 1.2, 4.1, 3.94, { shadow: true });
   txt(s, "Method: heuristic walkthrough (Nielsen, 1994)", 0.66, 1.28, 3.8, 0.26, { fontSize: 11, bold: true });
   txt(s, paras([
-    "Think-aloud run through all 3 conditions on the boxed device; buttons not explained beforehand",
-    "Each issue tagged with a Nielsen heuristic (H1–H10) and severity 0–4",
-    "Every finding cross-checked against the timestamped event log",
-    "V3: are LED and vibration noticed with eyes on the code?",
-  ], { bullet: true, gap: 3 }), 0.66, 1.58, 3.8, 1.3, { fontSize: 9 });
+    "Think-aloud through all 3 conditions on the real device",
+    "Each issue: Nielsen heuristic + severity 0–4",
+    "Every finding checked against the event log",
+  ], { bullet: true, gap: 5 }), 0.66, 1.62, 3.8, 1.2, { fontSize: 10 });
   const evs = [
     ["E1", "UI / UX evaluator", "28 Nov · first version · 6 findings", P.teal, false],
     ["E2", "Senior CS student, Python domain", "29 Nov · after E1 fixes · 2 findings", P.blue, false],
@@ -459,23 +440,23 @@ pres.addSection({ title: "Evaluation" });
     valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 4, valGridLine: { style: "none" },
     showLegend: true, legendPos: "t", legendFontSize: 8, legendFontFace: "+mn-lt", legendColor: "55656D",
   });
-  txt(s, E3 ? "E3's findings come from the event log; severity rated by the team. Onboarding to first dial input: 2 min 17 s (E1) → 62 s (E2) → 74 s (E3). One evaluator each: a design signal, not a statistical result." : "Onboarding: 2 min 17 s (E1) → 62 s (E2) to the first dial input. Different evaluators, one each: a design signal, not a statistical result.",
+  txt(s, E3 ? "E3's findings come from the event log (severity rated by the team). One evaluator each: a design signal, not statistics." : "Onboarding: 2 min 17 s (E1) → 62 s (E2) to the first dial input. Different evaluators, one each: a design signal, not a statistical result.",
     4.95, 3.1, 4.45, 0.38, { fontSize: 7.5, italic: true, color: P.mutedL });
 
   box(s, 4.8, 3.62, 4.7, 1.52, { fill: P.sev2T, line: P.sev2T });
-  txt(s, E3 ? "OBSERVED ACROSS CONDITIONS (3 EXPERTS · NOT STATISTICAL)" : "OBSERVED ACROSS CONDITIONS (2 EXPERTS · QUALITATIVE ONLY)", 4.95, 3.68, 4.45, 0.2, { fontFace: MONO, fontSize: 7.5, bold: true, color: P.sev2 });
+  txt(s, E3 ? "WHAT THE 3 EXPERTS SAW (NOT STATISTICAL)" : "OBSERVED ACROSS CONDITIONS (2 EXPERTS · QUALITATIVE ONLY)", 4.95, 3.68, 4.45, 0.2, { fontFace: MONO, fontSize: 7.5, bold: true, color: P.sev2 });
   txt(s, paras(E3 ? [
-    ["A · Full answer: ", "all 3 solved fast, little learning (E3: \"I did not check the error. I just past the answer.\")"],
-    ["B · Hint-only: ", "E1 needed 24 runs; E2 could not solve; E3 solved with the one L2 hint"],
-    ["C · Calibrated: ", "all 3 found the steps helpful (E3: \"it guides IF100 students very well\"); E3 rated C highest (LCQ-6 5.8 vs 1.5 for A)"],
+    ["A · Full answer: ", "solved fast, little learning (E3: \"I just past the answer.\")"],
+    ["B · Hint-only: ", "one hint was often not enough"],
+    ["C · Calibrated: ", "steps helped (E3: \"guides IF100 students very well\")"],
   ] : [
     ["A · Full answer: ", "both solved quickly but reported little learning (E1: \"I didn't use my brain much\")"],
     ["B · Hint-only: ", "E1 needed 24 runs; E2 could not solve the task"],
     ["C · Calibrated: ", "both found the stepwise hints helpful (E2: \"calibrated is very good\")"],
-  ], { bullet: true, gap: 2 }), 4.95, 3.9, 4.45, 1.0, { fontSize: 8.5 });
-  txt(s, "Quotes translated from Turkish where needed. To be tested with n = 30 students.", 4.95, 4.9, 4.45, 0.2, { fontSize: 7.5, italic: true, color: P.mutedL });
+  ], { bullet: true, gap: 4 }), 4.95, 3.92, 4.45, 0.98, { fontSize: 9.5 });
+  txt(s, "Quotes translated from Turkish where needed.", 4.95, 4.9, 4.45, 0.2, { fontSize: 7.5, italic: true, color: P.mutedL });
 
-  s.addNotes(`P4 (~55 s). Because we have no written ethics confirmation yet, we ran a structured expert evaluation first (Nielsen 1994 heuristic evaluation). Each evaluator did a think-aloud walkthrough of all three conditions on the boxed device without us explaining the buttons; every issue got a heuristic and a 0-4 severity, and we checked each one against the event log. E1 (UI/UX) found 6 issues, including one catastrophe: the on-screen button colours did not match the physical green/red/black buttons. We fixed five of them the next day. E2 then tested the fixed version: no major or catastrophic issue, onboarding time dropped from 2 min 17 s to 62 s, and E2 found two hardware issues: an inverted dial and weak vibration. Across conditions both experts liked the calibrated hints and felt they learned little from the full answer, but this is two people: an observation, not evidence. That is what the n = 30 study is for.${E3 ? " E3, a senior CS student with an A in IF100, tested the version with both fixes: the stronger vibration was felt clearly, and the event log revealed two policy problems in Condition C: 38 of 39 runs repeated unchanged code, which still counted toward help offers, and 11 offers were suppressed because the dial stayed at 4-5 while E3 was clearly stuck. Same root cause as E1's HE-4. Both are fixed on the next slide." : " E3 is evaluating tonight (30 Nov)."}`);
+  s.addNotes(`(~55 s). Before testing students, three external experts walked through all three conditions on the real device, thinking aloud. We tagged every issue with a Nielsen heuristic and a severity from 0 to 4, and checked it against the event log. E1 found six issues, including a catastrophe: the screen colours did not match the physical buttons. We fixed them, and E2 then found no major issue. E3, a senior student with an A in IF100, revealed two policy problems in the log. Across conditions, all three learned little from the full answer, and E3 said the calibrated mode guides IF100 students very well. But that is three people: an observation, not evidence.`);
 }
 
 // =====================================================================
@@ -484,35 +465,33 @@ pres.addSection({ title: "Evaluation" });
 pres.addSection({ title: "Iteration & Plan" });
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Iteration & Plan" });
-  head(s, "EVIDENCE-BASED DESIGN ITERATION (20%)", "What Changed Since PP1, and the Evidence Behind It", "P2 + P3", false);
-  const since = [["Breadboard", "3D-printed box, fw 2.0"], ["Figma wireframes", "working IDE, 3 conditions"], ["Self-written items", "validated LCQ-6"], ["\"C ≥ A\" claim", "two-sided H1"]];
+  head(s, "DESIGN ITERATION", "What Changed Since PP1, and the Evidence Behind It", null, false);
+  const since = [["Breadboard", "3D-printed box"], ["Wireframes", "working IDE"], ["Own items", "LCQ-6 scale"], ["\"C ≥ A\" claim", "two-sided H1"]];
   since.forEach((c, i) => {
     const w = 2.13, x = 0.5 + i * (w + 0.16);
     box(s, x, 1.16, w, 0.44, { fill: P.tealT, line: P.tealT, r: 0.06 });
-    txt(s, [{ text: "PP1: " + c[0], options: { color: P.mutedL, breakLine: true } },
-      { text: "→ ", options: { color: P.teal, bold: true } }, { text: "PP2: " + c[1], options: { bold: true } }], x + 0.12, 1.16, w - 0.2, 0.44, { fontSize: 8.5, valign: "middle" });
+    txt(s, [{ text: c[0], options: { color: P.mutedL } }, { text: "  →  ", options: { color: P.teal, bold: true } }, { text: c[1], options: { bold: true } }],
+      x + 0.12, 1.16, w - 0.2, 0.44, { fontSize: 9.5, valign: "middle" });
   });
   const sev = (n, t) => ({ text: t, options: { bold: true, color: [P.sev1, P.sev1, P.sev2, P.sev3, P.sev4][n], fill: { color: [P.sev1T, P.sev1T, P.sev2T, P.sev3T, P.sev4T][n] } } });
   table(s, [
-    ["Finding", "Problem (who · heuristic)", "Evidence", "Change", "Re-check"],
-    [sev(4, "HE-1 · Sev 4"), "Screen colours ≠ physical buttons (E1 · H4)", "Tutorial teal / grey vs green / red / black box", "All UI colours aligned to the device", "E2: no mapping confusion"],
-    [sev(3, "HE-2 · Sev 3"), "Could not find \"Continue\" after practice (E1 · H1)", "58 s searching (log events 42–52)", "Large call-to-action inside the results panel", "E2: clean transition"],
-    [sev(2, "HE-3 · Sev 2"), "Unclear start and dial meaning (E1 · H10)", "2 min 17 s to the first dial input", "3-step onboarding banner", "E2: 62 s"],
-    ...(E3 ? [
-      [sev(2, "HE-4 / 10 · Sev 2"), "Offers paused at confidence 4–5 while stuck (E1, E3 · H1)", "E1 event 142; E3: 11 offers suppressed in 36 failed runs", "Status indicator; offer anyway after 6 failed edits (Silence / Defer respected)", "E3 log replay ✓"],
-      [sev(2, "HE-9 · Sev 2"), "Re-running unchanged code escalated help (E3 · log)", "38 of 39 T3 runs had identical code", "Only edited runs count toward offers", "Replay + 7 scenarios ✓"],
-    ] : [[sev(2, "HE-4 · Sev 2"), "Offers silently paused at confidence 4 (E1 · H1)", "offer_suppressed: high_confidence (event 142)", "Live offer-status indicator", "State always visible"]]),
-    [sev(2, "HE-7 · Sev 2"), "Dial turned the \"wrong\" way (E2 · H2)", "Counter-clockwise raised confidence", "Dial reading inverted in firmware", "Clockwise = 1 → 5 ✓"],
-    [sev(2, "HE-5 / 8 · Sev 2"), "Vibration subtle through the PLA case (E1 + E2)", "2 / 2 evaluators; the LED compensated", "Burst 4 × 220 → 4 × 450 ms", E3 ? "Live ✓ · E3 ✓" : "Live ✓ · E3 re-check"],
-  ], 0.5, 1.74, 9.0, [1.2, 2.2, 2.05, 2.2, 1.35], { fs: 8, hfs: 8.5, rowH: [0.26, 0.36, 0.36, 0.3, 0.42, 0.36, 0.3, 0.36] });
-  box(s, 0.5, 4.6, 9.0, 0.54, { fill: "E4EAEC", line: "E4EAEC" });
+    ["Finding", "Problem", "Evidence", "Change (re-checked ✓)"],
+    [sev(4, "HE-1 · Sev 4"), "Screen colours ≠ buttons (E1)", "Teal / grey on screen, green / red / black on box", "Colours matched ✓"],
+    [sev(3, "HE-2 · Sev 3"), "\"Continue\" hard to find (E1)", "58 s searching", "Button moved into results ✓"],
+    [sev(2, "HE-3 · Sev 2"), "Unclear start (E1)", "2 min 17 s to first input", "3-step onboarding → 62 s ✓"],
+    [sev(2, "HE-4 / 10 · Sev 2"), "No offers at confidence 4–5 while stuck (E1, E3)", "11 offers suppressed in 36 failed runs", "Help after 6 failed edits ✓"],
+    [sev(2, "HE-9 · Sev 2"), "Clicking Run escalated help (E3)", "38 of 39 runs: unchanged code", "Only edited runs count ✓"],
+    [sev(2, "HE-7 · Sev 2"), "Dial turned the wrong way (E2)", "Counter-clockwise raised it", "Reversed in firmware ✓"],
+    [sev(2, "HE-5 / 8 · Sev 2"), "Vibration weak through case (E1, E2)", "2 of 2 evaluators", "Longer burst; E3 felt it ✓"],
+  ], 0.5, 1.74, 9.0, [1.35, 2.75, 2.75, 2.15], { fs: 9, hfs: 9, rowH: [0.28, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33] });
+  box(s, 0.5, 4.62, 9.0, 0.5, { fill: "E4EAEC", line: "E4EAEC" });
   txt(s, [
-    { text: (E3 ? "16" : "14") + " logged iterations in total. ", options: { bold: true, color: P.teal } },
-    { text: "Also HE-6 (larger text). Our hardware tests added 7: Defer toggle, LED state reset, vibration cut-off bug, USB JSON recovery, brownout fix, echo-storm lock (Wi-Fi p95 131.9 → 30.1 ms), firewall rule (docs/VERIFICATION_RESULTS.md)." },
-  ], 0.68, 4.6, 8.7, 0.54, { fontSize: 8.5, valign: "middle" });
+    { text: "16 logged iterations: ", options: { bold: true, color: P.teal } },
+    { text: "these 7, larger text (HE-6), and 7 more from our own hardware tests (docs/VERIFICATION_RESULTS.md)." },
+  ], 0.68, 4.62, 8.7, 0.5, { fontSize: 10, valign: "middle" });
 
-  s.addNotes(`P2 (~30 s) on the UI rows: since PP1 the breadboard became a boxed device with firmware 2.0, the Figma wireframes became a working IDE with all three conditions, and the self-written autonomy items were replaced with LCQ-6. Every change in the table follows one rule: problem, evidence from the log, change, re-check. HE-1 was rated catastrophic because the on-screen tutorial used teal and grey for buttons that are physically green, red and black (H4 consistency); we aligned the colours and E2 had no confusion. HE-2: E1 spent 58 s looking for Continue, so the call-to-action now sits where the eyes already are. HE-3: 2 min 17 s before the first dial input became 62 s.
-P3 (~30 s) on HE-4, HE-7, HE-5/8 and the hardware iterations: the offer was suppressed by our own high-confidence rule, which looked like broken vibration, so the state is now visible. The dial was wired backwards; fixed in firmware. Vibration was subtle for both experts, so the burst is now 4 x 450 ms. ${E3 ? " E3's log showed two more policy problems. HE-9: 38 of 39 runs repeated unchanged code, and each still counted toward an offer, so pressing Run could escalate help without any effort (gaming the system); now only edited runs count. HE-10: offers stayed suppressed at confidence 4-5 although E3 failed 36 times, the same root cause as E1's HE-4; now after 6 failed edited attempts an offer comes anyway, but Silence and Defer are always respected. We verified both by replaying E3's real log through the old and new policy code: the old code reproduces the logged offers exactly." : ""} Plus 7 iterations from our own hardware tests, e.g. an ack echo storm that pushed Wi-Fi p95 to 132 ms; after the fix it is 30 ms.`);
+  s.addNotes(`(~60 s, can be split in two) Since PP1 the breadboard became a boxed device, the wireframes a working IDE, and our own autonomy items were replaced by LCQ-6. Every change follows the same rule: problem, log evidence, change, re-check. E1 needed 58 seconds to find Continue, so the button now sits where the eyes already are, and onboarding dropped from 2 minutes 17 seconds to about one minute.
+E3 pressed Run 38 times without changing the code, and each run still counted toward help, so you could get help just by clicking. Now only edited runs count. Offers also stayed silent at confidence 5 although E3 failed 36 times; now, after 6 failed attempts, help comes anyway, but Silence and Defer are always respected. We verified this by replaying E3's real log.`);
 }
 
 // =====================================================================
@@ -520,46 +499,46 @@ P3 (~30 s) on HE-4, HE-7, HE-5/8 and the hardware iterations: the offer was supp
 // =====================================================================
 {
   const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Iteration & Plan" });
-  head(s, "PRELIMINARY FINDINGS · RISKS · PLAN (15%)", "What We Know, What Could Fail, How We Finish", "P5", true);
+  head(s, "FINDINGS · RISKS · PLAN", "What We Know, What Could Fail, How We Finish", "P5", true);
   const finds = [
-    ["Hardware works in real time", "V1, V2, V4, V5 passed, V3 fixed; all round trips < 100 ms", "Measured"],
-    [E3 ? "Iteration improved usability" : "Iteration improved usability", E3 ? "E1: 1 catastrophe + 1 major → E2, E3: none on the fixed versions" : "E1: 1 catastrophe + 1 major → E2: none on the fixed version", "Expert evidence"],
-    ["Pedagogy: early signal only", E3 ? "3 experts favoured calibrated hints; the n = 30 study tests it" : "2 experts preferred calibrated hints; the n = 30 study tests it", "Not yet evidence"],
+    ["Hardware works in real time", "All 5 checks passed; every trip < 100 ms", "Measured"],
+    [E3 ? "Iteration improved usability" : "Iteration improved usability", E3 ? "Serious issues (E1) gone in E2 and E3" : "E1: 1 catastrophe + 1 major → E2: none on the fixed version", "Expert evidence"],
+    ["Pedagogy: early signal only", E3 ? "Experts liked C; the study will test it" : "2 experts preferred calibrated hints; the n = 30 study tests it", "Not yet evidence"],
   ];
   finds.forEach((f, i) => {
     const w = 2.88, x = 0.5 + i * (w + 0.18);
     box(s, x, 1.18, w, 1.0, { fill: P.cardD, line: P.lineD });
     pill(s, f[2], x + 0.14, 1.28, 1.3, 0.22, i === 2 ? "3A2E12" : "123A33", i === 2 ? "FCD34D" : "6EE7B7", { fontSize: 7.5 });
     txt(s, f[0], x + 0.14, 1.56, w - 0.26, 0.24, { fontSize: 10.5, bold: true, color: "FFFFFF" });
-    txt(s, f[1], x + 0.14, 1.8, w - 0.26, 0.36, { fontSize: 8.5, color: P.mutedD });
+    txt(s, f[1], x + 0.14, 1.82, w - 0.26, 0.34, { fontSize: 9.5, color: P.mutedD });
   });
 
   const rk = (t) => ({ text: t, options: { bold: true, color: P.tealBr } });
   const dk = { fill: { color: P.cardD }, color: P.txtD };
   const rows = [
     ["Challenge", "Risk", "Mitigation"],
-    [rk("Technical"), "Live LLM hints vary or leak the answer at L3", "Freeze manually reviewed L1–L4 ladders (JSON) for every study session"],
-    [rk("Usability"), "Vibration still easy to miss through the case", "LED + screen redundancy; motor on the side wall in enclosure v2; V3 re-test in the pilot"],
-    [rk("Evaluation"), "Ethics confirmation delayed → fewer than 30 participants", "Follow-up sent; minimum n = 24 (power .74); TA lab announcements ready"],
-    ...(E3 ? [[rk("Study design"), "T3 is hard on purpose: all 3 experts needed L4 or failed", "Kept so help is needed; Latin square spreads T3 over A / B / C; success reported per task; pilot checks the 10-min limit"]] : []),
+    [rk("Technical"), "Live hints may give away the answer", "Reviewed, frozen hints in the study"],
+    [rk("Usability"), "Vibration can still be missed", "Light + screen as backup; re-test in the pilot"],
+    [rk("Evaluation"), "Ethics delay → fewer participants", "Minimum n = 24 (power .74)"],
+    ...(E3 ? [[rk("Study design"), "T3 is hard on purpose (forces help)", "Latin square balances it; results per task"]] : []),
   ].map((r, ri) => ri === 0 ? r : r.map((c) => typeof c === "string" ? { text: c, options: dk } : { text: c.text, options: Object.assign({}, dk, c.options) }));
-  table(s, rows, 0.5, 2.34, 9.0, [1.2, 3.3, 4.5], { fs: 9, rowH: [0.26, 0.34, 0.34, 0.34, 0.34], hdrFill: "0A1418", border: P.lineD });
+  table(s, rows, 0.5, 2.34, 9.0, [1.4, 3.6, 4.0], { fs: 10, rowH: [0.28, 0.34, 0.34, 0.34, 0.34], hdrFill: "0A1418", border: P.lineD });
 
   const plan = [
-    ["WEEK 10 · NOW", E3 ? "Written ethics confirmation · freeze hint ladders · 2–3 student pilot (V3 + HE-9/10 re-check)" : "E3 fixes · written ethics confirmation · freeze hint ladders · 2–3 student pilot"],
-    ["WEEKS 11–12", "Run n = 24–30 sessions · blind two-rater rubric scoring"],
-    ["WEEKS 13–14", "analyze.py (α, tests, effect sizes) · final package + video · Demo Day · report"],
+    ["WEEK 10 · NOW", E3 ? "Ethics confirmation · freeze hints · 2–3 student pilot" : "E3 fixes · written ethics confirmation · freeze hint ladders · 2–3 student pilot"],
+    ["WEEKS 11–12", "Study with 24–30 students · blind scoring"],
+    ["WEEKS 13–14", "Analysis · final demo · report"],
   ];
   plan.forEach((p, i) => {
     const w = 2.88, x = 0.5 + i * (w + 0.18);
     const py = E3 ? 4.2 : 3.82;
     box(s, x, py, w, 5.12 - py, { fill: i === 0 ? "123A33" : P.cardD, line: i === 0 ? P.tealBr : P.lineD });
     txt(s, p[0], x + 0.14, py + 0.1, w - 0.26, 0.2, { fontFace: MONO, fontSize: 8.5, bold: true, color: P.tealBr });
-    txt(s, p[1], x + 0.14, py + 0.34, w - 0.26, 5.0 - py - 0.34, { fontSize: 9.5, color: P.txtD });
+    txt(s, p[1], x + 0.14, py + 0.36, w - 0.26, 5.0 - py - 0.36, { fontSize: 10.5, color: P.txtD });
     if (i < 2) s.addShape(pres.shapes.LINE, { x: x + w + 0.02, y: py + 0.45, w: 0.14, h: 0, line: { color: P.tealBr, width: 1.25, endArrowType: "triangle" } });
   });
 
-  s.addNotes(`P5 (~35 s). What we know: the hardware works in real time (measured), and iteration removed the serious usability problems (expert evidence). What we do not know yet: whether calibrated feedback improves learning. Three experts favouring it is not evidence, and we will not claim it. Risks: live LLM hints can leak the answer, so study sessions use frozen, reviewed ladders; vibration can still be missed, so the LED and screen stay redundant and V3 is re-tested in the pilot; if ethics confirmation is late we may reach only 24 participants, which gives .74 power and we will report that.${E3 ? " T3 is deliberately hard: all three experts needed the full answer or failed, and E3 said IF100 students would probably not solve it alone. We keep it because it forces help-seeking, which is exactly what the ladder is for (scaffolding, Wood, Bruner & Ross 1976); the Latin square spreads T3 evenly over A, B and C, we report success per task, and the pilot checks whether 10 minutes is enough." : ""} Plan: week 10 freeze and pilot, weeks 11-12 the study, weeks 13-14 analysis, demo and report. We are ready for questions, and for any live change you want to make to the hardware.`);
+  s.addNotes(`(~40 s). What we know: the hardware works in real time, and iteration removed the serious usability problems. What we do not know yet is whether calibrated feedback improves learning; that is what the study will test. Risks: live hints can leak the answer, so the study uses frozen, reviewed hints. T3 is hard on purpose, because it forces learners to ask for help, which is exactly what we want to observe. Next: ethics confirmation, a pilot, then the study in weeks 11 and 12. Thank you. We are happy to take questions, or to change the hardware live.`);
 }
 
 // =====================================================================
