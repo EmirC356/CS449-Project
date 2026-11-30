@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 449 Grup 18 · PP2'ye Kadar Kim Ne Yapacak?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --sunken: #edf2f2; --fg: #18232b; --muted: #5a6b75; --line: #d8e2e2;
+  --accent: #0f7b6c; --accent-soft: #dff2ee;
+  --ok: #0c7a43; --ok-soft: #e2f5ea;
+  --warn: #9a5b00; --warn-soft: #fdf1da;
+  --crit: #b42318; --crit-soft: #fde8e6;
+  --blue: #1d4ed8; --blue-soft: #e5eeff;
+  --display: "Archivo", "Segoe UI", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1619; --surface: #162126; --sunken: #1d2b31; --fg: #e8eff1; --muted: #9eb3bb; --line: #2a3c43;
+  --accent: #49c5b0; --accent-soft: #153a35;
+  --ok: #61d499; --ok-soft: #143425;
+  --warn: #f2b75e; --warn-soft: #3a2a12;
+  --crit: #ff8c80; --crit-soft: #3e1b18;
+  --blue: #7eaaff; --blue-soft: #192b4c;
+  color-scheme: dark;
+}}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 80px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(26px, 4.5vw, 38px); font-weight: 800; line-height: 1.1; }
+h2 { font-size: 21px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0; }
+ul, ol { margin: 6px 0 0; padding-left: 20px; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: .86em; background: var(--sunken); padding: 2px 6px; border-radius: 5px; }
+.muted { color: var(--muted); }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+section { margin-top: 40px; display: grid; gap: 14px; }
+
+/* Hero */
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font: 600 12.5px/1 var(--mono); padding: 6px 11px; border-radius: 999px; background: var(--sunken); color: var(--fg); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.crit { background: var(--crit-soft); color: var(--crit); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+.summary-box { background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); border-radius: 12px; padding: 14px 16px; font-size: 15.5px; }
+
+/* Role filter tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tab { font: 600 14px var(--body); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; transition: .15s; }
+.tab:hover { border-color: var(--accent); }
+.tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Role cards */
+.roles { display: grid; gap: 16px; }
+.role-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; display: grid; gap: 14px; }
+.role-card.urgent { border-left: 5px solid var(--crit); }
+.role-card.ready { border-left: 5px solid var(--ok); }
+.role-card.normal { border-left: 5px solid var(--accent); }
+.role-card.team { border-left: 5px solid var(--blue); }
+.role-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+
+.task-item { background: var(--sunken); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.task-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.task-name { font-weight: 700; font-size: 16px; }
+.time-tag { font: 600 12px var(--mono); color: var(--muted); background: var(--surface); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); }
+
+/* Good vs Bad */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+@media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
+.bad { background: var(--crit-soft); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; }
+.good { background: var(--ok-soft); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; }
+.lbl { display: block; font: 700 12px var(--mono); margin-bottom: 4px; text-transform: uppercase; }
+.bad .lbl { color: var(--crit); }
+.good .lbl { color: var(--ok); }
+
+/* Copyable email */
+pre { margin: 6px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 13.5px/1.5 var(--mono); white-space: pre-wrap; }
+.btn { font: 600 13px var(--body); background: var(--accent); color: #fff; border: none; padding: 7px 13px; border-radius: 8px; cursor: pointer; }
+.btn:hover { opacity: .9; }
+
+/* Timeline */
+.days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .days { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .days { grid-template-columns: 1fr; } }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.day-title { font: 700 13px var(--mono); color: var(--accent); text-transform: uppercase; }
+
+/* Slides table */
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--sunken); font: 700 12px var(--mono); text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+
+/* Q&A */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; }
+summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+summary::after { content: "+"; font: 700 18px var(--mono); color: var(--accent); }
+details[open] summary::after { content: "−"; }
+details p { margin-top: 8px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. 30 SANİYEDE ÖZET -->
+  <div class="hero">
+    <div class="eyebrow">CS 449 · Grup 18 · PP2 Ekip Rehberi (27 Kasım 2026)</div>
+    <h1>PP2'ye Kadar Kim Ne Yapacak?</h1>
+    <div class="badges">
+      <span class="badge ok">✅ Kutu + ESP32 + Yazılım + Tüm Teknik Testler BİTTİ</span>
+      <span class="badge crit">📅 PP2 Sunumu: Haftaya (30 Kas – 4 Ara)</span>
+      <span class="badge blue">⏱ Kişi başı kalan iş: ~1–2 saat</span>
+    </div>
+    <div class="summary-box">
+      <b>Kısa durum:</b> Projenin en zor kısmı (3D kutulu ESP32, canlı uygulama, Wi-Fi↔USB geçişi ve hız/buton testleri) <b>tamamlandı ve kusursuz geçti.</b><br>
+      PP2'den tam puan almak için artık sadece <b>4 basit iş</b> kaldı: <b>(1)</b> 3–5 TA'ya cihazı denetip not almak, <b>(2)</b> etik maili &amp; 1 ölçek sayısını tamamlamak, <b>(3)</b> 8 slaytı hazırlamak, <b>(4)</b> hep birlikte 2 kez prova yapmak.
+    </div>
+  </div>
+
+  <!-- 2. KİM NE YAPACAK -->
+  <section>
+    <div>
+      <div class="eyebrow">01 · Görev Dağılımı</div>
+      <h2>Kendi Rolünü Seç, Sadece Kendi Kartını Yap</h2>
+      <p class="muted" style="margin-top:4px">Yukarıdan kendi rolüne tıklayıp sadece sana ait işleri görebilirsin.</p>
+    </div>
+
+    <div class="tabs" id="roleTabs">
+      <button class="tab active" data-role="all">Herkesi Göster</button>
+      <button class="tab" data-role="p4">P4 · Araştırma &amp; TA (En Acil)</button>
+      <button class="tab" data-role="p5">P5 · İçerik &amp; Slaytlar</button>
+      <button class="tab" data-role="p2">P2 · Arayüz</button>
+      <button class="tab" data-role="p3">P3 · Backend / Analiz</button>
+      <button class="tab" data-role="p1">P1 · Donanım</button>
+      <button class="tab" data-role="allteam">5 Kişi Birlikte</button>
+    </div>
+
+    <div class="roles">
+
+      <!-- P4 -->
+      <div class="role-card urgent" data-card="p4">
+        <div class="role-head">
+          <div>
+            <h3>P4 · Araştırma &amp; Değerlendirme</h3>
+            <p class="muted">PP2 puanının %20'si doğrudan TA değerlendirmesinden geliyor — en acil kısım sende.</p>
+          </div>
+          <span class="badge crit">EN ACİL · ~2 saat</span>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">1. Etik onay hatırlatma mailini bugün at</span>
+            <span class="time-tag">5 dk · Bugün</span>
+          </div>
+          <p class="muted">Yazılı etik onayı gelmeden PP2 sonrası 24–30 öğrenciyle çalışmaya başlayamıyoruz. Aşağıdaki hazır maili kopyalayıp Polat Hoca ve TA'mıza atman yeterli:</p>
+          <pre id="ethicsMail">Subject: CS 449 Group 18 — Written Confirmation of Low-Risk Ethics Status
+
+Dear Professor Polat and [TA Name],
+
+We submitted the CS 449 Ethics Form for our project ("Calibrated AI Feedback for Novice Programmers") and are preparing to move from our TA expert evaluation to our Week 10 pilot (2–3 students) and Week 11–12 user study (24–30 IF100/CS201 students).
+
+All sessions use voluntary informed consent, anonymous IDs (no names/student numbers/grades), and validated scales only (SUS, Raw NASA-TLX, LCQ-6).
+
+Could you please confirm in writing whether our ethics submission is approved (low-risk) so we can start recruiting after PP2?
+
+Best regards,
+[İsmin] (Group 18)</pre>
+          <div><button class="btn" id="copyMailBtn">Maili Kopyala</button></div>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">2. 3–5 CS201/IF100 TA ile 15'er dakikalık test yap (P1 cihazı getirir)</span>
+            <span class="time-tag">~1 saat · Pzt/Salı</span>
+          </div>
+          <p><b>Nasıl yapacaksın?</b> TA'nın önüne laptop + kutulu cihazı koy. <b>Tuşların ne yaptığını baştan söyleme</b>; sadece şunu de:<br>
+          <i>"IF100 öğrencisi olduğunu düşün, kodun hata veriyor. Kendi başına çözmeye çalış, aklından geçenleri sesli söyle."</i></p>
+          <p><b>Her TA için not etmen gereken sadece 4 şey:</b></p>
+          <ol>
+            <li><b>Kodu:</b> İsim yazma, sadece <code>TA-1 (IF100)</code>, <code>TA-2 (CS201)</code> yaz.</li>
+            <li><b>Takıldığı yerler:</b> Hangi adımda duraksadı / yanlış tuşa bastı + o an söylediği 1 cümle + ne kadar önemli (Küçük / Büyük).</li>
+            <li><b>Titreşim kontrolü (V3):</b> Ekrana bakarken kutu altındaki 4'lü titreşimi net hissetti mi? (Evet/Hayır + 1 cümle).</li>
+            <li><b>İpucu yorumu:</b> L1–L4 ipuçları 1. sınıf öğrencisine uygun mu, erken cevap veriyor mu?</li>
+          </ol>
+          <div class="compare">
+            <div class="bad">
+              <span class="lbl">❌ Böyle yazma (puan kırılır)</span>
+              "TA-1 cihazı beğendi, sadece butonlar biraz karışık dedi."
+            </div>
+            <div class="good">
+              <span class="lbl">✅ Böyle yaz (tam puan)</span>
+              "<b>TA-1 (IF100):</b> Sarı LED + titreşim gelince Request yerine Defer'e bastı. Alıntı: <i>'Titreşimi net hissettim ama neye basacağımı anlamadım'</i> (Büyük sorun). Öneri: Teklif bandına 'Request'e bas' yazısı ekle."
+            </div>
+          </div>
+          <p class="muted" style="font-size:14px"><b>Teslim:</b> 3 TA'nın ham notlarını gruba at (P2/P3 en önemli 1–2 sorunu düzeltecek, P5 slayta koyacak).</p>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">3. LCQ-6 ölçeğinin orijinal α sayısını bul</span>
+            <span class="time-tag">15 dk</span>
+          </div>
+          <p class="muted">Hoca her anketin orijinal makaledeki güvenilirlik (<code>α</code>) sayısını istiyor. SUS (.91) ve SUS-TR (.84) hazır. Sadece <b>Williams &amp; Deci (1996)</b> veya <b>Black &amp; Deci (2000)</b> makalesinden LCQ'nun <code>α</code> sayısını ve kaç kişiyle yapıldığını (<code>n = ...</code>) bulup gruba yazman yeterli.</p>
+        </div>
+      </div>
+
+      <!-- P5 -->
+      <div class="role-card normal" data-card="p5">
+        <div class="role-head">
+          <div>
+            <h3>P5 · İçerik &amp; Slayt Lideri</h3>
+            <p class="muted">Tüm teknik sayılar hazır — bunları temiz, 8 slaytlık bir sunuma dönüştürüyorsun.</p>
+          </div>
+          <span class="badge warn">ÖNEMLİ · ~1.5 saat</span>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">1. 8 slaytlık PP2 sunum iskeletini aç (herkes kendi slaytını doldurur)</span>
+            <span class="time-tag">~1 saat · Salı</span>
+          </div>
+          <p class="muted">Aşağıdaki <b>"8 Slayt Planı"</b> tablosunu birebir kullan. Slayt 1'de <b>5 kişinin tam adı</b> mutlaka olsun. Donanım test sayıları (Slayt 4) ve 7 donanım/UX düzeltmesi (Slayt 6) zaten <code>docs/VERIFICATION_RESULTS.md</code> içinde hazır, direkt kopyalanabilir.</p>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">2. Slayta girecek 5–6 makaleyi Google Scholar'dan hızlıca doğrula</span>
+            <span class="time-tag">20 dk</span>
+          </div>
+          <p class="muted">Hoca desteksiz iddiaya ve yanlış kaynağa çok takılıyor. Slayta koyacağın makalelerin (<i>Bastani 2025, Prather 2023, CodeHelp 2023, CodeAid 2024, CS50 Duck 2024</i>) yazar/yıl bilgilerini Scholar'dan kontrol et. <b>"Öğrenciler fiziksel buton istiyor"</b> gibi kaynaksız bir cümleyi slayta <b>koyma</b>.</p>
+        </div>
+      </div>
+
+      <!-- P2 -->
+      <div class="role-card normal" data-card="p2">
+        <div class="role-head">
+          <div>
+            <h3>P2 · Arayüz (Frontend)</h3>
+            <p class="muted">Uygulama zaten çalışıyor — TA'lardan gelen en önemli arayüz sorununu düzeltiyorsun.</p>
+          </div>
+          <span class="badge blue">~1 saat</span>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">1. TA değerlendirmesinden çıkan 1–2 arayüz/metin düzeltmesini yap</span>
+            <span class="time-tag">30–45 dk · Salı</span>
+          </div>
+          <p class="muted">P4 TA notlarını gruba atınca en çok kafa karıştıran 1–2 şeyi <code>demo/app.html</code>'de düzelt ve <b>öncesi/sonrası 1 ekran görüntüsü</b> al (Slayt 6 için mükemmel kanıt olur).</p>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">2. Canlı Demo + İterasyon slaytına kendi bölümünü ekle</span>
+            <span class="time-tag">20 dk</span>
+          </div>
+          <p class="muted">Slayt 3 (Canlı Demo) sırasında P1 cihazı kullanırken ekranda ne olduğunu anlatacaksın; Slayt 6'ya yaptığın arayüz değişikliğini ekle.</p>
+        </div>
+      </div>
+
+      <!-- P3 -->
+      <div class="role-card normal" data-card="p3">
+        <div class="role-head">
+          <div>
+            <h3>P3 · Backend &amp; Analiz</h3>
+            <p class="muted">Backend ve analiz scripti hazır — istatistik slaytını ve TA backend düzeltmesini üstleniyorsun.</p>
+          </div>
+          <span class="badge blue">~45 dk</span>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">1. Slayt 7'deki İstatistik &amp; Analiz Planını hazırla</span>
+            <span class="time-tag">25 dk</span>
+          </div>
+          <p class="muted"><code>docs/EVALUATION_PROTOCOL.md §4</code>'teki sabit şemayı tek sade diyagrama koy: Başarı → <b>Cochran Q / McNemar</b>; Ölçekler → <b>Shapiro-Wilk → RM-ANOVA ya da Friedman (Holm)</b>; <b>n = 30 (güç 0.84)</b>. <i>(Not: H1'de "≥" değil, çift yönlü fark testi yazılacak!)</i></p>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">2. TA'lardan ipucu/politika düzeltmesi çıkarsa destek ol</span>
+            <span class="time-tag">20 dk</span>
+          </div>
+          <p class="muted">TA'lar ipucu zamanlamasında veya metninde bir sorun söylerse P2 ile hızlıca düzeltin ve Slayt 6'ya yazın.</p>
+        </div>
+      </div>
+
+      <!-- P1 -->
+      <div class="role-card ready" data-card="p1">
+        <div class="role-head">
+          <div>
+            <h3>P1 · Donanım (Ana İşlerin Tamamı Bitti ✅)</h3>
+            <p class="muted">3D kutu, firmware v2, USB+Wi-Fi canlı geçişi ve V1/V2/V4/V5 testlerinin hepsi geçti.</p>
+          </div>
+          <span class="badge ok">NEREDEYSE BİTTİ · ~30 dk</span>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">1. 2 dakikalık yedek demo videosu çek (Sigorta)</span>
+            <span class="time-tag">10–15 dk · Hafta Sonu</span>
+          </div>
+          <p class="muted">Telefonla ekran + kutulu ESP32 aynı kadrajda olacak şekilde tek çekim yap: <b>Potansiyometre → Run → Sarı LED + 4'lü titreşim → Defer (aç/kapa) → Request (L1/L2) → Silence (teklif engeli) → Wi-Fi↔USB geçişi + Latency testi</b>. Sınıfta canlı demo aksarsa bunu açarız.</p>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">2. TA oturumlarında cihazı hazır tut + Slayt 2 &amp; 4'ü anlat</span>
+            <span class="time-tag">20 dk</span>
+          </div>
+          <p class="muted">Slayt 2'de kutunun fotoğrafını koyup cihazın neden pasif olmadığını anlat; Slayt 4'te ölçtüğümüz V1 (14.9 ms), V2 (150/150), V4 (9/9) ve V5 (2.25 s / 0.09 s) sayılarını paylaş.</p>
+        </div>
+      </div>
+
+      <!-- HERKES -->
+      <div class="role-card team" data-card="allteam">
+        <div class="role-head">
+          <div>
+            <h3>5 Kişi Birlikte · Sunum Öncesi Prova</h3>
+            <p class="muted">Hoca "herkes slaytındaki her şeyi savunabilmeli" dedi — 1 saatlik ortak prova bizi garantiye alır.</p>
+          </div>
+          <span class="badge blue">HERKES · ~1 saat · Sunumdan 1 gün önce</span>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">1. Kronometre ile 2 tam prova (~7 dk)</span>
+            <span class="time-tag">30 dk</span>
+          </div>
+          <p class="muted">5 kişi de konuşacak. Canlı demoyu (Slayt 3) gerçek cihazla 2 kez baştan sona deneyin; kablo, hotspot ve Ollama açık olsun.</p>
+        </div>
+
+        <div class="task-item">
+          <div class="task-top">
+            <span class="task-name">2. Aşağıdaki 5 jüri sorusunun cevabını herkes bilsin</span>
+            <span class="time-tag">15 dk</span>
+          </div>
+          <p class="muted">Sayfanın en altındaki 5 soruyu herkes 2 dakikada okusun — jüriden kime soru gelirse gelsin takılmayız.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3. GÜN GÜN TAKVİM -->
+  <section>
+    <div class="eyebrow">02 · Basit Zaman Çizelgesi</div>
+    <h2>Hangi Gün Ne Bitecek?</h2>
+    <div class="days">
+      <div class="day">
+        <span class="day-title">Cuma – Pazar</span>
+        <b>Hazırlık</b>
+        <ul class="muted" style="font-size:14.5px">
+          <li><b>P4:</b> Etik mailini at, 3 TA'dan Pzt/Salı için 15 dk randevu al, LCQ α'yı bul.</li>
+          <li><b>P1:</b> 2 dk yedek videoyu çek.</li>
+          <li><b>P5:</b> 8 slaytlık boş dosyayı aç + 5 kaynağı Scholar'dan kontrol et.</li>
+        </ul>
+      </div>
+      <div class="day">
+        <span class="day-title">Pazartesi</span>
+        <b>TA Testleri</b>
+        <ul class="muted" style="font-size:14.5px">
+          <li><b>P4 + P1:</b> 3–5 TA ile 15'er dk test yap (ofis saatleri / lab çıkışı).</li>
+          <li><b>P4:</b> TA notlarını akşam gruba at.</li>
+        </ul>
+      </div>
+      <div class="day">
+        <span class="day-title">Salı</span>
+        <b>Düzeltme &amp; Slaytlar</b>
+        <ul class="muted" style="font-size:14.5px">
+          <li><b>P2 + P3:</b> TA'dan çıkan en kritik 1–2 sorunu düzelt, ekran görüntüsü al.</li>
+          <li><b>P5 + Herkes:</b> 8 slaytı akşam tamamen bitir.</li>
+        </ul>
+      </div>
+      <div class="day">
+        <span class="day-title">Sunumdan 1 Gün Önce</span>
+        <b>Prova &amp; Teslim</b>
+        <ul class="muted" style="font-size:14.5px">
+          <li><b>5 Kişi:</b> 2 kez kronometreli prova + canlı demo + 5 jüri sorusu.</li>
+          <li>Slaytları SUCourse'a yükle.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 8 SLAYT PLANI -->
+  <section>
+    <div class="eyebrow">03 · PP2 Sunum İskeleti (~7 Dakika)</div>
+    <h2>8 Slaytta Kim Ne Anlatacak?</h2>
+    <table>
+      <thead><tr><th>Slayt</th><th>Kim</th><th>Süre</th><th>İçinde Ne Var? (Tek Bakış)</th></tr></thead>
+      <tbody>
+        <tr><td><b>1. Kapak &amp; Problem</b></td><td>P5</td><td>30 sn</td><td>5 üyenin adı, araştırma sorusu, 3 koşul (A: Full Answer, B: Hint-Only, C: Calibrated).</td></tr>
+        <tr><td><b>2. Aktif Donanım</b></td><td>P1</td><td>50 sn</td><td>Kutulu cihaz fotoğrafı + mimari. Neden pasif değil? (Durum, AI filtresi, titreşim, canlı ayar).</td></tr>
+        <tr><td><b>3. CANLI DEMO</b></td><td>P1 + P2</td><td>2 dk</td><td>Gerçek kutuyla: Pot → Run → Sarı LED+titreşim → Request → Silence engeli → canlı ayar/Wi-Fi.</td></tr>
+        <tr><td><b>4. Donanım Testleri</b></td><td>P1</td><td>45 sn</td><td>V1 (14.9 ms), V2 (150/150), V4 (9/9), V5 (USB↔Wi-Fi 2.25 s / 0.09 s), V3 (TA titreşim sonucu).</td></tr>
+        <tr><td><b>5. TA Değerlendirmesi</b></td><td>P4</td><td>1 dk</td><td>3–5 TA ile yapılan testten çıkan temel bulgular + kısa alıntılar.</td></tr>
+        <tr><td><b>6. Tasarım Değişiklikleri</b></td><td>P2 + P3</td><td>1 dk</td><td><i>Sorun → Kanıt → Değişiklik → Doğrulama</i> (titreşim bug/burst, Defer toggle, Wi-Fi/USB + TA düzeltmesi).</td></tr>
+        <tr><td><b>7. Ölçek &amp; İstatistik</b></td><td>P4 + P3</td><td>50 sn</td><td>SUS + LCQ-6 + TLX + Explain-the-bug (orijinal α + kendi α'mız), sabit test akışı, n=24–30.</td></tr>
+        <tr><td><b>8. Kalan Plan &amp; Riskler</b></td><td>P5</td><td>30 sn</td><td>Etik onay, ana çalışmada Frozen Hint Ladder, 11–12. hafta 24–30 kişi, 13–14. hafta analiz &amp; Final.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 5. 5 JÜRİ SORUSU -->
+  <section>
+    <div class="eyebrow">04 · Herkes 2 Dakikada Okusun</div>
+    <h2>Jüri Kime Sorarsa Sorsun: Bilinmesi Gereken 5 Kısa Cevap</h2>
+
+    <details>
+      <summary>1. Bu butonlar ekranda da olabilirdi, donanım neden gerekli?</summary>
+      <p>İki sebebi var: (1) Öğrenci kod yazarken gözünü editörden ayırmadan sarı LED + titreşimle bildirim alıp fiziksel tuşla erteleyebiliyor (kesinti yönetimi literatürü). (2) Cihaz pasif kumanda değil: Silence/Defer'i kendi tutuyor, teklifleri donanımda blokluyor ve canlı olarak ayar/protokol değiştirebiliyor.</p>
+    </details>
+
+    <details>
+      <summary>2. p = 0.30 çıkarsa "iki yöntem eşit" diyebilir miyiz?</summary>
+      <p><b>Hayır.</b> Anlamlı fark bulamamak iki yöntemin eşit olduğunu kanıtlamaz; sadece fark olduğunu söylemek için yeterli istatistiksel kanıt olmadığını ("no evidence of a difference") gösterir.</p>
+    </details>
+
+    <details>
+      <summary>3. SUS ve LCQ zaten doğrulanmış ölçekler, neden kendi verimizde tekrar Cronbach's α hesaplıyoruz?</summary>
+      <p>Başka bir çalışmada güvenilir çıkan bir ölçek bizim öğrencimizde (özellikle LCQ-6'yı AI tutor için uyarladığımızda) otomatik olarak güvenilir olacak diye bir kural yok. Bu yüzden hem orijinal α'yı hem kendi verimizdeki α'yı (hedef ≥ 0.70) raporluyoruz.</p>
+    </details>
+
+    <details>
+      <summary>4. Hangi istatistik testlerini kullanacaksınız ve neden 24–30 kişi?</summary>
+      <p>Başarı (0/1) için <b>Cochran's Q → McNemar</b>. Puanlar/süre için normallik kontrolü (Shapiro-Wilk): normalse <b>RM-ANOVA</b>, değilse <b>Friedman → Wilcoxon</b> (hepsi Holm düzeltmeli). 3 koşulun 6 sırasını dengelemek için 6'nın katı seçiyoruz; n = 30 bize 0.84 istatistiksel güç veriyor.</p>
+    </details>
+
+    <details>
+      <summary>5. Canlı LLM bazen erken cevap veriyorsa ana deneyde bunu nasıl kontrol edeceksiniz?</summary>
+      <p>PP2 canlı demosunda tam mimariyi göstermek için yerel Ollama kullanıyoruz. 24–30 kişilik ana çalışmada ise her katılımcının aynı kalitede ve sızıntısız ipucu alması için önceden elle incelenip dondurulmuş <b>Frozen Hint Ladder</b> (JSON) moduna geçeceğiz.</p>
+    </details>
+  </section>
+
+</div>
+
+<script>
+document.querySelectorAll("#roleTabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#roleTabs .tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const role = btn.dataset.role;
+    document.querySelectorAll(".role-card").forEach(card => {
+      card.style.display = (role === "all" || card.dataset.card === role) ? "" : "none";
+    });
+  });
+});
+
+document.getElementById("copyMailBtn").addEventListener("click", () => {
+  const txt = document.getElementById("ethicsMail").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const b = document.getElementById("copyMailBtn");
+      b.textContent = "Kopyalandı ✓";
+      setTimeout(() => b.textContent = "Maili Kopyala", 1800);
+    }).catch(() => {});
+  }
+});
+</script>
+</body>
+</html>

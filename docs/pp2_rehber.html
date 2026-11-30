@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 449 · PP2 Acil Rehber &amp; Yapılacaklar Listesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f4f7f7; --surface: #ffffff; --sunken: #eaf0f0; --fg: #152129; --muted: #53646f; --line: #d4dfdf;
+  --accent: #0f7b6c; --accent-soft: #dcf0ec;
+  --ok: #0c7a43; --ok-soft: #e0f4e8;
+  --warn: #9a5b00; --warn-soft: #fcf0d8;
+  --crit: #b42318; --crit-soft: #fce6e3;
+  --blue: #1d4ed8; --blue-soft: #e0ebff;
+  --display: "Archivo", "Segoe UI", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1518; --surface: #152025; --sunken: #1c2a30; --fg: #e5edef; --muted: #9ab0b8; --line: #293b42;
+  --accent: #46c2ad; --accent-soft: #163a35;
+  --ok: #5fd197; --ok-soft: #133325;
+  --warn: #f0b45a; --warn-soft: #3a2a12;
+  --crit: #ff8a7d; --crit-soft: #3d1a17;
+  --blue: #7aa7ff; --blue-soft: #18294a;
+  color-scheme: dark;
+}}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 28px 20px 72px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(28px, 4.5vw, 42px); font-weight: 800; line-height: 1.08; }
+h2 { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+h3 { font-size: 16px; font-weight: 700; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: .86em; background: var(--sunken); padding: 2px 6px; border-radius: 5px; }
+.eyebrow { font: 700 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+section { margin-top: 38px; display: grid; gap: 14px; }
+
+/* Header & top progress */
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 14px; }
+.hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--mono); padding: 6px 11px; border-radius: 999px; background: var(--sunken); color: var(--fg); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.crit { background: var(--crit-soft); color: var(--crit); }
+.pill.accent { background: var(--accent-soft); color: var(--accent); }
+.pill.blue { background: var(--blue-soft); color: var(--blue); }
+
+.progress-wrap { display: grid; gap: 6px; }
+.progress-bar { height: 10px; background: var(--sunken); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width .25s ease; }
+.progress-meta { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: var(--muted); }
+
+/* Quick nav */
+.nav { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.nav a { text-decoration: none; font: 600 13px var(--body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
+.nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Cards & grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.card.crit { border-left: 4px solid var(--crit); }
+.card.warn { border-left: 4px solid var(--warn); }
+.card.ok { border-left: 4px solid var(--ok); }
+.card.accent { border-left: 4px solid var(--accent); }
+
+/* Rubric bar */
+.rubric { display: grid; gap: 10px; }
+.r-row { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: center; }
+@media (max-width: 680px) { .r-row { grid-template-columns: 1fr; gap: 6px; } }
+.r-pct { font: 800 20px var(--display); color: var(--accent); }
+
+/* Checklist */
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: 600 13px var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.group-title { font: 700 13px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 8px; }
+.todo-list { display: grid; gap: 10px; }
+.todo { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; transition: opacity .2s; }
+.todo.done { opacity: .62; }
+.todo.done .todo-title { text-decoration: line-through; }
+.todo input[type="checkbox"] { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+.todo-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.todo-title { font-weight: 700; font-size: 16px; }
+.todo-desc { font-size: 14.5px; color: var(--muted); }
+.todo-how { margin-top: 6px; padding: 8px 10px; background: var(--sunken); border-radius: 8px; font-size: 13.5px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--sunken); font: 700 12.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+
+/* Details / Q&A */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+summary::after { content: "+"; font: 700 18px var(--mono); color: var(--accent); }
+details[open] summary::after { content: "−"; }
+details p { margin-top: 10px; color: var(--muted); font-size: 15px; }
+
+.callout { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
+.callout.crit { background: var(--crit-soft); border-color: color-mix(in srgb, var(--crit) 35%, transparent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">CS 449 / 549 HCI · 27 Kasım 2026</div>
+        <h1>PP2 Acil Rehber &amp; Yapılacaklar</h1>
+        <p class="muted" style="margin-top:6px">Projemiz tam olarak ne yapıyor, PP2 (30 Kas – 4 Ara) için ne eksik ve bugünden itibaren sırayla ne yapacağız?</p>
+      </div>
+      <div class="pills">
+        <span class="pill crit">PP2: 30 Kas – 4 Ara (Haftaya!)</span>
+        <span class="pill ok">V1, V2, V4, V5 GEÇTİ!</span>
+        <span class="pill warn">TA Değerlendirmesi + Slaytlar Kaldı</span>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="progText">PP2 Hazırlık: 0 / 0 tamamlandı</span><span id="progPct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="#ozet">1. Proje Özeti</a>
+    <a href="#puan">2. PP2 Puan Durumu</a>
+    <a href="#todo">3. Acil Yapılacaklar</a>
+    <a href="#iterasyon">4. Tasarım İterasyonumuz</a>
+    <a href="#demo">5. Canlı Demo Senaryoları</a>
+    <a href="#slayt">6. Slayt İskeleti</a>
+    <a href="#qa">7. Hoca / Jüri Q&amp;A</a>
+    <a href="#sonrasi">8. PP2 Sonrası (Final)</a>
+  </nav>
+
+  <!-- 1. ÖZET -->
+  <section id="ozet">
+    <div class="eyebrow">01 · Büyük Resim</div>
+    <h2>Kısaca: Biz Ne Yapıyoruz?</h2>
+    <div class="callout">
+      <b>Proje Sorusu:</b> Yeni başlayan öğrenciler (IF100 / CS201) kısa Python programlarındaki hataları ayıklarken, <b>kalibre edilmiş AI geri bildirimi</b> (ipucu derinliği öğrencinin güvenine ve son denemelerine göre ayarlanır + fiziksel <b>Request / Defer / Silence</b> cihazıyla kontrol edilir), klasik <b>tam cevap (A)</b> ve <b>tek ipucu (B)</b> yaklaşımlarına göre hata ayıklama başarısını, hatayı anlama düzeyini ve hissedilen özerkliği iyileştiriyor mu?
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="pill warn">Koşul A · Full Answer</span>
+        <h3>Klasik ChatGPT gibi</h3>
+        <p class="muted">Request'e basınca tek seferde <b>L4 (tam çözüm)</b> verir. Proaktif teklif, titreşim, Defer ve Silence yoktur. (Kontrol koşulu 1)</p>
+      </div>
+      <div class="card">
+        <span class="pill blue">Koşul B · Hint Only</span>
+        <h3>Sadece 1 kavramsal ipucu</h3>
+        <p class="muted">Request'e basınca tek bir <b>L2 (kavramsal ipucu)</b> verir, ilerlemez. Proaktif teklif, titreşim, Defer ve Silence yoktur. (Kontrol koşulu 2)</p>
+      </div>
+      <div class="card accent">
+        <span class="pill accent">Koşul C · Calibrated (Ana Sistem)</span>
+        <h3>Uyarlanabilir + Fiziksel Kontrol</h3>
+        <p class="muted"><b>L1 → L2 → L3 → L4</b> kademeli ipucu (L4 için L3 sonrası 1 Run şart). Güven 1–2 iken 1. hatada veya aynı hatada 3. takılmada <b>sarı LED + 4'lü titreşim</b> ile proaktif teklif gelir. <b>Defer</b> (2 dk) ve <b>Silence</b> (süresiz) teklifi ESP32'de bloklar.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Neden ESP32 Donanımı "Süs" Değil? (Hocanın En Çok Baktığı Kriter)</h3>
+      <div class="grid-2" style="margin-top:4px">
+        <div>
+          <p>• <b>Durumu donanım tutar:</b> Silence ve 2 dk'lık Defer sayacı ESP32'de çalışır; LED anında değişir.</p>
+          <p>• <b>AI'ı donanım filtreler:</b> Defer/Silence açıkken gelen teklifleri ESP32 reddeder (<code>offer_blocked</code>), kullanıcıya titreşim gitmez.</p>
+        </div>
+        <div>
+          <p>• <b>Çift yönlü iletişim:</b> Potansiyometre (1–5 güven) + 3 buton yazılıma gider; yazılım geri sarı/yeşil/mavi LED + titreşim gönderir.</p>
+          <p>• <b>Canlı yeniden yapılandırma:</b> Demo sırasında titreşim deseni, süresi, Defer süresi ve iletişim protokolü (Wi-Fi ↔ USB) anlık değiştirilebilir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PP2 PUAN DURUMU -->
+  <section id="puan">
+    <div class="eyebrow">02 · Nerede Duruyoruz?</div>
+    <h2>PP2 Puan Dağılımı (Handbook §5.2 — Dersin %8'i)</h2>
+    <div class="rubric">
+      <div class="r-row">
+        <div class="r-pct">%25</div>
+        <div><b>Çalışan prototip ve görev akışı</b><div class="muted">Practice + 3 görev, Pyodide testleri, canlı Ollama LLM, LCQ-6 / SUS / TLX anketleri, loglama.</div></div>
+        <span class="pill ok">HAZIR</span>
+      </div>
+      <div class="r-row">
+        <div class="r-pct">%20</div>
+        <div><b>Donanım–yazılım–arayüz entegrasyonu</b><div class="muted">Kutulu ESP32 USB + Wi-Fi WebSocket canlı geçişi dahil tam çalışıyor; V1 (14.9 ms), V2 (150/150), V4 (9/9), V5 (2.25 s / 0.09 s) ölçüldü!</div></div>
+        <span class="pill ok">TAMAMLANDI</span>
+      </div>
+      <div class="r-row">
+        <div class="r-pct">%20</div>
+        <div><b>Şimdiye kadar yapılan değerlendirme</b><div class="muted">V1, V2, V4, V5 donanım doğrulaması tamamlandı (<code>VERIFICATION_RESULTS.md</code>); <b>3–5 CS201/IF100 TA ile uzman değerlendirmesi</b> (+ V3 titreşim algı kontrolü) henüz yapılmadı!</div></div>
+        <span class="pill crit">ACİL EKSİK</span>
+      </div>
+      <div class="r-row">
+        <div class="r-pct">%20</div>
+        <div><b>Kanıta dayalı tasarım iterasyonu</b><div class="muted"><b>7 somut sorun</b> (3 UX + 4 donanım/iletişim) kanıtlarıyla belgelendi ve tekrar testle doğrulandı; TA'lardan gelecek 1–2 arayüz/akış iyileştirmesi eklenecek.</div></div>
+        <span class="pill warn">TA EKLENECEK</span>
+      </div>
+      <div class="r-row">
+        <div class="r-pct">%15</div>
+        <div><b>İlk bulgular, kalan riskler ve bitirme planı</b><div class="muted">PP2 slaytları, 5 kişilik konuşma dağılımı ve 11 Q&amp;A provası hazırlanmalı.</div></div>
+        <span class="pill crit">YAPILACAK</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ACİL YAPILACAKLAR -->
+  <section id="todo">
+    <div class="eyebrow">03 · Adım Adım Aksiyon Planı</div>
+    <h2>PP2'ye Kadar Acil Yapılacaklar Listesi</h2>
+    <div class="filter-row">
+      <span class="muted" style="font-size:14px">Filtrele:</span>
+      <button class="btn active" data-filter="all">Hepsi</button>
+      <button class="btn" data-filter="p1">Teknik / Donanım (Biz)</button>
+      <button class="btn" data-filter="eval">Değerlendirme / Etik (P4–P5)</button>
+      <button class="btn" data-filter="slides">Sunum / Prova (Herkes)</button>
+      <button class="btn" id="resetChecks" style="margin-left:auto">Tikleri Sıfırla</button>
+    </div>
+
+    <div class="group-title">Adım 1 — Teknik &amp; Donanım Doğrulama (4 / 5 Tamamlandı)</div>
+    <div class="todo-list">
+
+      <label class="todo done" data-cat="p1">
+        <input type="checkbox" data-id="t_v1" checked>
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">V1 Gecikme Testi (Latency) ölç ve sayıları kaydet</span>
+            <span class="pill ok">TAMAMLANDI</span><span class="pill">P1 · 27 Kas</span>
+          </div>
+          <div class="todo-desc">Hocanın "gerçek zamanlı tepki" iddiasının sayısal kanıtı (C8). Slayta medyan, p95 ve max ms yazılacak.</div>
+          <div class="todo-how"><b>Ölçülen sonuç (<code>VERIFICATION_RESULTS.md</code>):</b> 100/100 ping (0 kayıp) · min <code>13.65 ms</code> · <b>medyan <code>14.91 ms</code></b> · ort <code>15.11 ms</code> · <b>p95 <code>16.10 ms</code></b> · max <code>25.58 ms</code> (hedef p95 &lt; 200 ms — tümü 100 ms altında!).</div>
+        </div>
+      </label>
+
+      <label class="todo done" data-cat="p1">
+        <input type="checkbox" data-id="t_v2" checked>
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">V2 Buton Debounce Testi (50× Request, 50× Defer, 50× Silence)</span>
+            <span class="pill ok">TAMAMLANDI</span><span class="pill">P1 · 27 Kas</span>
+          </div>
+          <div class="todo-desc">Kutudaki fiziksel butonların çift tıklama / kaçırma yapmadığını sayısal olarak kanıtlar.</div>
+          <div class="todo-how"><b>Ölçülen sonuç:</b> <b>150/150 GEÇTİ (0 çift basış, 0 kayıp)</b> — Request 50/50 (min 316 ms), Defer 50/50 (min 356 ms), Silence 50/50 (min 398 ms, kurtarma sonrası <code>seq 5 → 54</code> 0 kayıp). V4 durum/AI-filtre testi de <b>9/9 geçti</b>.</div>
+        </div>
+      </label>
+
+      <label class="todo done" data-cat="p1">
+        <input type="checkbox" data-id="t_serial" checked>
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">USB Serial satır bozulmasını güçlendir + kabloyu kontrol et</span>
+            <span class="pill ok">TAMAMLANDI</span><span class="pill">P1 · 27 Kas</span>
+          </div>
+          <div class="todo-desc">İlk Silence testinde (<code>seq=387</code>) CP210x sürücüsü satır başındaki <code>{"</code> baytlarını bozmuştu.</div>
+          <div class="todo-how"><b>Yapılan düzeltme (E-1):</b> <code>demo/serial_bridge.py</code>'ye <code>extract_json_event()</code> kurtarma katmanı eklendi; 3 bozuk satırda unit-test + V2 Silence tekrar testinde <b>50/50, 0 kayıp</b> ile doğrulandı.</div>
+        </div>
+      </label>
+
+      <label class="todo done" data-cat="p1">
+        <input type="checkbox" data-id="t_wifi" checked>
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">V5 Wi-Fi ↔ USB Canlı Geçişi (Hotspot bilgilerini girip dene)</span>
+            <span class="pill ok">TAMAMLANDI</span><span class="pill">P1 · 27 Kas</span>
+          </div>
+          <div class="todo-desc">Hotspot bilgileri <code>wifi_config.h</code>'ye ayrıldı (<code>.gitignore</code>), Windows Firewall Private + TCP 8765 açıldı; Brownout (E-2) ve köprü yankı döngüsü (E-3) yakalanıp düzeltildi.</div>
+          <div class="todo-how"><b>Ölçülen sonuç:</b> USB → Wi-Fi <b><code>2.25 s</code></b> · Wi-Fi 50/50 ping (<b>medyan <code>14.98 ms</code>, p95 <code>30.06 ms</code>, max <code>86.18 ms</code></b>) · Wi-Fi → USB <b><code>0.09 s</code></b> · reset yok, tek oturumda kesintisiz <code>seq 5 → 84</code>.</div>
+        </div>
+      </label>
+
+      <label class="todo" data-cat="p1">
+        <input type="checkbox" data-id="t_video">
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">2 dakikalık yedek demo videosu çek (Sigorta)</span>
+            <span class="pill warn">ÖNEMLİ</span><span class="pill">P1 · 10 dk</span>
+          </div>
+          <div class="todo-desc">Sınıfta canlı demo sırasında Ollama yavaşlarsa veya kablo çıkarsa hayat kurtarır (Final paketinde de zorunlu).</div>
+          <div class="todo-how"><b>Nasıl yapılır:</b> Hem ekran hem kutulu ESP32 aynı kadrajda görünecek şekilde: düşük güven → Run → sarı LED + 4'lü titreşim → Defer (yeşil LED) → Defer iptal → Request (L1/L2) → Silence (mavi LED) → Settings'ten canlı ayar &amp; Wi-Fi↔USB geçişi.</div>
+        </div>
+      </label>
+
+    </div>
+
+    <div class="group-title">Adım 2 — Değerlendirme, İterasyon &amp; Akademik Eksikler (27 Kas – 1 Ara)</div>
+    <div class="todo-list">
+
+      <label class="todo" data-cat="eval">
+        <input type="checkbox" data-id="t_ta">
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">3–5 CS201/IF100 TA ile Uzman Değerlendirmesi + V3 Haptik Kontrolü yap</span>
+            <span class="pill crit">PP2 %20 PUAN!</span><span class="pill">P4 + P1 · 15–20 dk/TA</span>
+          </div>
+          <div class="todo-desc">PP2'de "Evaluation carried out so far" bölümünün ana kanıtı. En az 3 TA'ya kutulu cihaz + Practice/Calibrated görevini denettirin ve kutu altı 4'lü titreşimin (V3) algılanabilirliğini not alın.</div>
+          <div class="todo-how"><b>Her TA'ya sorulacak 4 hızlı soru:</b> (1) Hangi noktada kafanız karıştı? (2) Fiziksel buton/LED/titreşim (V3) mi yoksa ekran mı daha faydalı oldu? (3) İpucu seviyeleri (L1–L4) IF100/CS201 öğrencisine uygun mu? (4) En çok neyi değiştirirdiniz?</div>
+        </div>
+      </label>
+
+      <label class="todo" data-cat="eval">
+        <input type="checkbox" data-id="t_iter">
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">TA bulgusundan en az 1 düzeltme yap &amp; İterasyon tablosunu tamamla</span>
+            <span class="pill crit">PP2 %20 PUAN!</span><span class="pill">P2 + P3 + P1</span>
+          </div>
+          <div class="todo-desc">Handbook §8 zorunlu kuralı: <i>Sorun → Kanıt → Değişiklik → Neden</i>. 7 donanım/UX düzeltmemiz (<code>VERIFICATION_RESULTS.md</code> + aşağıda §4) hazır! TA değerlendirmesinden çıkacak 1–2 arayüz/pedagoji düzeltmesini ekleyip slayta koyun.</div>
+        </div>
+      </label>
+
+      <label class="todo" data-cat="eval">
+        <input type="checkbox" data-id="t_ethics">
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">Etik onay durumunu yazılı olarak netleştir</span>
+            <span class="pill crit">BLOKER</span><span class="pill">P4</span>
+          </div>
+          <div class="todo-desc">Etik onayı olmadan 11. haftada ekip dışından kimseyle pilot veya 24–30 kişilik çalışma başlatılamaz. Onay gelmediyse hoca/TA'ya hemen hatırlatma maili atılmalı.</div>
+        </div>
+      </label>
+
+      <label class="todo" data-cat="eval">
+        <input type="checkbox" data-id="t_alpha">
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">LCQ-6 orijinal α değerini ve kaynak doğrulamalarını tamamla</span>
+            <span class="pill warn">ÖNEMLİ</span><span class="pill">P4 + P5</span>
+          </div>
+          <div class="todo-desc"><code>docs/QUESTIONNAIRES.md</code>'deki <code>α = ___</code> boşluğunu Williams &amp; Deci (1996) / Black &amp; Deci (2000) makalesinden doldur. Slayta girecek tüm kaynakların (özellikle CodeHelp/CodeAid/CS50 Duck) Google Scholar kontrolünü yap.</div>
+        </div>
+      </label>
+
+    </div>
+
+    <div class="group-title">Adım 3 — PP2 Slaytları &amp; Canlı Savunma Provası (1 – 3 Ara)</div>
+    <div class="todo-list">
+
+      <label class="todo" data-cat="slides">
+        <input type="checkbox" data-id="t_slides">
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">PP2 Slaytlarını hazırla (8 slayt, kanıt odaklı)</span>
+            <span class="pill crit">ACİL</span><span class="pill">P5 lead + Herkes</span>
+          </div>
+          <div class="todo-desc">Aşağıdaki §6 slayt iskeletini kullan. Desteksiz tek bir iddia koyma; her iddia <code>EVALUATION_PROTOCOL.md §1</code>'deki bir kaynağa ya da kendi ölçümümüze (V1–V5, TA eval) dayansın.</div>
+        </div>
+      </label>
+
+      <label class="todo" data-cat="slides">
+        <input type="checkbox" data-id="t_rehearse">
+        <div>
+          <div class="todo-head">
+            <span class="todo-title">2 tam prova: canlı donanım demosu + 11 Q&amp;A sorusu</span>
+            <span class="pill crit">ACİL</span><span class="pill">5 kişi birlikte</span>
+          </div>
+          <div class="todo-desc">5 kişinin tamamı konuşmak zorunda. Hoca herhangi bir üyeye istatistik, ölçek, donanım veya hipotez sorusu sorabilir (<code>teacher_notes.txt</code> #4).</div>
+        </div>
+      </label>
+
+    </div>
+  </section>
+
+  <!-- 4. TASARIM İTERASYONU -->
+  <section id="iterasyon">
+    <div class="eyebrow">04 · PP2'de %20 Puan Getirecek Hazır Hikaye</div>
+    <h2>Belgelenmiş Tasarım İterasyonumuz (Bugün Çıkanlar + TA'lar)</h2>
+    <p class="muted">Gerçek kutulu donanım ve V1–V5 doğrulama testlerinde toplam <b>7 somut sorunu</b> (3 UX + 4 donanım/iletişim; tam tablo: <code>docs/VERIFICATION_RESULTS.md</code>) yakalayıp çözdük. Bunları slaytınızda <b>"Donanım Entegrasyonu &amp; İterasyon 1"</b> olarak doğrudan sunabilirsiniz:</p>
+    <table>
+      <thead>
+        <tr><th>Tespit Edilen Sorun</th><th>Kanıt / Gözlem</th><th>Yaptığımız Değişiklik</th><th>Neden Daha İyi Oldu?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>1. Titreşim kutu altında hissedilmiyordu</b></td>
+          <td>3D baskı kutu içinde L1 (150 ms tek darbe) hissedilmedi; ayrıca <code>updateVibration()</code>'da satır sırası hatası son darbeyi 0.05 ms'de kesiyordu.</td>
+          <td>Firmware bug'ı düzeltildi + varsayılan olarak <b><code>burst</code> (4× 220 ms hızlı güçlü darbe)</b> eklendi; canlı olarak <code>pulses</code> (L1–L4) moduna geçilebilir bırakıldı.</td>
+          <td>Motor kutu altından bile net hissediliyor; aynı zamanda protokoldeki canlı yeniden yapılandırma korundu.</td>
+        </tr>
+        <tr>
+          <td><b>2. Defer açılınca geri kapatılamıyordu</b></td>
+          <td>Kutulu testte Defer'e tekrar basınca yeşil LED sönmek yerine 120 sn sayacı baştan başlıyordu; kullanıcı kontrolü kaybettiğini hissetti.</td>
+          <td>Defer hem ESP32'de hem uygulamada <b>aç/kapa (toggle)</b> yapıldı; 2. basışta defer iptal olup LED hemen sönüyor.</td>
+          <td>Hata kurtarma (reversibility / user control) sağlandı; yanlışlıkla basılan Defer 2 dk boyunca kilitli kalmıyor.</td>
+        </tr>
+        <tr>
+          <td><b>3. Görev bitince LED yanık kalıyordu</b></td>
+          <td><code>events.jsonl</code> logunda görev bitmesine rağmen <code>sync {defer_s: 57→52}</code> gönderildiği ve LED'in yeşil kaldığı görüldü.</td>
+          <td><code>finishTask()</code> içinde <code>silenced</code> ve <code>deferUntil</code> sıfırlanıp cihaza <code>sync</code> gönderildi.</td>
+          <td>Görevler arası durum sızıntısı (state carryover) engellendi; cihaz her göreve temiz başlıyor.</td>
+        </tr>
+        <tr>
+          <td><b>4. USB satır bozulması + Wi-Fi Brownout &amp; Yankı (V2/V5)</b></td>
+          <td>V2'de 1/50 CP210x satır başı kaybı; V5'te Wi-Fi açılışında <code>BOD</code> reset ve köprüde <code>ack</code> yankı döngüsü (Wi-Fi max 1274 ms).</td>
+          <td><code>serial_bridge.py</code> JSON kurtarma + <code>source!="esp32"</code> kilidi; firmware'de Wi-Fi TX <code>11 dBm</code> + RF açılış koruması.</td>
+          <td>Tekrar testte V2 <b>150/150 (0 kayıp)</b>, V5 Wi-Fi <b>50/50 (medyan 14.98 ms, max 86 ms)</b>, geri dönüş <b>0.09 s</b>.</td>
+        </tr>
+        <tr>
+          <td><b>5. TA Uzman Değerlendirmesi bulguları</b></td>
+          <td><i>(3–5 TA ile yapılacak oturumlardan eklenecek)</i></td>
+          <td><i>(En kritik 1–2 arayüz / metin / akış düzeltmesi)</i></td>
+          <td><i>(Pedagojik ve kullanılabilirlik kanıtı)</i></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 5. CANLI DEMO -->
+  <section id="demo">
+    <div class="eyebrow">05 · Jüri "Şunu Değiştir" Derse Ne Yapacağız?</div>
+    <h2>Canlı Demo Kopya Kâğıdı (Protokol §5.2)</h2>
+    <p class="muted">Demo öncesi açık olacak 3 şey: <code>ollama serve</code> · <code>python demo/server.py</code> · <code>python demo/serial_bridge.py COM11</code> → Tarayıcıda <code>http://localhost:8765/</code> (<b>Settings → Researcher view</b> açık olsun ki politika satırı görünsün).</p>
+    <table>
+      <thead>
+        <tr><th>Jüri / Hoca İsteği</th><th>Biz Ne Yapıyoruz?</th><th>Jüri Ne Görüyor?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>"Normal akışı göster"</b></td>
+          <td>Free demo → <b>Calibrated (C)</b> → Potansiyometreyi <b>1–2</b>'ye çevir → <b>Run tests</b> → Sarı LED + 4'lü titreşim → <b>Request</b> (L1) → tekrar Request (L2).</td>
+          <td>Fiziksel potansiyometre AI politikasını değiştiriyor; teklif fiziksel ışık + titreşimle geliyor; Request kademeli ipucu açıyor.</td>
+        </tr>
+        <tr>
+          <td><b>"Titreşimi seviye bazlı (L1–L4) ya da sessiz yap"</b></td>
+          <td>Cihazda <b>DEFER + SILENCE'a 2 sn basılı tut</b> (veya Settings → Device → <code>level pulses</code> / <code>off</code> → Send).</td>
+          <td>Mor flash + yeni desen onayı; ekranda <i>"Device changed its own signal behaviour"</i> bildirimi.</td>
+        </tr>
+        <tr>
+          <td><b>"Defer süresini 10 saniye yap"</b></td>
+          <td>Settings → Device → Defer length: <code>10</code> → <b>Send</b> → Cihazda <b>DEFER</b>'e bas.</td>
+          <td>Yeşil LED 10 sn yanar, sonra ESP32 kendisi süreyi bitirip uygulamaya bildirir ve LED söner (veya 2. basışta anında iptal).</td>
+        </tr>
+        <tr>
+          <td><b>"Silence açıkken AI araya girmeye çalışsın"</b></td>
+          <td>Cihazda <b>SILENCE</b>'a bas (mavi LED) → 3 kez hatalı Run yap.</td>
+          <td>ESP32 teklifi reddeder: sıfır titreşim, ekranda teklif çıkmaz, logda <code>offer_blocked</code> görünür.</td>
+        </tr>
+        <tr>
+          <td><b>"Protokolü canlı değiştir (USB ↔ Wi-Fi)"</b></td>
+          <td>Settings → Device → Transport: <b>Wi-Fi WebSocket</b> ↔ <b>USB serial</b>.</td>
+          <td>Görev kesilmeden devam eder; event <code>seq</code> numaraları kopmadan akar. <i>(V5 doğrulandı: USB→Wi-Fi 2.25 s, Wi-Fi→USB 0.09 s, p95 30.06 ms)</i></td>
+        </tr>
+        <tr>
+          <td><b>"Gerçek zamanlı olduğunu kanıtla"</b></td>
+          <td>Settings → Device → <b>Latency test (20 pings)</b>.</td>
+          <td>Medyan ve p95 gidiş-dönüş gecikmesi anında ekranda görünür <i>(V1 USB: medyan 14.91 ms, p95 16.10 ms; V5 Wi-Fi: p95 30.06 ms)</i>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 6. SLAYT İSKELETİ -->
+  <section id="slayt">
+    <div class="eyebrow">06 · PP2 Sunum Planı (~6–8 Dakika, 5 Kişi)</div>
+    <h2>Önerilen 8 Slaytlık PP2 İskeleti</h2>
+    <div class="grid-2">
+      <div class="card"><b>Slayt 1 · Kapak &amp; Problem (30 sn)</b><p class="muted">Ekip listesi, 1 cümle problem &amp; araştırma sorusu (RQ), 3 koşul (A / B / C).</p></div>
+      <div class="card"><b>Slayt 2 · Mimari &amp; Aktif Donanım (1 dk)</b><p class="muted">ESP32 ↔ Serial/WS ↔ Browser (Pyodide) ↔ Ollama akış şeması. Neden pasif kumanda değil? (State + filtre + haptic + canlı ayar).</p></div>
+      <div class="card accent"><b>Slayt 3 · CANLI DEMO (2–2.5 dk)</b><p class="muted">Kutulu gerçek cihazla 1 tam görev + 1 canlı ayar/filtreleme gösterimi (yedek video hazırda bekler).</p></div>
+      <div class="card"><b>Slayt 4 · Donanım Doğrulama V1–V5 (45 sn)</b><p class="muted">Ölçtüğümüz gerçek sayılar: gecikme p95 (V1), 50× debounce (V2), durum tutarlılığı (V4), Wi-Fi↔USB (V5).</p></div>
+      <div class="card"><b>Slayt 5 · Uzman Değerlendirmesi (1 dk)</b><p class="muted">3–5 TA profili, kullandıkları görevler, çıkan temel bulgular ve gözlemler.</p></div>
+      <div class="card ok"><b>Slayt 6 · Tasarım İterasyonu (1 dk)</b><p class="muted"><i>Sorun → Kanıt → Değişiklik → Neden</i> tablosu (Defer toggle, kutu altı titreşim `burst`, görev sonu LED reset + TA düzeltmeleri).</p></div>
+      <div class="card"><b>Slayt 7 · Ölçekler &amp; Analiz Planı (45 sn)</b><p class="muted">LCQ-6 + SUS + Raw TLX + Explain-the-bug (2 puanlayıcı κ). Orijinal α + kendi α'mız. Sabit istatistik akışı (Cochran Q, RM-ANOVA/Friedman, Holm) + n=24–30 güç.</p></div>
+      <div class="card"><b>Slayt 8 · Kalan Riskler &amp; Final Planı (30 sn)</b><p class="muted">Etik onay, Frozen hint ladder, 11–12. hafta 24–30 katılımcı takvimi, 13–14. hafta analiz + Demo Day + rapor.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Q&A -->
+  <section id="qa">
+    <div class="eyebrow">07 · Hocanın 4. Kuralı: Herkes Savunabilmeli</div>
+    <h2>Jüri / Hoca Sorarsa Kısa Cevaplar</h2>
+    <details>
+      <summary>1. Bu butonlar ekranda da olabilirdi, donanım neden gerekli?</summary>
+      <p>İki kanıta dayalı sebep: (1) Kesinti yönetimi (Adamczyk &amp; Bailey 2004; McFarlane 2002): öğrenci kod yazarken gözünü editörden ayırmadan fiziksel tuşla teklifi erteleyip/susturabilir ve sarı LED + titreşimle bildirim alabilir. (2) Donanım pasif değil: Silence/Defer durumu ve filtreleme ESP32'de yaşar, AI'ın araya girmesini donanım engeller.</p>
+    </details>
+    <details>
+      <summary>2. p = 0.30 çıkarsa "iki yöntem eşit" diyebilir miyiz?</summary>
+      <p><b>Hayır!</b> Null hipotezi (H₀) reddedememek onun doğru olduğunu kanıtlamaz; sadece fark bulmak için yeterli istatistiksel kanıt olmadığını gösterir ("no evidence of a difference"). Bu yüzden PP1'deki "calibrated ≥ full answer" ifademizi H1'de çift yönlü fark testine çevirdik.</p>
+    </details>
+    <details>
+      <summary>3. SUS ve LCQ zaten doğrulanmış ölçekler, neden kendi verimizde tekrar Cronbach's α hesaplıyoruz?</summary>
+      <p>Bir ölçeğin başka bir çalışmada güvenilir çıkması bizim örneklemimizde ve özellikle uyarlanmış bağlamda ("instructor → AI tutor") otomatik olarak güvenilir olacağı anlamına gelmez. <code>analyze.py</code> her koşul için kendi α'mızı hesaplar (hedef α ≥ 0.70).</p>
+    </details>
+    <details>
+      <summary>4. Neden within-subjects (katılımcı içi) tasarım ve 6 farklı sıra (Latin square)?</summary>
+      <p>Her katılımcı A, B ve C koşullarının üçünü de farklı bir görevde dener; bu, bireyler arası programlama seviyesi farkından gelen gürültüyü azaltır ve 24–30 kişiyle yeterli güç (0.74–0.84) sağlar. 6'lı dengeleme (counterbalancing) ise öğrenme/yorgunluk sırası etkisini (order effect) kontrol eder.</p>
+    </details>
+    <details>
+      <summary>5. Hangi istatistik testlerini kullanacaksınız, neden?</summary>
+      <p>İkili başarı (0/1) için <b>Cochran's Q</b> → anlamlıysa ikili <b>exact McNemar (Holm)</b>. Sürekli/ölçek puanları (süre, SUS, TLX, LCQ-6, rubrik) için önce <b>Shapiro-Wilk</b> normallik testi: normalse <b>RM-ANOVA</b> (Mauchly ihlalinde Greenhouse-Geisser) → paired t-test (Holm); normal değilse <b>Friedman</b> → <b>Wilcoxon signed-rank (Holm)</b>.</p>
+    </details>
+    <details>
+      <summary>6. Canlı LLM bazen L1/L2'de cevabı sızdırıyorsa deneyde nasıl kontrol edeceksiniz?</summary>
+      <p>PP2 canlı demosunda yerel Ollama LLM ile tam sistemin çalıştığını gösteriyoruz. 24–30 kişilik ana çalışmada ise deneysel kontrol için her görevin L1–L4 ipuçlarını önceden inceleyip dondurduğumuz <b>Frozen Hint Ladder</b> modunu kullanacağız (böylece her katılımcı aynı kalitede ve sızıntısız ipucu alır).</p>
+    </details>
+  </section>
+
+  <!-- 8. PP2 SONRASI -->
+  <section id="sonrasi">
+    <div class="eyebrow">08 · PP2 Sonrası (11–14. Hafta)</div>
+    <h2>Final'e Kadar Kalan Büyük Adımlar</h2>
+    <div class="grid-2">
+      <div class="card">
+        <span class="pill blue">10–11. Hafta Hazırlık</span>
+        <h3>Çalışmaya Kilit Atma</h3>
+        <p class="muted">• <b>Frozen Hint Ladder</b> modunu <code>app.html</code>'e ekle (L1–L4 JSON, elle incelenmiş).<br>• <b>Explain-the-bug rubriği</b> (görev başına 0/1/2 örnek cevaplar) + B1–B4 arka plan soruları.<br>• 2–3 kişiyle kısa <b>pilot</b> (etik onay sonrası).</p>
+      </div>
+      <div class="card">
+        <span class="pill ok">11–14. Hafta · Final (%25)</span>
+        <h3>Veri Toplama, Analiz &amp; Final</h3>
+        <p class="muted">• <b>24–30 katılımcı</b> (6'nın katı) oturumları.<br>• <code>analysis/analyze.py</code> + 2 puanlayıcı Cohen's κ.<br>• <b>13. Hafta:</b> Final prototip paketi (repo, kurulum rehberi, mimari şekil, yedek video).<br>• <b>14. Hafta:</b> Final sunum (%10) + Demo Day (5–10 ziyaretçi) + Final Rapor (%15).</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const KEY = "cs449_pp2_checklist_v2";
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+const boxes = [...document.querySelectorAll('.todo input[type="checkbox"]')];
+
+function updateProgress() {
+  const done = boxes.filter(b => b.checked).length;
+  const pct = boxes.length ? Math.round(done * 100 / boxes.length) : 0;
+  document.getElementById("progText").textContent = `PP2 Hazırlık: ${done} / ${boxes.length} tamamlandı`;
+  document.getElementById("progPct").textContent = `${pct}%`;
+  document.getElementById("progFill").style.width = `${pct}%`;
+}
+
+boxes.forEach(b => {
+  b.checked = (b.dataset.id in saved) ? !!saved[b.dataset.id] : b.defaultChecked;
+  b.closest(".todo").classList.toggle("done", b.checked);
+  b.addEventListener("change", () => {
+    saved[b.dataset.id] = b.checked;
+    localStorage.setItem(KEY, JSON.stringify(saved));
+    b.closest(".todo").classList.toggle("done", b.checked);
+    updateProgress();
+  });
+});
+updateProgress();
+
+document.querySelectorAll("[data-filter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-filter]").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.filter;
+    document.querySelectorAll(".todo").forEach(el => {
+      el.style.display = (f === "all" || el.dataset.cat === f) ? "" : "none";
+    });
+  });
+});
+
+document.getElementById("resetChecks").addEventListener("click", () => {
+  if (!confirm("Tikler varsayılan (tamamlanan donanım testleri işaretli) duruma sıfırlansın mı?")) return;
+  localStorage.removeItem(KEY);
+  boxes.forEach(b => { b.checked = b.defaultChecked; b.closest(".todo").classList.toggle("done", b.checked); });
+  updateProgress();
+});
+</script>
+</body>
+</html>

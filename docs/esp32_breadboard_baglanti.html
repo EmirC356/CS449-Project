@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 Çift Breadboard Bağlantısı</title>
+<style>
+:root{
+  --bg:#f6f5f1;--card:#ffffff;--text:#1d1d1f;--muted:#6b6b70;--line:#e3e1da;
+  --bb:#efebe2;--bbedge:#d6cfbf;--hole:#b3ab99;--chan:#ddd5c4;--gnd:#2b2b2b;
+  --esp:#1f3a5f;--espedge:#16304f;--chip:#b8bcc4;--accent:#c2410c;--warnbg:#fff4e5;--warnline:#f3c58b;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416;--card:#1d1d20;--text:#ececef;--muted:#9a9aa2;--line:#2e2e33;
+    --bb:#2b2a26;--bbedge:#3d3b35;--hole:#615c51;--chan:#23221f;--gnd:#e2e2e2;
+    --esp:#24456e;--espedge:#1b3758;--chip:#8d939c;--accent:#fb923c;--warnbg:#2a2117;--warnline:#6b4a1f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416;--card:#1d1d20;--text:#ececef;--muted:#9a9aa2;--line:#2e2e33;
+  --bb:#2b2a26;--bbedge:#3d3b35;--hole:#615c51;--chan:#23221f;--gnd:#e2e2e2;
+  --esp:#24456e;--espedge:#1b3758;--chip:#8d939c;--accent:#fb923c;--warnbg:#2a2117;--warnline:#6b4a1f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.warn{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.warn b{color:var(--accent)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg{display:block;min-width:920px;width:100%;height:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+.tabs button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+#info{min-height:24px;color:var(--muted);font-size:14px;margin-top:8px}
+#info b{color:var(--text)}
+.steps h2{font-size:18px;margin:0 0 8px}
+.steps ul{list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps input{margin-top:4px;width:17px;height:17px;flex:none}
+.steps li.done span{color:var(--muted);text-decoration:line-through}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+code,.h{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:color-mix(in srgb,var(--text) 8%,transparent);padding:1px 5px;border-radius:5px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;border-top:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+/* svg */
+.w path{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.w .hit{stroke:transparent;stroke-width:12}
+.w{cursor:pointer;transition:opacity .15s}
+.w:hover path:not(.hit),.w.sel path:not(.hit){stroke-width:5.2}
+.dim{opacity:.1}
+.lbl{font:600 9px system-ui,sans-serif;fill:var(--muted)}
+.bblbl{font:700 11px system-ui,sans-serif;fill:var(--muted)}
+.pinlbl{font:600 7px ui-monospace,Consolas,monospace;fill:#dbe6f5}
+.pinlbl.use{fill:#ffd166}
+.big{font:700 13px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+  <h1>ESP32 iki breadboard ortasındayken bağlantı şeması</h1>
+  <p class="sub">İki breadboard yan yana (<b>BB1 üst</b>, <b>BB2 alt</b>), ESP32 ikisinin ortasına köprü gibi takılı. Pin planı firmware ile aynı (<code>donanim_test.ino</code>, <code>calibrated_device.ino</code>).</p>
+
+  <div class="warn">
+    <b>Önce kontrol et:</b> Çizim, <b>30 pinli ESP32 DevKit</b> içindir. ESP32 sol uçta (<b>USB sola</b> bakacak şekilde, 1–15. sütunlar), üst bacakları <b>BB1'in alt yarısında</b> (<code>1f–1j</code>, örn. <code>1j</code>), alt bacakları <b>BB2'nin üst yarısında</b> (<code>2a–2e</code>, örn. <code>2a</code>) takılıdır. Aradaki güç raylarını söküp sökmemene göre bacakların <code>1j/2a</code> yerine <code>1i/2b</code> veya <code>1h/2c</code> satırında olabilir — fark etmez, <b>BB1'de <code>1f</code></b> ve <b>BB2'de <code>2e</code></b> her durumda o pinle aynı sütundaki boş deliktir. Delik adlarında baştaki <b>1</b> = üst breadboard (BB1), <b>2</b> = alt breadboard (BB2) demektir.
+  </div>
+
+  <div class="card">
+    <div class="scroll"><svg id="bb" viewBox="0 0 1120 680" role="img" aria-label="İki breadboard ortasında ESP32 ve parçaların bağlantı şeması"></svg></div>
+    <div id="info">Bir kabloya dokun ya da üzerine gel: nereden nereye gittiği burada yazar.</div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="grid">
+    <div class="card steps" id="steps"></div>
+    <div class="card">
+      <h2 style="font-size:18px;margin:0 0 8px">ESP32 pinleri (1 = BB1, 2 = BB2)</h2>
+      <table>
+        <thead><tr><th>Kart yazısı</th><th>GPIO</th><th>Boş delik</th><th>Nereye</th></tr></thead>
+        <tbody>
+          <tr><td>GND (üst)</td><td>–</td><td>1f2</td><td><span class="sw" style="background:var(--gnd)"></span>BB1 üst − ray</td></tr>
+          <tr><td>D27</td><td>27</td><td>1f6</td><td><span class="sw" style="background:#9333ea"></span>Silence (1f34)</td></tr>
+          <tr><td>D26</td><td>26</td><td>1f7</td><td><span class="sw" style="background:#ca8a04"></span>Defer (1f28)</td></tr>
+          <tr><td>D25</td><td>25</td><td>1f8</td><td><span class="sw" style="background:#ea580c"></span>Request (1f22)</td></tr>
+          <tr><td>D34</td><td>34</td><td>1f12</td><td><span class="sw" style="background:#0891b2"></span>Pot orta bacak (1a48)</td></tr>
+          <tr><td>3V3</td><td>–</td><td>2e1</td><td><span class="sw" style="background:#dc2626"></span>BB2 alt + ray</td></tr>
+          <tr><td>GND (alt)</td><td>–</td><td>2e2</td><td><span class="sw" style="background:var(--gnd)"></span>BB2 alt − ray</td></tr>
+          <tr><td>RX2</td><td>16</td><td>2e6</td><td><span class="sw" style="background:#e11d48"></span>LED kırmızı (2e24)</td></tr>
+          <tr><td>TX2</td><td>17</td><td>2e7</td><td><span class="sw" style="background:#16a34a"></span>LED yeşil (2e26)</td></tr>
+          <tr><td>D18</td><td>18</td><td>2e9</td><td><span class="sw" style="background:#2563eb"></span>LED mavi (2e27)</td></tr>
+          <tr><td>D19</td><td>19</td><td>2e10</td><td><span class="sw" style="background:#db2777"></span>Titreşim IN</td></tr>
+          <tr><td>VIN</td><td>–</td><td>1f1</td><td>Boş bırak (titreşim zayıfsa VCC)</td></tr>
+        </tbody>
+      </table>
+      <p class="note">İki breadboard kullandığımız için kablolar ESP32'nin üstünden atlamıyor: <b>butonlar ve pot BB1'de</b>, <b>RGB LED ve titreşim BB2'de</b>. GPIO16 kartta <b>RX2</b>, GPIO17 <b>TX2</b> yazar.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+const S = 'http://www.w3.org/2000/svg';
+const P = 15, X0 = 92, TOP = 48;
+// 1 = BB1 (üst breadboard), 2 = BB2 (alt breadboard)
+const R = {
+  pT1:0, mT1:1,
+  a1:2.4, b1:3.4, c1:4.4, d1:5.4, e1:6.4,
+  f1:8.4, g1:9.4, h1:10.4, i1:11.4, j1:12.4,
+  mB1:13.8, pB1:14.8,
+  // --- iki breadboard arası birleşim (15.8) ---
+  pT2:16.8, mT2:17.8,
+  a2:19.2, b2:20.2, c2:21.2, d2:22.2, e2:23.2,
+  f2:25.2, g2:26.2, h2:27.2, i2:28.2, j2:29.2,
+  mB2:30.6, pB2:31.6
+};
+const x = c => X0 + (c - 1) * P;
+const y = u => TOP + (typeof u === 'string' ? R[u] : u) * P;
+const svg = document.getElementById('bb');
+
+function el(tag, attrs, parent, text){
+  const n = document.createElementNS(S, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  (parent || svg).appendChild(n);
+  return n;
+}
+const g = (step, parent) => el('g', {'data-step': step}, parent);
+
+/* ---------- breadboards (BB1 + BB2) ---------- */
+const base = g('0');
+
+function drawBoard(id, topU, botU, chanU, rows, rails, labelText){
+  el('rect', {x:x(1)-P, y:y(topU), width:x(63)-x(1)+2*P, height:y(botU)-y(topU), rx:8, style:'fill:var(--bb);stroke:var(--bbedge)'}, base);
+  el('rect', {x:x(1)-P, y:y(chanU), width:x(63)-x(1)+2*P, height:P*0.7, style:'fill:var(--chan)'}, base);
+  // board label on left
+  el('text', {x:x(1)-P*2.4, y:y(chanU+0.45), 'text-anchor':'middle', class:'bblbl', transform:`rotate(-90 ${x(1)-P*2.4} ${y(chanU+0.45)})`}, base, labelText);
+
+  rails.forEach(([r, col, off, sym, dim]) => {
+    el('line', {x1:x(1)-P*0.6, x2:x(63)+P*0.6, y1:y(r)+off*P, y2:y(r)+off*P, stroke:col, 'stroke-width':1.5, opacity: dim ? 0.25 : 0.7}, base);
+    if (!dim) el('text', {x:x(1)-P*1.5, y:y(r)+4.5, 'text-anchor':'middle', class:'big', fill:col}, base, sym);
+  });
+
+  const allR = rows.concat(rails.map(r => r[0]));
+  for (let c = 1; c <= 63; c++){
+    for (const r of allR){
+      const isMidRail = (r === 'mB1' || r === 'pB1' || r === 'pT2' || r === 'mT2');
+      el('rect', {x:x(c)-2.3, y:y(r)-2.3, width:4.6, height:4.6, rx:1, style:'fill:var(--hole)', opacity: isMidRail ? 0.35 : 1}, base);
+    }
+    if (c === 1 || c % 5 === 0){
+      el('text', {x:x(c), y:y(rows[0] === 'a1' ? 1.85 : 18.65), 'text-anchor':'middle', class:'lbl'}, base, c);
+      el('text', {x:x(c), y:y(rows[0] === 'a1' ? 13.3 : 30.1), 'text-anchor':'middle', class:'lbl'}, base, c);
+    }
+  }
+  rows.forEach((r, idx) => {
+    const ch = 'abcdefghij'[idx];
+    el('text', {x:x(63)+P*0.95, y:y(r)+3, 'text-anchor':'middle', class:'lbl'}, base, id + ch);
+  });
+}
+
+drawBoard('1', -0.8, 15.5, 7.05,
+  ['a1','b1','c1','d1','e1','f1','g1','h1','i1','j1'],
+  [['pT1','#dc2626',-0.48,'+',false],['mT1','#2563eb',0.48,'−',false],['mB1','#2563eb',-0.48,'−',true],['pB1','#dc2626',0.48,'+',true]],
+  'BB1 (ÜST)');
+
+drawBoard('2', 16.1, 32.4, 23.85,
+  ['a2','b2','c2','d2','e2','f2','g2','h2','i2','j2'],
+  [['pT2','#dc2626',-0.48,'+',true],['mT2','#2563eb',0.48,'−',true],['mB2','#2563eb',-0.48,'−',false],['pB2','#dc2626',0.48,'+',false]],
+  'BB2 (ALT)');
+
+// dashed seam between BB1 and BB2
+el('line', {x1:x(1)-P, x2:x(63)+P, y1:y(15.8), y2:y(15.8), stroke:'var(--accent)', 'stroke-width':1.2, 'stroke-dasharray':'6 4', opacity:.55}, base);
+el('text', {x:x(63)+P*0.8, y:y(15.8)+3, class:'lbl', style:'fill:var(--accent)'}, base, 'birleşim');
+
+/* ---------- ESP32 (bridging BB1 j1 and BB2 a2) ---------- */
+const TOPPINS = ['VIN','GND','D13','D12','D14','D27','D26','D25','D33','D32','D35','D34','VN','VP','EN'];
+const BOTPINS = ['3V3','GND','D15','D2','D4','RX2','TX2','D5','D18','D19','D21','RX0','TX0','D22','D23'];
+const USED = {top:{2:1,6:1,7:1,8:1,12:1}, bot:{1:1,2:1,6:1,7:1,9:1,10:1}};
+const esp = g('0');
+el('rect', {x:x(-2.7), y:y(14.5), width:P*1.7, height:P*2.6, rx:2, fill:'#9aa0a8', stroke:'#6b7078'}, esp); // USB
+el('rect', {x:x(-1.3), y:y(11.95), width:x(18.6)-x(-1.3), height:y(19.65)-y(11.95), rx:5, style:'fill:var(--esp);stroke:var(--espedge)'}, esp);
+el('rect', {x:x(4.4), y:y(14.35), width:P*7.5, height:P*2.9, rx:2, style:'fill:var(--chip)'}, esp);
+el('text', {x:x(8.15), y:y(15.7), 'text-anchor':'middle', style:'font:700 10.5px system-ui;fill:#1f2937'}, esp, 'ESP32');
+el('text', {x:x(8.15), y:y(16.7), 'text-anchor':'middle', style:'font:600 7.5px system-ui;fill:#374151'}, esp, 'WROOM-32');
+// antenna zigzag
+let d = `M${x(16.6)} ${y(13.6)}`;
+for (let k = 0; k < 6; k++) d += ` L${x(16.6)+(k%2?0:P*1.4)} ${y(14.0+k*0.75)}`;
+el('path', {d, fill:'none', stroke:'#d4b45a', 'stroke-width':2}, esp);
+el('text', {x:x(-2.0), y:y(14.0), 'text-anchor':'middle', class:'lbl'}, esp, 'USB');
+for (let c = 1; c <= 15; c++){
+  el('rect', {x:x(c)-2.8, y:y('j1')-2.8, width:5.6, height:5.6, fill:'#d4b45a'}, esp);
+  el('rect', {x:x(c)-2.8, y:y('a2')-2.8, width:5.6, height:5.6, fill:'#d4b45a'}, esp);
+  el('text', {x:x(c)+2.4, y:y(13.0), class:'pinlbl' + (USED.top[c] ? ' use' : ''), transform:`rotate(90 ${x(c)+2.4} ${y(13.0)})`}, esp, TOPPINS[c-1]);
+  el('text', {x:x(c)+2.4, y:y(18.6), class:'pinlbl' + (USED.bot[c] ? ' use' : ''), 'text-anchor':'end', transform:`rotate(90 ${x(c)+2.4} ${y(18.6)})`}, esp, BOTPINS[c-1]);
+}
+
+/* ---------- components ---------- */
+// Buttons on BB1 (straddling BB1 trough: e1 & f1)
+[[22,'R','#ea580c'],[28,'D','#ca8a04'],[34,'S','#9333ea']].forEach(([c,t,col]) => {
+  const b = g('2');
+  el('rect', {x:x(c)-P*0.7, y:y('e1')-P*0.7, width:2*P+P*1.4, height:y('f1')-y('e1')+P*1.4, rx:3, fill:'#33363b'}, b);
+  for (const [cc, r] of [[c,'e1'],[c+2,'e1'],[c,'f1'],[c+2,'f1']]) el('rect', {x:x(cc)-2.5, y:y(r)-2.5, width:5, height:5, fill:'#c0c4ca'}, b);
+  el('circle', {cx:x(c+1), cy:(y('e1')+y('f1'))/2, r:P*0.75, fill:col}, b);
+  el('text', {x:x(c+1), y:(y('e1')+y('f1'))/2+4, 'text-anchor':'middle', style:'font:700 11px system-ui;fill:#fff'}, b, t);
+});
+
+// Potentiometer on BB1 (legs at e1 cols 46, 48, 50)
+const pot = g('4');
+el('rect', {x:x(44.7), y:y(6.9), width:x(51.3)-x(44.7), height:y(11.3)-y(6.9), rx:4, fill:'#4b5563', opacity:.92}, pot);
+for (const c of [46,48,50]) el('rect', {x:x(c)-2.5, y:y('e1')-2.5, width:5, height:5, fill:'#c0c4ca'}, pot);
+el('circle', {cx:x(48), cy:y(9.2), r:P*0.95, fill:'#9ca3af', stroke:'#e5e7eb'}, pot);
+el('text', {x:x(52), y:y(9.6), class:'lbl'}, pot, 'güven düğmesi (pot)');
+
+// RGB LED + resistors on BB2 (LED legs at h2 cols 24,25,26,27; resistors across BB2 trough f2-e2)
+const led = g('3');
+for (const c of [24,25,26,27]) el('rect', {x:x(c)-2.5, y:y('h2')-2.5, width:5, height:5, fill:'#c0c4ca'}, led);
+el('circle', {cx:x(25.5), cy:y(28.3), r:P*1.1, fill:'#f8fafc', stroke:'#94a3b8', 'stroke-width':1.2, opacity:.95}, led);
+el('text', {x:x(25.5), y:y(28.3)+3, 'text-anchor':'middle', style:'font:700 8px system-ui;fill:#475569'}, led, 'RGB');
+el('text', {x:x(25), y:y(26.6), 'text-anchor':'middle', class:'lbl'}, led, 'uzun');
+for (const c of [24,26,27]){
+  el('line', {x1:x(c), x2:x(c), y1:y('e2'), y2:y('f2'), stroke:'#9ca3af', 'stroke-width':1.5}, led);
+  el('rect', {x:x(c)-3.5, y:y(23.7), width:7, height:P*1.0, rx:2.5, fill:'#d9b98a', stroke:'#a8875a'}, led);
+  el('rect', {x:x(c)-3.5, y:y(23.9), width:7, height:1.5, fill:'#dc2626'}, led);
+  el('rect', {x:x(c)-3.5, y:y(24.15), width:7, height:1.5, fill:'#dc2626'}, led);
+  el('rect', {x:x(c)-3.5, y:y(24.4), width:7, height:1.5, fill:'#7c4a1e'}, led);
+}
+el('text', {x:x(29.2), y:y(24.55), class:'lbl'}, led, '220 Ω');
+
+// Vibration module below BB2
+const vib = g('5');
+el('rect', {x:x(8.3), y:y(35.0), width:x(16.7)-x(8.3), height:P*3.6, rx:3, fill:'#166534'}, vib);
+[[10,'IN'],[12,'VCC'],[14,'GND']].forEach(([c,t]) => {
+  el('rect', {x:x(c)-3, y:y(35.5)-3, width:6, height:6, fill:'#d4b45a'}, vib);
+  el('text', {x:x(c), y:y(36.7), 'text-anchor':'middle', style:'font:700 8px system-ui;fill:#dcfce7'}, vib, t);
+});
+el('circle', {cx:x(12), cy:y(37.7), r:P*0.52, fill:'#9ca3af', stroke:'#d1d5db'}, vib);
+el('text', {x:x(17.4), y:y(37.1), class:'lbl'}, vib, 'titreşim modülü (breadboard dışında, kabloyla)');
+
+/* ---------- wires ---------- */
+const G = 'var(--gnd)';
+const WIRES = [
+  // Step 1: Power
+  {s:'1', c:G,         p:[[2,'f1'],[2,'mT1']],                           t:'<b>1f2 (GND) → BB1 üst − ray.</b> BB1 üst − rayın sol yarısı artık GND.'},
+  {s:'1', c:G,         p:[[30,'mT1'],[30,0.45],[33,'mT1']],              t:'<b>Orta köprü (BB1 üst − ray):</b> Ray 30. sütunda kopuk olduğu için sol yarıyı sağ yarıya bağla (Silence ve Pot GND için şart).'},
+  {s:'1', c:G,         p:[[2,'e2'],[2,'mB2']],                           t:'<b>2e2 (GND) → BB2 alt − ray.</b> BB2 alt − rayın sol yarısı artık GND.'},
+  {s:'1', c:'#dc2626', p:[[1,'e2'],[1,'pB2']],                           t:'<b>2e1 (3V3) → BB2 alt + ray.</b> BB2 alt + rayın sol yarısı artık 3,3 V.'},
+  {s:'1', c:'#dc2626', p:[[30,'pB2'],[30,32.15],[33,'pB2']],             t:'<b>Orta köprü (BB2 alt + ray):</b> Ray 30. sütunda kopuk olduğu için 3,3 V\'u sağ yarıya geçir.'},
+  {s:'1', c:'#dc2626', p:[[62,'pB2'],[65,'pB2'],[65,'pT1'],[62,'pT1']],  t:'<b>Sağ uç köprüsü: BB2 alt + ray → BB1 üst + ray.</b> BB1\'deki pot için 3,3 V.'},
+
+  // Step 2: Buttons (all on BB1)
+  {s:'2', c:'#ea580c', p:[[22,'f1'],[22,'g1'],[8,'g1'],[8,'f1']],        t:'<b>Request: 1f22 → 1f8 (D25 = GPIO25).</b>'},
+  {s:'2', c:G,         p:[[24,'a1'],[24,'mT1']],                         t:'<b>Request GND: 1a24 → BB1 üst − ray.</b> Çapraz bacak: 1f22 ile 1a24.'},
+  {s:'2', c:'#ca8a04', p:[[28,'f1'],[28,'h1'],[7,'h1'],[7,'f1']],        t:'<b>Defer: 1f28 → 1f7 (D26 = GPIO26).</b>'},
+  {s:'2', c:G,         p:[[30,'a1'],[30,'mT1']],                         t:'<b>Defer GND: 1a30 → BB1 üst − ray.</b>'},
+  {s:'2', c:'#9333ea', p:[[34,'f1'],[34,'i1'],[6,'i1'],[6,'f1']],        t:'<b>Silence: 1f34 → 1f6 (D27 = GPIO27).</b>'},
+  {s:'2', c:G,         p:[[36,'a1'],[36,'mT1']],                         t:'<b>Silence GND: 1a36 → BB1 üst − ray.</b>'},
+
+  // Step 3: RGB LED (all on BB2)
+  {s:'3', c:G,         p:[[25,'j2'],[25,'mB2']],                         t:'<b>LED ortak bacak: 2j25 → BB2 alt − ray.</b> En uzun bacak 2h25\'te.'},
+  {s:'3', c:'#e11d48', p:[[24,'e2'],[24,'d2'],[6,'d2'],[6,'e2']],        t:'<b>LED kırmızı: 2e24 → 2e6 (RX2 = GPIO16).</b> Arada 2f24–2e24 direnci var.'},
+  {s:'3', c:'#16a34a', p:[[26,'e2'],[26,'c2'],[7,'c2'],[7,'e2']],        t:'<b>LED yeşil: 2e26 → 2e7 (TX2 = GPIO17).</b> Arada 2f26–2e26 direnci var.'},
+  {s:'3', c:'#2563eb', p:[[27,'e2'],[27,'b2'],[9,'b2'],[9,'e2']],        t:'<b>LED mavi: 2e27 → 2e9 (D18 = GPIO18).</b> Arada 2f27–2e27 direnci var.'},
+
+  // Step 4: Potentiometer (on BB1)
+  {s:'4', c:'#dc2626', p:[[46,'a1'],[46,'pT1']],                         t:'<b>Pot sol bacak: 1a46 → BB1 üst + ray (3V3).</b>'},
+  {s:'4', c:'#0891b2', p:[[48,'a1'],[48,-1.4],[12,-1.4],[12,'f1']],      t:'<b>Pot orta bacak: 1a48 → 1f12 (D34 = GPIO34).</b> Mutlaka 34 (Wi-Fi açıkken çalışan analog pin).'},
+  {s:'4', c:G,         p:[[50,'a1'],[50,'mT1']],                         t:'<b>Pot sağ bacak: 1a50 → BB1 üst − ray (GND).</b>'},
+
+  // Step 5: Vibration (on BB2)
+  {s:'5', c:'#db2777', p:[[10,'e2'],[10,35.5]],                          t:'<b>Titreşim IN/S: 2e10 (D19 = GPIO19) → modülün IN pini.</b>'},
+  {s:'5', c:'#dc2626', p:[[12,'pB2'],[12,35.5]],                         t:'<b>Titreşim VCC → BB2 alt + ray.</b> Zayıf titrerse 1f1 (VIN, 5 V) deliğine al.'},
+  {s:'5', c:G,         p:[[14,'mB2'],[14,35.5]],                         t:'<b>Titreşim GND → BB2 alt − ray.</b>'},
+];
+
+const info = document.getElementById('info');
+const wireEls = [];
+WIRES.forEach(w => {
+  const grp = el('g', {'data-step': w.s, class:'w'});
+  const dd = w.p.map((pt, i) => `${i ? 'L' : 'M'}${x(pt[0])} ${y(pt[1])}`).join(' ');
+  el('path', {d:dd, class:'hit'}, grp);
+  el('path', {d:dd, style:`stroke:${w.c}`}, grp);
+  for (const pt of [w.p[0], w.p[w.p.length-1]])
+    el('circle', {cx:x(pt[0]), cy:y(pt[1]), r:3.4, style:`fill:${w.c};stroke:var(--card);stroke-width:1.2`}, grp);
+  const show = () => { info.innerHTML = w.t; wireEls.forEach(o => o.classList.toggle('sel', o === grp)); };
+  grp.addEventListener('mouseenter', show);
+  grp.addEventListener('click', show);
+  wireEls.push(grp);
+});
+
+/* ---------- steps ---------- */
+const STEPS = [
+  {id:'all', name:'Hepsi'},
+  {id:'0', name:'0 · Kontrol', title:'0. İki breadboard ve ESP32 yerleşimi', items:[
+    'İki breadboard uzun kenarlarından yan yana (<b>BB1 üstte</b>, <b>BB2 altta</b>). İkisinin de <b>1. sütunu solda</b> hizalı.',
+    'ESP32 ikisinin tam ortasında, <b>USB sola</b> bakıyor, bacakları <b>1–15. sütunlarda</b>.',
+    'Üst pinler (<code>VIN, GND, D13…</code>) <b>BB1\'in alt yarısında</b> (<code>1f–1j</code>), alt pinler (<code>3V3, GND, D15…</code>) <b>BB2\'nin üst yarısında</b> (<code>2a–2e</code>).',
+    'Kabloları takacağın boş delikler: <b>BB1\'de <code>1f</code> satırı</b> (ve <code>1g–1i</code>), <b>BB2\'de <code>2e</code> satırı</b> (ve <code>2b–2d</code>).'],
+    note:'Aradaki güç raylarını (BB1 alt / BB2 üst) çıkarmadıysan bacaklar <code>1j</code> ve <code>2a</code>\'ya oturur; bir ray çıkardıysan <code>1h/2c</code> gibi içeri kayar. Her iki durumda da <b>1f</b> ve <b>2e</b> satırları aynı sütunda boş kalır ve çizim geçerlidir.'},
+  {id:'1', name:'1 · Güç', title:'1. GND ve 3V3 rayları (+ orta kopukluk köprüleri)', items:[
+    '<span class="h">1f2</span> (üst GND) → <b>BB1 üst − ray</b> (siyah kablo)',
+    '<b>BB1 üst − ray orta köprü:</b> 30. sütundaki boşluğun solundan sağına (siyah kısa kablo — Silence ve Pot GND için şart)',
+    '<span class="h">2e2</span> (alt GND) → <b>BB2 alt − ray</b> (siyah kablo)',
+    '<span class="h">2e1</span> (3V3) → <b>BB2 alt + ray</b> (kırmızı kablo)',
+    '<b>BB2 alt + ray orta köprü:</b> 30. sütundaki boşluğun solundan sağına (kırmızı kısa kablo)',
+    'Sağ uçta <b>BB2 alt + ray → BB1 üst + ray</b> köprüsü (BB1\'deki pot için)'],
+    note:'<b>VIN (1f1) hiçbir raya bağlanmaz.</b> 3V3 ile GND\'yi asla doğrudan birleştirme. Sütun numaralarını hep <b>A satırı</b> tarafından (soldan sağa 1 → 60) oku.'},
+  {id:'2', name:'2 · Butonlar', title:'2. Üç buton (BB1 üzerinde, direnç gerekmez)', items:[
+    '<b>Request:</b> bacaklar <span class="h">1e22, 1e24, 1f22, 1f24</span> · <span class="h">1f22 → 1f8</span> (D25) · <span class="h">1a24</span> → BB1 üst − ray',
+    '<b>Defer:</b> bacaklar <span class="h">1e28, 1e30, 1f28, 1f30</span> · <span class="h">1f28 → 1f7</span> (D26) · <span class="h">1a30</span> → BB1 üst − ray',
+    '<b>Silence:</b> bacaklar <span class="h">1e34, 1e36, 1f34, 1f36</span> · <span class="h">1f34 → 1f6</span> (D27) · <span class="h">1a36</span> → BB1 üst − ray'],
+    note:'GPIO kablosu ile GND kablosu butonun <b>çapraz</b> bacaklarında (örn. 1f22 ile 1a24). Kod dahili pull-up açıyor, direnç gerekmez.'},
+  {id:'3', name:'3 · LED', title:'3. RGB LED + 3 direnç (BB2 üzerinde)', items:[
+    'LED bacakları: <span class="h">2h24</span> kırmızı, <span class="h">2h25</span> <b>en uzun (ortak)</b>, <span class="h">2h26</span> yeşil, <span class="h">2h27</span> mavi',
+    '<span class="h">2j25</span> → BB2 alt − ray',
+    'Dirençler BB2 oluğunun üstünden: <span class="h">2f24–2e24</span>, <span class="h">2f26–2e26</span>, <span class="h">2f27–2e27</span> (220 Ω)',
+    '<span class="h">2e24 → 2e6</span> (RX2 = GPIO16), <span class="h">2e26 → 2e7</span> (TX2 = GPIO17), <span class="h">2e27 → 2e9</span> (D18)'],
+    note:'<b>Direnç şart.</b> Açılışta renkler ters çıkıyorsa (hepsi yanıyor, “kapalı” iken yanıyor) LED ortak anottur: 2j25\'i BB2 alt <b>+</b> raya al, kodda <code>COMMON_ANODE = true</code> yap. Renkler karışıksa 2e6/2e7/2e9 kablolarının yerini değiştir.'},
+  {id:'4', name:'4 · Pot', title:'4. Potansiyometre (BB1 üzerinde)', items:[
+    'Bacaklar <span class="h">1e46, 1e48, 1e50</span>. Gövde ve mil BB1 oluğunun üstüne, sana doğru baksın',
+    '<span class="h">1a46</span> → BB1 üst + ray (3V3)',
+    '<span class="h">1a48 → 1f12</span> (D34 = GPIO34)',
+    '<span class="h">1a50</span> → BB1 üst − ray (GND)'],
+    note:'Orta bacak mutlaka GPIO34\'e (1f12) gitmeli. Sol ve sağ bacak ters olursa sadece dönüş yönü ters olur.'},
+  {id:'5', name:'5 · Titreşim', title:'5. Titreşim modülü (BB2 tarafında)', items:[
+    'Modülün <b>IN / S / SIG</b> pini → <span class="h">2e10</span> (D19 = GPIO19)',
+    '<b>VCC (+)</b> → BB2 alt + ray',
+    '<b>GND (−)</b> → BB2 alt − ray'],
+    note:'Modülün pinleri erkekse erkek-dişi jumper kullan. Titreşim zayıfsa VCC\'yi <span class="h">1f1</span> (VIN, USB takılıyken 5 V) deliğine al. Çıplak motoru doğrudan pine bağlama.'},
+  {id:'6', name:'6 · Test', title:'6. Test', items:[
+    'Arduino IDE → <code>firmware/donanim_test/donanim_test.ino</code> aç, kart: <b>ESP32 Dev Module</b>, doğru Port → Upload',
+    'Tools → Serial Monitor, hız <b>115200</b>, kartın EN/RST butonuna bas',
+    'Beklenen: LED <b>kırmızı → yeşil → mavi</b>, motor kısa titrer',
+    'Butonlara bas, düğmeyi çevir: Serial Monitor\'da <span class="h">Buton: REQUEST</span>, <span class="h">Güven: 3</span> gibi satırlar'],
+    note:'Upload takılırsa (“Connecting…” uzarsa) yükleme sırasında kartın BOOT butonuna basılı tut.'},
+];
+let store = {};
+try { store = JSON.parse(localStorage.getItem('esp-bb2-steps') || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem('esp-bb2-steps', JSON.stringify(store)); } catch (e) {} };
+
+const tabs = document.getElementById('tabs'), stepsBox = document.getElementById('steps');
+function select(id){
+  [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  svg.querySelectorAll('[data-step]').forEach(n => {
+    const s = n.getAttribute('data-step');
+    n.classList.toggle('dim', id !== 'all' && id !== '0' && s !== '0' && s !== id);
+  });
+  const list = id === 'all' ? STEPS.slice(1) : STEPS.filter(s => s.id === id);
+  stepsBox.innerHTML = '';
+  list.forEach(st => {
+    const h = document.createElement('h2'); h.textContent = st.title; stepsBox.appendChild(h);
+    const ul = document.createElement('ul');
+    st.items.forEach((it, i) => {
+      const key = st.id + '-' + i, li = document.createElement('li'), cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = !!store[key];
+      li.classList.toggle('done', cb.checked);
+      cb.addEventListener('change', () => { store[key] = cb.checked; li.classList.toggle('done', cb.checked); save(); });
+      const sp = document.createElement('span'); sp.innerHTML = it;
+      li.append(cb, sp); ul.appendChild(li);
+    });
+    stepsBox.appendChild(ul);
+    if (st.note){ const p = document.createElement('p'); p.className = 'note'; p.innerHTML = st.note; stepsBox.appendChild(p); }
+    if (id === 'all') stepsBox.appendChild(document.createElement('br'));
+  });
+}
+STEPS.forEach(st => {
+  const b = document.createElement('button');
+  b.textContent = st.name; b.dataset.id = st.id;
+  b.addEventListener('click', () => select(st.id));
+  tabs.appendChild(b);
+});
+select('0');
+})();
+</script>
+</body>
+</html>

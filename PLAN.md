@@ -8,9 +8,11 @@
 
 **Hint ladder:** L1 where to look → L2 which concept → L3 targeted hint → L4 full fix
 
-**Remaining workload (hours per person, week by week):** [`docs/WORKLOAD_PLAN.md`](docs/WORKLOAD_PLAN.md) · **3D-printed enclosure:** [`hardware/enclosure/`](hardware/enclosure/README.md)
+**Remaining workload (hours per person, week by week):** [`docs/WORKLOAD_PLAN.md`](docs/WORKLOAD_PLAN.md) · **3D-printed enclosure:** [`hardware/enclosure/`](hardware/enclosure/README.md) · **PP2 guide:** [`docs/pp2_rehber.html`](docs/pp2_rehber.html)
 
 **Evaluation protocol:** [`docs/EVALUATION_PROTOCOL.md`](docs/EVALUATION_PROTOCOL.md) (v2, 19 Nov, after the instructor's notes): claims → evidence, hypotheses with H0, validated scales, fixed statistical tests, hardware verification. Read it before preparing PP2.
+
+**Hardware verification & design iteration log (27 Nov 2026):** [`docs/VERIFICATION_RESULTS.md`](docs/VERIFICATION_RESULTS.md) — **V1, V2, V4, V5 PASSED** on boxed ESP32 (`fw 2.0`), 7 hardware/UX issues documented and re-verified.
 
 ---
 
@@ -30,40 +32,49 @@ Everyone presents a section at every presentation (required).
 
 ## Phase 1: Define (Week 5–6, until Nov 8)
 
-- [ ] **Person 1:** Get the ESP32 kit (buy or borrow from CoSpace). One button press shows up in the browser console.
-- [ ] **Person 2:** Figma wireframes of the 3 conditions (full answer / hint-only / calibrated).
-- [ ] **Person 3:** Write the calibration policy as rules (start level, when to escalate, when to drop). Repo skeleton.
-- [ ] **Person 4:** 4–5 short interviews with IF100 / CS201 students on how they use AI when debugging → list of user needs. Email the TA + instructor about ethics (low risk, confirm).
-- [ ] **Person 5:** 2–3 comparable systems (ChatGPT/Copilot, CS50 Duck, CodeHelp). Draft 3 buggy programs + 1 spare.
-- [ ] **All, Nov 7–8:** Build slides, dry run.
+- [x] **Person 1:** Get the ESP32 kit (buy or borrow from CoSpace). One button press shows up in the browser console. *(Full boxed ESP32 running firmware v2.)*
+- [x] **Person 2:** Figma wireframes / prototype UI of the 3 conditions (full answer / hint-only / calibrated).
+- [x] **Person 3:** Write the calibration policy as rules (start level, when to escalate, when to drop). Repo skeleton.
+- [ ] **Person 4:** 4–5 short interviews with IF100 / CS201 students on how they use AI when debugging → list of user needs. Email the TA + instructor about ethics (**blocker: written ethics confirmation still pending**).
+- [x] **Person 5:** 2–3 comparable systems (ChatGPT/Copilot, CS50 Duck, CodeHelp). Draft 3 buggy programs + 1 practice task *(reference verification in Google Scholar still tracked under Phase 2)*.
+- [x] **All, Nov 7–8:** Build PP1 slides, dry run (`docs/PP1_Calibrated_AI_Feedback_v2.pptx`).
 
-## Progress Presentation I (Week 7, Nov 9–13), 7%
+## Progress Presentation I (Week 7, Nov 9–13), 7% — DONE
 Problem & users · requirements from interviews · baseline · wireframes + hardware 5-point plan · evaluation plan
 
 ---
 
-## Phase 2: Build (Week 7–9, until Nov 29)
+## Phase 2: Build & Verify (Week 7–9, until Nov 29 · Updated 27 Nov 2026)
 
 Week 8 is the CS 449 midterm, so keep that week light.
 
-- [ ] **Person 1:** Flash firmware v2 (`firmware/calibrated_device/`, already written: device owns Silence/Defer, refuses offers, level pulses, live config, Wi-Fi ↔ USB serial). Run verification V1–V5 (protocol §5.3) and record the numbers.
-- [ ] **Person 2:** IDE runs Python in the browser, shows test results, displays hints by level, switches between the 3 conditions.
-- [ ] **Person 3:** Backend receives button + editor events, applies the policy, serves hints, logs everything to a file.
-- [ ] **Person 5:** Final 3 buggy programs with tests. Hint ladders (L1–L4) for each bug: generate with the LLM, review by hand, freeze.
-- [ ] **Person 4:** Study protocol (task order counterbalanced, 10 min per task), consent form. **Validated questionnaires only:** SUS, Raw NASA-TLX and LCQ-6 (autonomy support) are in the app; the full packet with sources is `docs/QUESTIONNAIRES.md`. Still to do: read the LCQ α in Williams & Deci (1996) / Black & Deci (2000) and fill it in; pilot the wording. Check our test decisions against the instructor's flowchart PDF. Expert evaluation with 3–5 CS201/IF100 TAs at end of week 9.
-- [ ] **Person 5:** Check every reference and claim (protocol §1, §7) in Google Scholar; remove unsupported claims from the slides. Write the explain-the-bug rubric (0–2) for two raters.
-- [ ] **All:** Fix the top issues from the expert evaluation. This is the required **design iteration**: write down what changed and why.
+- [x] **Person 1:** 3D-print and assemble the enclosure (`hardware/enclosure/stl/`), flash firmware v2 (`firmware/calibrated_device/`), and verify **V1, V2, V4, V5** (`docs/VERIFICATION_RESULTS.md`):
+  - **V1 Latency (USB):** 100/100, median **14.91 ms**, p95 **16.10 ms**, max 25.58 ms (< 100 ms threshold).
+  - **V2 Debounce:** 150/150 (50× Request / Defer / Silence), **0 double-presses, 0 loss** (after `serial_bridge.py` CP210x JSON recovery fix).
+  - **V4 State & AI Filter:** **9/9 passed** (`offer_blocked` while silenced/deferred, autonomous 5 s defer expiry, live config, continuous `seq`).
+  - **V5 Live Transport Failover:** USB → Wi-Fi **2.25 s**, Wi-Fi 50/50 (**median 14.98 ms, p95 30.06 ms, max 86.18 ms**), Wi-Fi → USB **0.09 s**, 0 resets (after Brownout & bridge echo-loop fixes).
+  - **V3 Haptic / Tacton (Iteration #1):** Fixed `updateVibration()` bug and switched default to 4× 220 ms `burst` for through-case feel; perception check with TAs/pilot still to confirm below.
+- [x] **Person 2:** IDE runs Python in the browser (Pyodide), shows test results, displays hints by level, switches between the 3 conditions, runs LCQ-6 / SUS / Raw TLX questionnaires, and resets/toggles device state cleanly (`demo/app.html`).
+- [x] **Person 3:** Backend receives button + editor events, applies the policy, serves live Ollama hints, logs everything to `demo/events.jsonl`; `serial_bridge.py` handles CP210x recovery and Wi-Fi echo-loop lock; `analysis/analyze.py` & `analysis/verify_hardware.py` ready.
+- [ ] **Person 1:** Record a **2-minute backup demo video** showing screen + boxed ESP32 side-by-side (safety net for PP2 and required for Final package).
+- [ ] **Person 4 + Person 1:** **Expert evaluation with 3–5 external evaluators (IF100 TA + CS201/IF100 LAs/TAs)** using the boxed device + Calibrated task (`docs/expert_eval_sheet.html`), including **V3 under-case vibration perception check**.
+- [ ] **Person 4:** Get **written ethics confirmation** (blocker for Week 11 user study) and cross-check statistical test rules against the instructor's flowchart PDF. *(LCQ-6 α from Williams & Deci 1996 / Black & Deci 2000 and NASA-TLX evidence filled into `docs/QUESTIONNAIRES.md` on 28 Nov.)*
+- [x] **Person 5:** Verified key references and claims C1–C11 (`docs/EVALUATION_PROTOCOL.md`, fixed Prather 2023 title & Bastani 2025 authors, tightened C4, marked C8 verified). Wrote the 0–2 explain-the-bug rubric with 2 examples per score per task (`docs/RUBRIC.md`).
+- [ ] **All:** Add top 1–2 fixes from the expert evaluation to our **7 already-documented hardware/UX design iterations** (`docs/VERIFICATION_RESULTS.md`: issue → evidence → change → verification).
+- [ ] **Person 5 lead + All:** Finalize the **8-slide PP2 deck** (`docs/PP2_Calibrated_AI_Feedback.pptx` draft + `docs/PP2_SPEECH.md` built 28 Nov; plug in Monday E1–E3 findings + real box photo) and run **2 full rehearsals** with live hardware demo + 11 Q&A questions.
 
 ## Progress Presentation II (Week 10, Nov 30–Dec 4), 8%
-Live end-to-end task with real hardware · expert eval results · the design change it caused · plan to finish
+Live end-to-end task with real boxed hardware (live config + Wi-Fi↔USB failover verified) · V1–V5 results · TA expert eval results · documented design iterations · plan to finish
 
 ---
 
 ## Phase 3: Evaluate (Week 10–12, until Dec 18)
 
+- [ ] **Person 3 + Person 5 (before study starts):** Generate, manually review, and freeze **L1–L4 hint ladders** for T1–T3 as JSON + add **Frozen Ladder mode** to `demo/app.html` (keep live Ollama mode for demos). Add B1–B4 background items if moving from paper to app.
+- [ ] **Person 4 (Week 10, only after written ethics approval):** Run a 2–3 person **pilot** to verify wording, full 50-min timing, and V3 tacton clarity.
 - [ ] **Person 4 + Person 5:** Recruit and run **30** participants (minimum 24; multiple of 6 for counterbalancing). Power for a medium effect: .84 with 30, .74 with 24 (`python analysis/analyze.py --power`).
-- [ ] **Person 3:** Export logs → `python analysis/analyze.py LOGS_FOLDER --rubric rubric.csv [--exclude ID,ID]` (check §0 and §0b first): α per scale (ours vs original), pre-registered tests, effect sizes. Non-significant = "no evidence of a difference".
-- [ ] **Person 1 + Person 2:** Bug fixes, stability, record a **backup demo video**.
+- [ ] **Person 3:** Export logs → `python analysis/analyze.py LOGS_FOLDER --rubric rubric.csv [--exclude ID,ID]` (check §0 and §0b first): α per scale (ours vs original), pre-registered tests, effect sizes, two-rater weighted κ. Non-significant = "no evidence of a difference".
+- [ ] **Person 1 + Person 2:** Stability fixes during data collection and finalize backup demo video if updated.
 
 ## Phase 4: Ship (Week 13–14)
 

@@ -1,0 +1,192 @@
+Dear all,
+
+I would like to share a few important points following today's Progress Presentation I sessions.
+
+1. Presentation Rescheduling: For groups unable to present today, your TAs will contact you to arrange online presentation slots based on your availability.
+
+2. Feedback and Evaluation: My comments during today's presentations were primarily intended to clarify my expectations for the final demonstration, not related to your Progress I evaluation. Your TAs will grade Progress Presentations I and II for your reference. Also, your assigned TAs can provide feedback on your project progress and suggest areas for improvement/clarification. I encourage you to contact them for further guidance and clarification.
+
+3. Evidence-Based Presentations: Presenting data is not the same as communicating meaningful information. Your audience should be able to extract knowledge from your presentation. Every observation, claim, and research hypothesis must be supported by sources, evidence, or an appropriate verification and validation HCI methodology. Without such justification, your hypotheses cannot be meaningfully evaluated, and your project's contribution may remain unclear. Remember that failing to reject the null hypothesis does not establish its validity. Rather, it indicates that there is insufficient statistical evidence to support your alternative hypothesis. Apply the same critical mindset to your projects: observations without adequate evidence, verification, or validation cannot support meaningful conclusions for your projects.
+
+4. Understanding Your Content: You are expected to understand and defend everything included in your slides what you shared. If you cannot answer a question, follow-up questions may be asked to assess your understanding further. You are expected to apply fundamental knowledge, theoretical concepts, and evidence-based reasoning when responding, rather than relying solely on observations, assumptions, or unsupported claims. Simply presenting information without being able to explain or justify it is not sufficient.
+
+5. Hardware Requirements: Merely, for example using a camera or smartphone does not automatically satisfy the hardware requirement. I expect meaningful hardware integration and programming, such as embedded systems, sensors, microcontrollers, or custom physical interaction mechanisms, rather than software-only development.
+
+Please remember: your presentation should demonstrate not only what you are developing, but also why, based on what evidence, and how you intend to validate its contribution.
+
+Best regards,
+Polat
+
+Dear All,
+
+This is a reminder that your first progress presentations will take place tomorrow, Thursday, November 12, from 2:30 to 3:40 PM.
+
+Please go directly to your assigned room:
+
+Groups 1-8: FENS L045
+Groups 9-17: FENS G035
+Groups 18-26: FENS L035
+Groups 27-32: FENS L047
+Presentations will begin promptly at 2:30 PM. Each group will have approximately 5 minutes to present, followed by 5 minutes of questions and feedback from the TAs.
+
+Please remember to upload your presentation slides by tonight, November 11, at 23:59.
+
+Presentation Expectations
+As discussed in class and outlined in the lecture notes available on SUCourse, this first presentation focuses on the planning and design stages of your HCI project.
+
+You are not expected to have a fully implemented or working prototype at this stage. However, your presentation should clearly address:
+
+Problem and Research Question: Define the HCI problem, target users, context of use, and research question. All claims and assumptions must be supported by appropriate evidence or a validation process. Unsupported statements or unverified assumptions will not be accepted.
+User Needs and Design Requirements: Explain your proposed requirements and justify your design decisions.
+Existing Solutions and Baseline: Identify comparable systems and explain what you intend to improve or evaluate.
+Early Design and Hardware Plan: Present your proposed interaction flow, wireframes, storyboard, or early design. Explain how your hardware component will be programmed and integrated into the system. Simply including hardware for demonstration purposes is not acceptable.
+User-Study Design and Evaluation: Describe your participants, tasks, study procedure, evaluation methods, measurements, and expected outcomes. Explain how you will validate your assumptions and evaluate your research questions.
+Please ensure that your claims, assumptions, and design decisions are supported by appropriate evidence or a validation plan. You should be prepared to explain and justify your methodological and technical choices during the Q&A.
+
+All team members are expected to participate in the presentation. You may decide how to organize and divide the slides among yourselves, but please ensure that every member contributes and is prepared to answer questions about the project. Please also include a complete list of your group members in your first slide, as some students have not yet registered on Project Bazaar.
+
+Ethics Form Reminder
+If your project involves user studies, participant information, or collecting evaluation data, consider the relevant ethics requirements.
+
+The Ethics Google Form will remain open until the end of this weekend (Sunday, November 15), so you may complete and submit it by then.
+
+Next Steps
+Use the feedback from your TAs to refine your project. By Progress Presentation II, you are expected to demonstrate a functioning MVP, meaningful hardware-software integration, and progress in your user-study evaluation.
+
+Please review the Final Project Handbook and relevant lecture notes on SUCourse before your presentation.
+
+Good luck for your progress presentations!
+
+Best regards,
+Polat
+
+Dear all,
+
+For your quantitative user studies, please identify validated measurement scales from published academic research rather than creating questionnaires based only on your own assumptions.
+
+You can search Google Scholar, ACM Digital Library, IEEE Xplore, or ScienceDirect using keywords such as:
+- System Usability Scale questionnaire validation
+- User Experience Questionnaire reliability and validity
+- NASA-TLX cognitive workload measurement
+- Trust in Automation scale validation
+- Human-computer interaction validated questionnaires
+
+You can also explore the TOAD (Türkiye Ölçme Araçları Dizini) database: https://toad.halileksi.net/ to identify relevant validated scales, particularly those available in Turkish. Please translate that page into English.
+
+However, finding a scale in the database is not sufficient. Please review the original scale development or validation paper. Pay particular attention to the reported reliability and validity results, including Cronbach's alpha coefficients, factor structure, target population, and scoring procedures.
+
+As a general guideline, Cronbach's alpha values of α ≥ 0.70 are commonly considered acceptable, depending on the research context.
+
+Important: A scale being validated in a previous publication does not automatically establish its reliability in your own study. Where appropriate, calculate and report reliability statistics for your collected data as well.
+
+For example: The Cronbach's alpha coefficient was reported as 0.91 in the original study (XXX et al., YEAR) and 0.90 in our research/user study experiments, indicating high internal consistency.
+
+Your user study protocol should explain why each scale was selected, what it measures, how it will be scored, and which research publication (source of knowledge as an evidence) supports its use. Please include the relevant references and justify your experimental controls based on the literature.
+
+Polat
+
+Dear all,
+
+For your quantitative user studies, I shared a flowchart to help you select the appropriate statistical techniques for analyzing your findings.
+
+Pay attention to statistical significance (e.g., p < 0.05) when interpreting your findings. Focus your discussion on statistically significant results. I also included an example scenario in the PDF to illustrate how to select and apply an appropriate statistical analysis method.
+
+Please check the PDF file for further guidance and reference.
+
+Polat
+
+Dear All,
+
+I received questions regarding the hardware requirements for your projects, so I would like to clarify a few points.
+
+Hardware Requirements: Simply using a camera, smartphone, or other existing device does not automatically satisfy the hardware requirement. Projects should involve hardware integration and programming, such as embedded systems, sensors, microcontrollers, or custom physical interaction mechanisms.
+
+Here, the key requirement is to demonstrate real-time hardware interaction rather than static or predefined interactions.
+
+During your final demo, your prototype needs to respond dynamically to user inputs, feedback, or requests through actual hardware interactions. For example, if you are asked to demonstrate a different interaction scenario or modify an input (e.g. control the signal behavior / protocol from your hardware components) during the demo, your hardware and software should be able to respond accordingly in real time.
+
+The emphasis is on demonstrating a functional, interactive hardware prototype in which the hardware plays an active role in the interaction, rather than simply serving as a passive input device or supporting a software-only application.
+
+If you have any questions regarding the hardware requirements for your projects, please ask them directly in this thread so that everyone can benefit from the discussion.
+
+Polat
+
+I would like to share a few important points following today's Progress Presentation I sessions.
+
+1. Presentation Rescheduling: For groups unable to present today, your TAs will contact you to arrange online presentation slots based on your availability.
+
+2. Feedback and Evaluation: My comments during today's presentations were primarily intended to clarify my expectations for the final demonstration, not related to your Progress I evaluation. Your TAs will grade Progress Presentations I and II for your reference. Also, your assigned TAs can provide feedback on your project progress and suggest areas for improvement/clarification. I encourage you to contact them for further guidance and clarification.
+
+3. Evidence-Based Presentations: Presenting data is not the same as communicating meaningful information. Your audience should be able to extract knowledge from your presentation. Every observation, claim, and research hypothesis must be supported by sources, evidence, or an appropriate verification and validation HCI methodology. Without such justification, your hypotheses cannot be meaningfully evaluated, and your project's contribution may remain unclear. Remember that failing to reject the null hypothesis does not establish its validity. Rather, it indicates that there is insufficient statistical evidence to support your alternative hypothesis. Apply the same critical mindset to your projects: observations without adequate evidence, verification, or validation cannot support meaningful conclusions for your projects.
+
+4. Understanding Your Content: You are expected to understand and defend everything included in your slides what you shared. If you cannot answer a question, follow-up questions may be asked to assess your understanding further. You are expected to apply fundamental knowledge, theoretical concepts, and evidence-based reasoning when responding, rather than relying solely on observations, assumptions, or unsupported claims. Simply presenting information without being able to explain or justify it is not sufficient.
+
+5. Hardware Requirements: Merely, for example using a camera or smartphone does not automatically satisfy the hardware requirement. I expect meaningful hardware integration and programming, such as embedded systems, sensors, microcontrollers, or custom physical interaction mechanisms, rather than software-only development.
+
+Please remember: your presentation should demonstrate not only what you are developing, but also why, based on what evidence, and how you intend to validate its contribution.
+
+Best regards,
+Polat
+
+Dear all,
+
+Please find below the schedule and expectations for Progress Presentation II, which accounts for 8% of your overall course grade.
+
+At this stage, your project is expected to have moved beyond the conceptual design and planning phase towards a functional, testable interactive system.
+
+Presentation Format: Each group will have 10 minutes for the presentation, including the live demonstration, followed by an additional 5-minute Q&A session, if necessary. Please manage your time accordingly. Exceeding the allocated presentation time will result in a grade deduction.
+
+1. Presentation Schedule 
+
+Thursday, December 3, 2026 | 14:40-15:30
+
+Teaching Assistant	Room	Groups
+Ahmet İhsan Gül	FENS G035	1, 2, 3, 4
+Beste Bayhan	FENS L047	27, 28, 29, 31, 32
+Faraz Badali Naghadeh	FENS L035	18, 19, 20
+Aişe Özaytürk	FENS L045	9, 10, 12, 13
+ 
+Thursday, December 10, 2026 | 14:40-15:30
+
+Teaching Assistant	Room	Groups
+Ahmet İhsan Gül	FENS G035	5, 6, 7, 8
+Faraz Badali Naghadeh	FENS L035	22, 25, 26
+Aişe Özaytürk	-	-
+Groups 14, 15, 16, and 17: Your TA, Aişe Özaytürk, will contact you to arrange your presentation sessions.
+
+2. Presentation Expectations
+
+Each group is expected to address the following components during its presentation:
+
+2.1. Working Prototype / Minimum Viable Product (MVP), 25%
+Demonstrate your functional MVP through a live demonstration.
+Present at least one complete, realistic end-to-end user interaction scenario.
+Explain how your implemented features address the identified HCI problem and user needs.
+Distinguish implemented functionalities from those still under development.
+2.2. Hardware, Software, and Interface Integration, 20%
+Demonstrate your actual hardware component in operation.
+Explain the connection between the physical user action, hardware signal, software processing, and interface response.
+Show how the hardware meaningfully enables or changes the user interaction.
+2.3. User Interaction Protocol and Evaluation Progress, 20%
+Present your structured User Interaction and Evaluation Protocol, including the following:
+
+Target participants and recruitment strategy.
+User scenarios, tasks, and step-by-step interaction procedures.
+Experimental conditions and baseline comparisons, where applicable.
+Evaluation metrics and data collection methods.
+Consent, privacy, and ethical considerations.
+Pilot studies, usability tests, or expert evaluations conducted so far.
+Preliminary quantitative and/or qualitative evaluation results, if available.
+2.4. Evidence-Based Design Iteration, 20%
+Explain how your prototype has evolved since Progress Presentation I.
+Present the design changes made in response to feedback, observations, or preliminary evaluation findings.
+Justify your design decisions from an HCI perspective.
+2.5. Preliminary Findings, Remaining Risks, and Final Implementation Plan, 15%
+Summarise your preliminary findings and observations, if available.
+Identify remaining technical, usability, and evaluation challenges.
+Present a concrete plan for completing your final prototype, evaluation, report, and live demonstration.
+All group members must attend and actively contribute to the presentation. A functional MVP and real hardware-mediated interaction are expected at this stage. Static mock-ups, wireframes, screenshots, or presentation slides alone are not sufficient. Your user interaction and evaluation protocol must be defined, even if your full evaluation has not yet been completed. If you have not conducted your evaluation yet, explain the reasons and provide a realistic timeline for its completion. Please refer to Section 5.2 of the Final Project Handbook for the assessment criteria.
+
+Important: The purpose of Progress Presentation II is not simply to demonstrate what you have developed, but also to demonstrate how your system supports meaningful human-computer interaction, how you intend to evaluate it, and how empirical evidence informs your design decisions.
+
+Best regards,

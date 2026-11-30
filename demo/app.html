@@ -16,134 +16,155 @@
     --code-bg: #1e2430; --code-text: #e6edf3;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, Arial, sans-serif; background: var(--bg); color: var(--text); }
-  button { font: inherit; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+  body { margin: 0; font: 16.5px/1.55 "Segoe UI", system-ui, Arial, sans-serif; background: var(--bg); color: var(--text); }
+  button { font: inherit; padding: 8px 15px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
   button:hover:not(:disabled) { border-color: var(--accent); }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.small { padding: 3px 10px; font-size: 13px; }
-  input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
-  kbd { font: 11px Consolas, monospace; padding: 1px 4px; border-radius: 4px; background: rgba(0,0,0,.12); margin-left: 4px; }
+  button.small { padding: 4px 11px; font-size: 14.5px; }
+  input, select, textarea { font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
+  kbd { font: 12px Consolas, monospace; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,.12); margin-left: 4px; }
   .hidden { display: none !important; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  .tests-preview { font-size: 13px; color: var(--muted); margin: -4px 0 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .tests-preview code { font: 12px Consolas, monospace; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
+  .tests-preview { font-size: 14.5px; color: var(--muted); margin: -2px 0 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tests-preview code { font: 13.5px Consolas, monospace; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; }
 
-  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border); }
-  header .brand { font-weight: 700; }
-  .badge { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; color: #fff; background: var(--slate); }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 11px 18px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  header .brand { font-weight: 700; font-size: 18px; }
+  .badge { font-size: 14px; font-weight: 600; padding: 4px 11px; border-radius: 99px; color: #fff; background: var(--slate); }
   .badge.A { background: var(--amber); } .badge.B { background: var(--slate); } .badge.C { background: var(--accent); }
-  #taskLabel { color: var(--muted); font-size: 14px; }
+  #taskLabel { color: var(--muted); font-size: 15.5px; }
   .spacer { flex: 1; }
-  #timer { font: 600 16px Consolas, monospace; padding: 2px 8px; border-radius: 6px; background: var(--bg); }
+  #timer { font: 600 18px Consolas, monospace; padding: 3px 9px; border-radius: 6px; background: var(--bg); }
   #timer.low { color: var(--red); }
-  .chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+  .chip { font-size: 13.5px; padding: 4px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
   .chip.ok { background: var(--green-soft); color: var(--green); border-color: #b7e4c7; }
   .chip.err { background: var(--red-soft); color: var(--red); border-color: #f5c2bd; }
   .chip.wait { background: var(--amber-soft); color: var(--amber); border-color: #f3d9a4; }
 
-  main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 16px 18px; max-width: 1500px; margin: 0 auto; }
+  main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 16px 18px; max-width: 1520px; margin: 0 auto; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
-  h2 { font-size: 17px; margin: 0 0 4px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
   .muted { color: var(--muted); }
-  #taskDesc { margin: 0 0 10px; color: var(--muted); }
+  #taskDesc { margin: 0 0 12px; color: var(--muted); font-size: 16px; }
   #editorWrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .CodeMirror { height: 300px; font: 14px/1.5 Consolas, "Cascadia Code", monospace; }
+  .CodeMirror { height: 320px; font: 16px/1.55 Consolas, "Cascadia Code", monospace; }
   .CodeMirror.readonly { opacity: .6; }
   .runbar { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
   .results { min-height: 60px; }
-  .err-box { background: var(--red-soft); border: 1px solid #f5c2bd; color: var(--red); border-radius: 8px; padding: 8px 10px; font: 13px Consolas, monospace; white-space: pre-wrap; }
-  .ok-box { background: var(--green-soft); border: 1px solid #b7e4c7; color: var(--green); border-radius: 8px; padding: 8px 10px; font-weight: 600; }
-  .tests { list-style: none; padding: 0; margin: 8px 0 0; font: 13px Consolas, monospace; }
-  .tests li { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .err-box { background: var(--red-soft); border: 1px solid #f5c2bd; color: var(--red); border-radius: 8px; padding: 9px 12px; font: 14.5px Consolas, monospace; white-space: pre-wrap; }
+  .ok-box { background: var(--green-soft); border: 1px solid #b7e4c7; color: var(--green); border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 16px; }
+  .tests { list-style: none; padding: 0; margin: 8px 0 0; font: 14.5px Consolas, monospace; }
+  .tests li { padding: 5px 0; border-bottom: 1px dashed var(--border); }
   .tests .pass { color: var(--green); } .tests .fail { color: var(--red); }
-  pre.stdout { background: var(--code-bg); color: var(--code-text); padding: 8px 10px; border-radius: 8px; font-size: 13px; max-height: 120px; overflow: auto; margin: 8px 0 0; }
+  pre.stdout { background: var(--code-bg); color: var(--code-text); padding: 9px 12px; border-radius: 8px; font-size: 14.5px; max-height: 130px; overflow: auto; margin: 8px 0 0; }
 
   .panelHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .panelHead h2 { white-space: nowrap; flex-shrink: 0; }
-  #condNote { font-size: 13px; color: var(--muted); text-align: right; }
+  #condNote { font-size: 14.5px; color: var(--muted); text-align: right; }
   .ladder { display: flex; gap: 6px; margin: 10px 0; }
-  .step { flex: 1; text-align: center; padding: 6px 2px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.25; }
-  .step b { display: block; font-size: 14px; }
+  .step { flex: 1; text-align: center; padding: 7px 3px; border-radius: 8px; border: 1px solid var(--border); font-size: 13.5px; color: var(--muted); line-height: 1.25; }
+  .step b { display: block; font-size: 15.5px; }
   .step.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .step.offered { border: 2px dashed var(--accent); color: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { background: var(--accent-soft); } }
-  .offer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid #b9dcd5; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .offer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid #b9dcd5; border-radius: 10px; padding: 11px 14px; margin-bottom: 10px; font-size: 15.5px; }
   .offer .spacer { flex: 1; }
-  .hints { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; padding-right: 2px; }
-  .hint { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #fafbfc; }
+  .hints { display: flex; flex-direction: column; gap: 10px; max-height: 450px; overflow-y: auto; padding-right: 2px; }
+  .hint { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fafbfc; font-size: 16px; }
   .hint.lv4 { background: var(--amber-soft); border-color: #f3d9a4; }
-  .hint .hhead { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .hint .hhead b { color: var(--accent); font-size: 13px; }
+  .hint .hhead { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); margin-bottom: 5px; }
+  .hint .hhead b { color: var(--accent); font-size: 15px; }
   .hint .body { overflow-wrap: anywhere; }
-  .hint .body pre { background: var(--code-bg); color: var(--code-text); padding: 8px 10px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
-  .hint .body code { font-family: Consolas, monospace; font-size: 13px; background: rgba(15,123,108,.1); padding: 0 3px; border-radius: 4px; }
+  .hint .body pre { background: var(--code-bg); color: var(--code-text); padding: 9px 12px; border-radius: 8px; overflow-x: auto; font-size: 14.5px; }
+  .hint .body code { font-family: Consolas, monospace; font-size: 14.5px; background: rgba(15,123,108,.1); padding: 1px 4px; border-radius: 4px; }
   .hint .body pre code { background: none; padding: 0; }
-  .hint .err { color: var(--red); font-size: 13px; }
+  .hint .err { color: var(--red); font-size: 14.5px; }
   .thinking { color: var(--muted); font-style: italic; }
   .thinking::after { content: "…"; animation: dots 1s steps(3) infinite; }
   @keyframes dots { 0% { content: ""; } 33% { content: "."; } 66% { content: ".."; } }
-  .conf { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--muted); }
-  .conf button { padding: 2px 9px; font-size: 13px; }
+  .conf { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 9px; font-size: 14.5px; color: var(--muted); }
+  .conf button { padding: 3px 10px; font-size: 14.5px; }
   .conf button.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
   .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .controls button.on { background: var(--slate); color: #fff; border-color: var(--slate); }
-  .notice { margin-top: 10px; font-size: 14px; }
-  .notice.info { padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); border: 1px solid #b9dcd5; color: #0b5c51; }
-  .notice.err { padding: 8px 12px; border-radius: 8px; background: var(--red-soft); border: 1px solid #f5c2bd; color: var(--red); }
+  .notice { margin-top: 10px; font-size: 15.5px; }
+  .notice.info { padding: 9px 13px; border-radius: 8px; background: var(--accent-soft); border: 1px solid #b9dcd5; color: #0b5c51; }
+  .notice.err { padding: 9px 13px; border-radius: 8px; background: var(--red-soft); border: 1px solid #f5c2bd; color: var(--red); }
   .step.locked { border-style: dashed; color: var(--muted); background: var(--bg); }
-  .offer .why { display: block; font-size: 12px; color: var(--muted); }
-  #deviceHint { font-size: 13px; color: var(--muted); margin-top: 12px; padding: 8px 12px; border: 1px dashed var(--border); border-radius: 8px; }
+  .offer .why { display: block; font-size: 13.5px; color: var(--muted); }
+  #deviceHint { font-size: 14.5px; color: var(--muted); margin-top: 12px; padding: 9px 13px; border: 1px dashed var(--border); border-radius: 8px; }
   .q.missing, textarea.missing { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 4px; }
-  #postErr { color: var(--red); font-size: 14px; min-height: 20px; }
-  .hint details { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  #postErr { color: var(--red); font-size: 15px; min-height: 20px; }
+  .hint details { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
   #preIntro ul { margin: 6px 0 0; padding-left: 20px; }
   /* guide bar: practice checklist / measured-task banner */
-  #guide { max-width: 1500px; margin: 14px auto 0; padding: 0 18px; }
-  #guide > div { border-radius: 12px; padding: 12px 16px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  #guide { max-width: 1520px; margin: 14px auto 0; padding: 0 18px; }
+  #guide > div { border-radius: 12px; padding: 13px 16px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
   #guide .practice { background: #fff7e0; border: 2px solid #f0c75e; }
-  #guide .measured { background: var(--panel); border: 1px solid var(--border); padding: 8px 16px; align-items: center; }
-  #guide .tag { font: 700 12px/1 Consolas, monospace; letter-spacing: .06em; padding: 6px 9px; border-radius: 6px; white-space: nowrap; }
+  #guide .measured { background: var(--panel); border: 1px solid var(--border); padding: 10px 16px; align-items: center; }
+  #guide .tag { font: 700 13px/1 Consolas, monospace; letter-spacing: .06em; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
   #guide .practice .tag { background: #c97a00; color: #fff; }
   #guide .measured .tag { background: var(--accent); color: #fff; }
-  #guide .gtext { flex: 1; min-width: 260px; }
-  #guide ol { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 3px; font-size: 14px; }
+  #guide .gtext { flex: 1; min-width: 260px; font-size: 15.5px; }
+  #guide ol { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 4px; font-size: 15.5px; }
   #guide li.done { color: var(--green); }
   #guide li.done::marker { content: "✓  "; }
   .device { display: flex; align-items: center; gap: 14px; background: #1b2430; color: #fff; border-radius: 12px; padding: 12px 16px; flex-wrap: wrap; margin: 8px 0; }
-  .device .btn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #6b7a8f; }
-  .device .btn.r { background: var(--accent); }
+  .device .btn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #6b7a8f; color: #fff; border: 2px solid rgba(255,255,255,.3); }
+  .device .btn.r { background: #16a34a; border-color: #86efac; }
+  .device .btn.d { background: #dc2626; border-color: #fca5a5; }
+  .device .btn.s { background: #111827; border-color: #9ca3af; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; border: 1px solid rgba(0,0,0,.22); }
+  .dot.r { background: #16a34a; }
+  .dot.d { background: #dc2626; }
+  .dot.s { background: #111827; border-color: #6b7280; }
+  .dot.amber { background: #d97706; }
+  .conf-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14.5px; padding: 9px 12px; border-radius: 9px; margin-bottom: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .conf-status.active { background: var(--green-soft); border-color: #b7e4cd; color: #0f5132; }
+  .conf-status.paused { background: var(--amber-soft); border-color: #f3d28f; color: #7a4a00; }
+  .conf-status.deferred { background: var(--red-soft); border-color: #f5c2bd; color: #8c1d18; }
+  .conf-status.silenced { background: #e8edf2; border-color: #cbd5e1; color: #1e293b; }
+  .conf-status .cs-pill { font: 700 13px/1 Consolas, monospace; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.72); border: 1px solid rgba(0,0,0,.1); white-space: nowrap; }
+  .practice-done-cta { margin-top: 10px; padding: 13px 15px; border-radius: 10px; background: var(--green-soft); border: 2px solid #22c55e; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .practice-done-cta b { color: #0f5132; font-size: 16px; display: block; }
+  .practice-done-cta span { color: #166534; font-size: 14.5px; }
+  .practice-done-cta button { background: #15803d; border-color: #15803d; color: #fff; font-weight: 700; padding: 10px 18px; font-size: 15.5px; }
+  .practice-done-cta button:hover { background: #166534; }
+  #btnPracticeDone.ready-cta { background: #15803d; border-color: #15803d; font-weight: 700; box-shadow: 0 0 0 3px rgba(22,163,74,.25); }
+  .pre-steps { background: var(--accent-soft); border: 1px solid #b9dcd5; color: #0b5c51; border-radius: 9px; padding: 10px 13px; font-size: 15px; margin: 8px 0 10px; }
+  .pre-steps b { color: #07443c; }
   .device .led { width: 18px; height: 18px; border-radius: 50%; background: #f5c542; box-shadow: 0 0 10px #f5c542; }
   .device .dial { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #9fb0c0; position: relative; }
   .device .dial::after { content: ""; position: absolute; width: 3px; height: 15px; background: #fff; left: 50%; top: 3px; transform: translateX(-50%) rotate(35deg); transform-origin: 50% 15px; }
-  .devlegend { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+  .devlegend { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15.5px; }
   .devlegend b { white-space: nowrap; }
   .dlg { position: relative; }
-  .dlg-x { position: absolute; top: 10px; right: 12px; border: none; background: none; font-size: 24px; line-height: 1; padding: 4px 9px; color: var(--muted); border-radius: 8px; }
+  .dlg-x { position: absolute; top: 10px; right: 12px; border: none; background: none; font-size: 26px; line-height: 1; padding: 4px 9px; color: var(--muted); border-radius: 8px; }
   .dlg-x:hover { background: var(--bg); color: var(--text); }
   .dlg .actions .back { margin-right: auto; }
   .stylebtns { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: 4px; vertical-align: middle; }
-  .stylebtns button { padding: 2px 10px; font-size: 13px; }
+  .stylebtns button { padding: 3px 11px; font-size: 14.5px; }
   .stylebtns button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
-  #policy { margin-top: 8px; font: 12px Consolas, monospace; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; }
-  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+  #policy { margin-top: 8px; font: 13px Consolas, monospace; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; }
+  .empty { color: var(--muted); font-size: 15.5px; padding: 8px 0; }
 
-  dialog { border: none; border-radius: 14px; padding: 0; width: min(640px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--text); background: var(--panel); }
+  dialog { border: none; border-radius: 14px; padding: 0; width: min(700px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--text); background: var(--panel); }
   dialog::backdrop { background: rgba(20,28,38,.55); }
-  .dlg { padding: 20px 22px; max-height: 85vh; overflow-y: auto; }
-  .dlg h3 { margin: 0 0 6px; font-size: 19px; }
-  .dlg .row { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; align-items: center; margin: 8px 0; }
-  .dlg .row > label { font-size: 14px; color: var(--muted); }
+  .dlg { padding: 22px 24px; max-height: 88vh; overflow-y: auto; }
+  .dlg h3 { margin: 0 0 8px; font-size: 22px; }
+  .dlg .row { display: grid; grid-template-columns: 160px 1fr; gap: 8px 12px; align-items: center; margin: 8px 0; }
+  .dlg .row > label { font-size: 15.5px; color: var(--muted); }
   .dlg .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-  .dlg fieldset { border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; padding: 8px 12px 10px; }
-  .dlg legend { font-weight: 600; font-size: 14px; padding: 0 4px; }
-  .scale { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .dlg fieldset { border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; padding: 10px 14px 12px; }
+  .dlg legend { font-weight: 600; font-size: 15.5px; padding: 0 5px; }
+  .scale { display: flex; gap: 7px; flex-wrap: wrap; margin: 7px 0; }
   .scale button.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .q { margin: 10px 0; }
-  .q > div:first-child { font-size: 14px; }
-  .q .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .q { margin: 12px 0; }
+  .q > div:first-child { font-size: 15.5px; }
+  .q .ends { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); }
   input[type=range] { width: 100%; padding: 0; }
   .plan { font: 13px Consolas, monospace; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
   .status-line { font-size: 13px; margin-top: 6px; }
@@ -193,6 +214,7 @@
   <section class="card">
     <div class="panelHead"><h2>AI help</h2><span id="condNote"></span></div>
     <div id="ladder" class="ladder"></div>
+    <div id="confStatus" class="conf-status hidden"></div>
     <div id="offer" class="offer hidden"></div>
     <div id="hints" class="hints"></div>
     <div class="controls" id="controls">
@@ -236,23 +258,23 @@
     <p style="margin-top:0">You will fix small bugs in short Python programs. An AI tutor can help you. We are testing the <b>tool</b>, not you.</p>
     <fieldset>
       <legend>What happens</legend>
-      <ol style="margin:4px 0 0;padding-left:20px;display:grid;gap:4px">
-        <li><b>Practice</b> (about 4 minutes, <b>not measured</b>): you learn the screen, the device and the different ways the help can work, step by step.</li>
-        <li><b>3 tasks</b>, up to 10 minutes each. The AI help may work differently in each task.</li>
-        <li>After each task, a <b>short questionnaire</b> (about 1 minute).</li>
+      <ol style="margin:4px 0 0;padding-left:20px;display:grid;gap:5px">
+        <li><b>Practice</b> (~4 minutes, <b>not measured</b>): a yellow checklist guides you through the screen, the physical buttons, and the help styles step by step.</li>
+        <li><b>3 short Python debugging tasks</b> (up to 10 minutes each): before each task, you read the goal and rate your confidence <b>1–5</b> (turn the physical dial or click 1–5), then fix the bug and run the tests.</li>
+        <li><b>Short questionnaire</b> (~1 minute) after each task.</li>
       </ol>
     </fieldset>
     <fieldset>
-      <legend>The device</legend>
+      <legend>The physical device (matches the colors on the box)</legend>
       <div class="device" aria-hidden="true">
-        <span class="btn r">R</span><span class="btn">D</span><span class="btn">S</span><span class="led"></span><span class="dial"></span>
+        <span class="btn r" title="Request (Green)">R</span><span class="btn d" title="Defer (Red)">D</span><span class="btn s" title="Silence (Black)">S</span><span class="led"></span><span class="dial"></span>
       </div>
       <div class="devlegend">
-        <b>R · Request</b><span>Get help. Press again for more specific help.</span>
-        <b>D · Defer</b><span>“Not now”: no help offers for 2 minutes.</span>
-        <b>S · Silence</b><span>Stop help offers until you press it again. Request still works.</span>
-        <b>Light + vibration</b><span>The tutor is offering help. You decide whether to take it.</span>
-        <b>Dial</b><span>How confident you feel right now (1 = not at all, 5 = completely). Change it any time.</span>
+        <b><span class="dot r"></span>R · Request (Green)</b><span>Get help. Press again for more specific help.</span>
+        <b><span class="dot d"></span>D · Defer (Red)</b><span>“Not now”: pause help offers for 2 minutes (press again to cancel).</span>
+        <b><span class="dot s"></span>S · Silence (Black)</b><span>Stop help offers until you press it again. Green Request still works.</span>
+        <b>Light + vibration</b><span>The tutor is offering help. You decide whether to take it or defer it.</span>
+        <b>Confidence Dial (1–5)</b><span>How confident you feel fixing the bug without help (1 = not at all, 5 = completely). Change it any time.</span>
       </div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">No device? The keys Alt+1 (Request), Alt+2 (Defer), Alt+3 (Silence) do the same.</p>
     </fieldset>
@@ -283,13 +305,15 @@
     <button class="dlg-x hidden" id="xPre" aria-label="Back" title="Back">×</button>
     <h3 id="preTitle"></h3>
     <div id="preIntro" class="hidden">
-      <p style="margin:0"><b>PRACTICE · not measured.</b> A yellow guide at the top of the screen walks you through each step. Take your time.</p>
+      <p style="margin:0"><b>PRACTICE · not measured.</b> This warm-up lets you try the editor and the physical box with zero pressure. A yellow checklist at the top will guide you step by step.</p>
     </div>
+    <div class="pre-steps"><b>How to start:</b> 1) Read the bug goal below → 2) Rate your confidence <b>1–5</b> (turn the dial on the box or click a number) → 3) Press <b>Start</b>.</div>
     <p id="preDesc"></p>
     <p id="preCond" class="muted"></p>
     <fieldset>
-      <legend>Before you start</legend>
+      <legend>Step 2 · Rate your confidence (1–5)</legend>
       <div>How confident are you that you can fix this bug <b>without any help</b>?</div>
+      <div class="muted" style="font-size:12.5px;margin-top:2px">Turn the physical dial on the box or click 1–5 below. You can update it anytime while coding.</div>
       <div class="scale" id="preConf"></div>
       <div class="q"><div class="ends"><span>1 = not at all</span><span>5 = completely</span></div></div>
     </fieldset>
@@ -371,7 +395,7 @@
       <legend>Device · live signal behaviour</legend>
       <div id="devInfo" class="status-line">No device seen yet.</div>
       <p class="muted" style="font-size:13px;margin:4px 0">Applied immediately and confirmed by the device. Keep the defaults during measured sessions; changes are logged.</p>
-      <div class="row"><label for="dvPattern">Haptic pattern</label><select id="dvPattern"><option value="pulses">level pulses (L1 = 1 … L4 = 4)</option><option value="single">single pulse</option><option value="off">off (light only)</option></select></div>
+      <div class="row"><label for="dvPattern">Haptic pattern</label><select id="dvPattern"><option value="burst">fast burst (4× strong)</option><option value="pulses">level pulses (L1 = 1 … L4 = 4)</option><option value="single">single pulse</option><option value="off">off (light only)</option></select></div>
       <div class="row"><label for="dvVib">Pulse length (ms)</label><input id="dvVib" type="number" min="40" max="2000" step="20"></div>
       <div class="row"><label for="dvStrength">Vibration strength</label><input id="dvStrength" type="range" min="0" max="255"></div>
       <div class="row"><label for="dvDefer">Defer length (s)</label><input id="dvDefer" type="number" min="5" max="600"></div>
@@ -488,19 +512,23 @@ const CONDS = {
   C: { name: "Calibrated", note: "Press Request when you want help. The tutor may also offer help; you can defer or silence offers.", demoNote: "Hints get more specific step by step. You control them." },
   P: { name: "Practice", note: "Practice: try Request, Defer and Silence. The help here is pre-written.", demoNote: "Practice mode with pre-written hints." },
 };
+// HE-9 (E3, 30 Nov): runs with unchanged code do not count toward offers (Run-spamming could escalate help),
+// and after this many failed *edited* attempts an offer comes even at confidence 4–5 (self-report vs behaviour).
+const STUCK_ATTEMPTS = 6;
 const OFFER_REASONS = {
   low_confidence_first_fail: "Your first run did not pass and you said you were not very confident.",
   same_result_3_runs: "You got the same test result 3 runs in a row.",
+  stuck_despite_confidence: `You rated your confidence 4–5, but your last ${STUCK_ATTEMPTS} changed attempts still fail.`,
   practice_demo: "Practice: this offer shows you how offers look and feel.",
 };
 // Guided practice: each step is ticked when the participant actually does it
 const PRACTICE_STEPS = [
   ["run", "Press <b>Run tests</b> (Ctrl+Enter) to check the code. The tests fail on purpose."],
-  ["defer", "The device vibrates and the light turns yellow: the tutor offers help. Press <b>Defer</b> (D / Alt+2) to say “not now”."],
-  ["request", "Press <b>Request</b> (R / Alt+1) to get a hint. Press it again for a more specific one."],
-  ["silence", "Press <b>Silence</b> (S / Alt+3), then press it again to turn offers back on."],
-  ["styles", "In the real tasks the help can work in different ways. Switch the help style and press <b>Request</b> once in each: {STYLES}"],
-  ["solved", "Fix the code and run the tests until they all pass."],
+  ["defer", "The device vibrates and the light turns yellow: the tutor offers help. Press <span class='dot d'></span><b>Defer (Red · D / Alt+2)</b> to say “not now”."],
+  ["request", "Press <span class='dot r'></span><b>Request (Green · R / Alt+1)</b> to get a hint. Press it again for a more specific one."],
+  ["silence", "Press <span class='dot s'></span><b>Silence (Black · S / Alt+3)</b>, then press it again to turn offers back on."],
+  ["styles", "In the real tasks the help can work in different ways. Switch the help style and press <span class='dot r'></span><b>Request (Green)</b> once in each: {STYLES}"],
+  ["solved", "Fix the code and run the tests until they all pass, then click <b>Continue to the real tasks →</b>."],
 ];
 // Practice shows all three help styles with neutral names, in the same order for everyone,
 // so no participant meets an unfamiliar style for the first time in a measured task.
@@ -610,6 +638,7 @@ const S = {
   session: { pid: "P01", mode: "study", plan: [], step: 0 },
   task: null, cond: "C", active: false, t0: 0, timerId: null,
   runs: 0, lastRun: null, failedRuns: 0, lastSig: null, streak: 0, bestPassed: 0, firstRunDone: false,
+  lastRunCode: null, attemptsSinceHelp: 0, attemptsLevel: 0,
   level: 0, runsSinceL3: 0, hints: [], confidence: null, silenced: false, deferUntil: 0, offer: null,
   generating: false, noThink: false, models: [], llmOk: false, deviceSeen: false,
   device: null, rtts: [],   // device = { fw, cfg } as reported by the ESP32; rtts = command round trips (ms)
@@ -1004,7 +1033,7 @@ function onDeviceMessage(m) {
 }
 function describeCfg(c) {
   if (!c) return "unknown";
-  const pat = { pulses: "level pulses", single: "single pulse", off: "no vibration" }[c.pattern] || c.pattern;
+  const pat = { burst: "fast burst (4×)", pulses: "level pulses", single: "single pulse", off: "no vibration" }[c.pattern] || c.pattern;
   return `${pat}, ${c.vib_ms} ms, strength ${c.vib_strength}, defer ${c.defer_s} s, ${c.transport === "serial" ? "USB serial" : "Wi-Fi"}`;
 }
 function renderDevicePanel() {
@@ -1036,7 +1065,7 @@ async function pingTest(n = 20) {
   log("device_latency_test", res);
   out.textContent = `${res.received}/${n} answered · median ${res.median_ms} ms · 95th pct ${res.p95_ms} ms · max ${res.max_ms} ms (round trip)`;
 }
-// Physical confidence control (planned potentiometer on the ESP32): {"event":"confidence","value":1..5}
+// Physical confidence control (potentiometer on the ESP32): {"event":"confidence","value":1..5}
 function setConfidenceFromDevice(value) {
   const v = Math.max(1, Math.min(5, parseInt(value, 10) || 0));
   if (!v) return;
@@ -1047,8 +1076,18 @@ function setConfidenceFromDevice(value) {
     return;
   }
   S.confidence = v;
-  log("confidence", { value: v, source: "esp32" });
-  if (S.active) notice(`Confidence set to ${v} on the device.`);
+  let afterLevel;
+  if (S.active) {
+    const last = [...S.hints].reverse().find((h) => h.status === "done");
+    if (last) {
+      last.conf = v;
+      afterLevel = last.level;
+      const scale = document.querySelector(`#hint-${last.id} .conf .scale`);
+      if (scale) [...scale.children].forEach((b, i) => b.classList.toggle("sel", i === v - 1));
+    }
+    notice(`Confidence set to ${v} on the device.`);
+  }
+  log("confidence", { value: v, source: "esp32", ...(afterLevel ? { after_level: afterLevel } : {}) });
   renderPolicy();
 }
 
@@ -1075,8 +1114,9 @@ function markStep(k) {
   log("practice_step", { step: k });
   renderGuide();
 }
-function offer(level, rule) {
-  const blocked = offersBlocked();
+function offer(level, rule, overrideConfidence = false) {
+  let blocked = offersBlocked();
+  if (blocked === "high_confidence" && overrideConfidence) blocked = null;   // Silence / Defer are never overridden
   if (blocked) { log("offer_suppressed", { level, rule, reason: blocked }); return; }
   S.offer = { level, rule };
   log("offer", { level, rule });
@@ -1084,7 +1124,14 @@ function offer(level, rule) {
   announce(`A level ${level} hint is available. ${OFFER_REASONS[rule] || ""} Press Request to see it, or Defer.`);
   renderAll();
 }
-function policyAfterRun(r, passed, total) {
+function policyAfterRun(r, passed, total, code) {
+  const unchanged = S.lastRunCode !== null && code === S.lastRunCode;
+  S.lastRunCode = code;
+  if (unchanged) {
+    log("policy", { rule: "unchanged_code_run_ignored" });
+    notice("Same code as your last run. Change something before running again; this run does not count toward help offers.");
+    return;
+  }
   if (S.level >= 3) S.runsSinceL3++;
   if (S.firstRunDone && passed > S.bestPassed && passed < total && S.level > 0) {
     S.level = 0; S.offer = null;
@@ -1099,11 +1146,21 @@ function policyAfterRun(r, passed, total) {
   S.lastSig = sig;
   if (S.task.practice && S.level === 0 && S.failedRuns === 1) { offer(1, "practice_demo"); return; }
   if (S.confidence !== null && S.confidence <= 2 && S.level === 0 && S.failedRuns === 1) { offer(1, "low_confidence_first_fail"); return; }
+  if (S.attemptsLevel !== S.level) { S.attemptsLevel = S.level; S.attemptsSinceHelp = 0; }
+  S.attemptsSinceHelp++;
   if (S.streak >= 3 && S.level < 4) {
     const next = S.level + 1;
+    if (!(next === 4 && S.runsSinceL3 < 1)) {
+      S.streak = 0;
+      offer(next, "same_result_3_runs");
+      if (S.offer) return;
+    }
+  }
+  if (S.confidence !== null && S.confidence >= 4 && S.attemptsSinceHelp >= STUCK_ATTEMPTS && S.level < 4 && !S.offer) {
+    const next = S.level + 1;
     if (next === 4 && S.runsSinceL3 < 1) return;
-    S.streak = 0;
-    offer(next, "same_result_3_runs");
+    S.attemptsSinceHelp = 0;
+    offer(next, "stuck_despite_confidence", true);
   }
 }
 
@@ -1144,13 +1201,22 @@ function onRequest() {
 }
 function onDefer(m) {
   if (!isLadder()) { notice("Defer is not used in this task."); if (m) syncDevice(); return; }
+  const cancel = m && typeof m.defer_s === "number" ? m.defer_s <= 0 : Date.now() < S.deferUntil;
+  if (cancel) {
+    S.deferUntil = 0; S.offer = null;
+    if (!m) syncDevice(); else sendDevice({ cmd: "led_off" });
+    log("policy", { rule: "defer_off" });
+    notice("Defer cancelled: hint offers are back on.");
+    renderAll();
+    return;
+  }
   // The defer length comes from the device (it runs the timer); screen/keyboard use the device's configured length
   const ms = m && m.defer_s ? m.defer_s * 1000 : deferMs();
   S.deferUntil = Date.now() + ms; S.offer = null;
   if (!m) syncDevice(); else sendDevice({ cmd: "led_off" });
   log("policy", { rule: "defer", until: new Date(S.deferUntil).toISOString(), seconds: ms / 1000 });
   const len = ms >= 60000 && ms % 60000 === 0 ? `${ms / 60000} minute${ms === 60000 ? "" : "s"}` : `${Math.round(ms / 1000)} seconds`;
-  notice(`Okay, no hint offers for ${len}. You can still press Request.`);
+  notice(`Okay, no hint offers for ${len}. Press Defer again to cancel, or press Request anytime.`);
   markStep("defer");
   renderAll();
 }
@@ -1192,7 +1258,7 @@ async function runCode() {
     finishTask("solved");
     return;
   }
-  if (isLadder()) policyAfterRun(r, passed, total);
+  if (isLadder()) policyAfterRun(r, passed, total, code);
   renderAll();
 }
 function resetCode() {
@@ -1206,6 +1272,7 @@ function resetCode() {
 /* ============================== task flow ============================== */
 function resetTaskState() {
   Object.assign(S, { runs: 0, lastRun: null, failedRuns: 0, lastSig: null, streak: 0, bestPassed: 0, firstRunDone: false,
+    lastRunCode: null, attemptsSinceHelp: 0, attemptsLevel: 0,
     level: 0, runsSinceL3: 0, hints: [], confidence: null, silenced: false, deferUntil: 0, offer: null, generating: false, active: false,
     practiceSteps: {}, practiceSilenced: false });
   clearInterval(S.timerId);
@@ -1318,8 +1385,9 @@ function finishTask(outcome) {
   const seconds = Math.round((Date.now() - S.t0) / 1000);
   S.lastOutcome = { outcome, seconds };
   log("task_end", { outcome, seconds, runs: S.runs, hint_levels: S.hints.filter((h) => h.status === "done").map((h) => h.level), final_code: editor.getValue() });
-  sendDevice({ cmd: outcome === "solved" ? "blink" : "led_off", led: outcome === "solved" ? "green" : "off" });
-  S.offer = null;
+  S.offer = null; S.silenced = false; S.deferUntil = 0;
+  syncDevice();
+  if (outcome === "solved") sendDevice({ cmd: "blink", led: "green" });
   renderAll();
   const msg = { solved: `Solved in ${fmtTime(seconds)}.`, timeout: "Time is up (10 minutes).", ended: `Task ended after ${fmtTime(seconds)}.` }[outcome];
   if (isStudy() && S.task.practice) {
@@ -1548,7 +1616,7 @@ function renderOffer() {
   if (!S.offer || !isLadder() || !S.active) { el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
   const why = OFFER_REASONS[S.offer.rule] || "";
-  el.innerHTML = `<span>💡 An <b>L${S.offer.level}</b> hint (${LEVEL_NAMES[S.offer.level].toLowerCase()}) is ready for you.<span class="why">Why now: ${esc(why)}</span></span><span class="spacer"></span>
+  el.innerHTML = `<span>💡 An <b>L${S.offer.level}</b> hint (${LEVEL_NAMES[S.offer.level].toLowerCase()}) is ready for you.<span class="why">Why now: ${esc(why)} · Press <span class="dot r"></span><b>Green Request</b> or <span class="dot d"></span><b>Red Defer</b>.</span></span><span class="spacer"></span>
     <button class="small primary" id="offAccept">Show it</button><button class="small" id="offDefer">Not now</button>`;
   $("offAccept").onclick = () => act("request", "screen");
   $("offDefer").onclick = () => act("defer", "screen");
@@ -1593,24 +1661,52 @@ function renderControls() {
   $("controls").classList.toggle("hidden", deviceMode);
   $("deviceHint").classList.toggle("hidden", !deviceMode);
   $("deviceHint").innerHTML = ladder
-    ? "Use the device: <b>Request</b> = get help · <b>Defer</b> = not now · <b>Silence</b> = stop offers" + (S.silenced ? " <b>(silenced)</b>" : "") + ". Backup keys: Alt+1 / Alt+2 / Alt+3."
-    : "Use the <b>Request</b> button on the device to get help. Backup key: Alt+1.";
-  $("btnReq").innerHTML = "Request<kbd>Alt+1</kbd>";
+    ? 'Use the device: <span class="dot r"></span><b>Request (Green)</b> = get help · <span class="dot d"></span><b>Defer (Red)</b> = not now · <span class="dot s"></span><b>Silence (Black)</b> = stop offers' + (S.silenced ? " <b>(silenced)</b>" : "") + ". Backup keys: Alt+1 / Alt+2 / Alt+3."
+    : 'Use the <span class="dot r"></span><b>Request (Green)</b> button on the device to get help. Backup key: Alt+1.';
+  $("btnReq").innerHTML = '<span class="dot r"></span>Request<kbd>Alt+1</kbd>';
   $("btnReq").disabled = !S.active || S.generating;
   $("btnDefer").classList.toggle("hidden", !ladder);
   $("btnSilence").classList.toggle("hidden", !ladder);
   $("btnDefer").disabled = !S.active; $("btnSilence").disabled = !S.active;
+  const isDeferred = Date.now() < S.deferUntil;
+  $("btnDefer").classList.toggle("on", isDeferred);
+  $("btnDefer").innerHTML = '<span class="dot d"></span>' + (isDeferred ? "Deferred" : "Defer") + "<kbd>Alt+2</kbd>";
   $("btnSilence").classList.toggle("on", S.silenced);
-  $("btnSilence").innerHTML = (S.silenced ? "Silenced" : "Silence") + "<kbd>Alt+3</kbd>";
+  $("btnSilence").innerHTML = '<span class="dot s"></span>' + (S.silenced ? "Silenced" : "Silence") + "<kbd>Alt+3</kbd>";
   $("btnRun").disabled = !S.active; $("btnEnd").disabled = !S.active; $("btnResetCode").disabled = !S.active;
 }
+function renderConfStatus() {
+  const el = $("confStatus");
+  if (!el) return;
+  if (!isLadder() || !S.active) { el.classList.add("hidden"); return; }
+  const confTxt = S.confidence !== null ? `Confidence ${S.confidence}/5` : "Confidence –";
+  const blocked = offersBlocked();
+  let cls = "active", msg = "";
+  if (blocked === "silenced") {
+    cls = "silenced";
+    msg = '<span class="dot s"></span><b>Proactive offers silenced.</b> Press Black Silence again to resume, or Green Request anytime.';
+  } else if (blocked === "deferred") {
+    cls = "deferred";
+    const sec = Math.max(1, Math.ceil((S.deferUntil - Date.now()) / 1000));
+    msg = `<span class="dot d"></span><b>Proactive offers deferred (${sec}s).</b> Press Red Defer again to cancel, or Green Request anytime.`;
+  } else if (blocked === "high_confidence") {
+    cls = "paused";
+    msg = `<span class="dot amber"></span><b>Proactive offers paused (confidence 4–5).</b> Lower the dial to 1–3, or press Green Request anytime. After ${STUCK_ATTEMPTS} failed changed attempts the tutor offers help anyway.`;
+  } else {
+    cls = "active";
+    msg = '<span class="dot r"></span><b>Proactive offers active.</b> Light + vibration will offer help if you get stuck (or press Green Request anytime).';
+  }
+  el.className = `conf-status ${cls}`;
+  el.innerHTML = `<span class="cs-pill">${confTxt}</span><span>${msg}</span>`;
+}
 function renderPolicy() {
+  renderConfStatus();
   const el = $("policy");
   if (!S.settings.showPolicy || !isLadder() || isStudy()) { el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
   const blocked = offersBlocked();
   const defer = Date.now() < S.deferUntil ? ` ${Math.ceil((S.deferUntil - Date.now()) / 1000)}s` : "";
-  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
+  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · failed edits ${S.attemptsSinceHelp}/${STUCK_ATTEMPTS} · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
 }
 function renderResults(r, passed, total) {
   let h = "";
@@ -1618,10 +1714,15 @@ function renderResults(r, passed, total) {
     h += `<div class="err-box">${esc(r.error.message)}${r.error.line ? `\n(line ${r.error.line})` : ""}</div>`;
   } else {
     h += passed === total ? `<div class="ok-box">All ${total} tests pass ✓</div>` : `<div class="muted">${passed} of ${total} tests pass</div>`;
+    if (passed === total && S.task && S.task.practice && isStudy()) {
+      h += `<div class="practice-done-cta"><div><b>Practice solved! Ready for the real tasks?</b><span>You can try any remaining steps in the yellow checklist above, or continue now.</span></div><button type="button" id="btnResultsPracticeDone">Continue to the real tasks →</button></div>`;
+    }
     h += `<ul class="tests">${r.tests.map((t) => `<li class="${t.passed ? "pass" : "fail"}">${t.passed ? "✓" : "✗"} ${esc(t.call)} → ${esc(t.got ?? (t.error ? t.error.message : "?"))}${t.passed ? "" : ` <span class="muted">(expected ${esc(t.expected)})</span>`}</li>`).join("")}</ul>`;
   }
   if (r.stdout) h += `<pre class="stdout">${esc(r.stdout)}</pre>`;
   $("results").innerHTML = h;
+  const doneBtn = $("btnResultsPracticeDone");
+  if (doneBtn) doneBtn.onclick = () => { if (S.active) finishTask("solved"); };
 }
 function renderGuide() {
   const g = $("guide");
@@ -1633,7 +1734,7 @@ function renderGuide() {
     g.innerHTML = `<div class="practice"><span class="tag">PRACTICE · NOT MEASURED</span>
       <div class="gtext"><b>Try each step. They tick when you do them.</b>
         <ol>${PRACTICE_STEPS.map(([k, t]) => `<li class="${done[k] ? "done" : ""}">${t.replace("{STYLES}", styles)}</li>`).join("")}</ol></div>
-      ${isStudy() ? `<button id="btnPracticeDone" class="primary" ${done.solved || !S.active ? "" : "disabled"}>Continue to the real tasks</button>` : ""}</div>`;
+      ${isStudy() ? `<button id="btnPracticeDone" class="primary ${done.solved && S.active ? "ready-cta" : ""}" ${done.solved || !S.active ? "" : "disabled"}>Continue to the real tasks →</button>` : ""}</div>`;
     const b = $("btnPracticeDone");
     if (b) b.onclick = () => { if (S.active) finishTask("solved"); };
     g.querySelectorAll("[data-style]").forEach((btn) => { btn.onclick = () => setPracticeStyle(btn.dataset.style); });
@@ -1650,7 +1751,7 @@ function renderGuide() {
   g.classList.add("hidden");
 }
 function renderAll() { renderHeader(); renderGuide(); renderLadder(); renderOffer(); renderHints(); renderControls(); renderPolicy(); }
-setInterval(() => { if (S.active && isLadder() && Date.now() < S.deferUntil + 1500) renderPolicy(); }, 1000);
+setInterval(() => { if (S.active && isLadder() && Date.now() < S.deferUntil + 1500) { renderPolicy(); renderControls(); } }, 1000);
 
 /* ============================== settings dialog ============================== */
 function fillModelSelect(models, current) {

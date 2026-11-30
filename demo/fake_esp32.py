@@ -23,9 +23,9 @@ from websockets.asyncio.client import connect
 
 HOST = sys.argv[1] if len(sys.argv) > 1 else "localhost"
 URL = f"ws://{HOST}" if ":" in HOST else f"ws://{HOST}:8765"
-PATTERNS = ["off", "single", "pulses"]
+PATTERNS = ["off", "single", "pulses", "burst"]
 
-cfg = {"vib_ms": 300, "vib_strength": 255, "pattern": "pulses", "defer_s": 120,
+cfg = {"vib_ms": 440, "vib_strength": 255, "pattern": "burst", "defer_s": 120,
        "brightness": 255, "dial": 1, "transport": "ws"}
 state = {"silenced": False, "defer_until": 0.0, "offer": False, "seq": 0}
 t0 = time.monotonic()
@@ -46,10 +46,12 @@ async def send(ws, event, **extra):
 def vibrate(level):
     if cfg["pattern"] == "off":
         return
-    if cfg["pattern"] == "single" or level < 1:
+    if cfg["pattern"] == "burst":
+        print(f"  [VIBRATE] 4 fast pulses x {max(180, cfg['vib_ms'] // 2)} ms")
+    elif cfg["pattern"] == "single" or level < 1:
         print(f"  [VIBRATE] {cfg['vib_ms']} ms")
     else:
-        print(f"  [VIBRATE] {min(level, 4)} pulses x {max(60, cfg['vib_ms'] // 2)} ms")
+        print(f"  [VIBRATE] {min(level, 4)} pulses x {max(120, cfg['vib_ms'] // 2)} ms")
 
 
 def apply_config(data):
@@ -135,10 +137,15 @@ async def main():
                 await send(ws, "confidence", value=int(key))
                 print(f"-> confidence {key}")
             elif key == "d":
-                state["defer_until"] = time.monotonic() + cfg["defer_s"]
                 state["offer"] = False
-                await send(ws, "defer", defer_s=cfg["defer_s"])
-                print(f"-> defer ({cfg['defer_s']} s, timer runs on the device)")
+                if deferred():
+                    state["defer_until"] = 0.0
+                    await send(ws, "defer", defer_s=0)
+                    print("-> defer cancelled")
+                else:
+                    state["defer_until"] = time.monotonic() + cfg["defer_s"]
+                    await send(ws, "defer", defer_s=cfg["defer_s"])
+                    print(f"-> defer ({cfg['defer_s']} s, timer runs on the device)")
             elif key == "s":
                 state["silenced"] = not state["silenced"]
                 state["offer"] = False

@@ -2,3 +2,4 @@ demo/events.jsonl
 __pycache__/
 ~$*
 firmware/host_test/generated_prototypes.h
+wifi_config.h

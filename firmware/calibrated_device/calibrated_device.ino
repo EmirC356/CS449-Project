@@ -48,13 +48,19 @@
 
 #include <WiFi.h>
 #include <WebSocketsClient.h>
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
 
-// ---- edit these ----
+// ---- edit these (or put them in gitignored wifi_config.h) ----
+#if __has_include("wifi_config.h")
+#include "wifi_config.h"
+#else
 const char* WIFI_SSID   = "YOUR_WIFI_OR_HOTSPOT";
 const char* WIFI_PASS   = "YOUR_PASSWORD";
 const char* SERVER_IP   = "192.168.1.10";   // laptop IP, printed by demo/server.py
+#endif
 const uint16_t SERVER_PORT = 8765;
-const bool COMMON_ANODE = false;            // see firmware/donanim_test
+const bool COMMON_ANODE = true;             // see firmware/donanim_test
 // --------------------
 
 const char* FW_VERSION = "2.0";
@@ -68,17 +74,18 @@ const unsigned long DEBOUNCE_MS = 30;
 const unsigned long COMBO_MS    = 2000;     // DEFER + SILENCE hold
 
 // ------------------------------------------------------------------ config
-enum Pattern { PAT_OFF = 0, PAT_SINGLE = 1, PAT_PULSES = 2 };
-const char* PATTERN_NAMES[] = {"off", "single", "pulses"};
+enum Pattern { PAT_OFF = 0, PAT_SINGLE = 1, PAT_PULSES = 2, PAT_BURST = 3 };
+const char* PATTERN_NAMES[] = {"off", "single", "pulses", "burst"};
 
 struct Config {
-  int vibMs       = 300;    // length of one vibration pulse (single) / base unit (pulses)
+  int vibMs       = 600;    // length of one vibration pulse (single) / base unit (pulses & burst)
   int vibStrength = 255;    // PWM duty 0..255
-  int pattern     = PAT_PULSES;
+  int pattern     = PAT_BURST;
   int deferS      = 120;    // Defer = no offers for this many seconds
   int brightness  = 255;    // LED PWM 0..255
   bool dial       = true;   // send confidence from the potentiometer
-  bool serialMode = false;  // false = Wi-Fi WebSocket, true = USB serial (+ demo/serial_bridge.py)
+  bool serialMode = true;   // false = Wi-Fi WebSocket, true = USB serial (+ demo/serial_bridge.py)
+  bool btnHigh    = true;   // false = active-LOW (INPUT_PULLUP), true = active-HIGH (INPUT_PULLDOWN)
 } cfg;
 
 // ------------------------------------------------------------------ state
@@ -102,7 +109,7 @@ int flashR = 0, flashG = 0, flashB = 0;
 unsigned long flashUntil = 0;
 
 // non-blocking vibration player: alternating on/off durations
-int vibSteps[10]; int vibCount = 0, vibIndex = 0; unsigned long vibNext = 0;
+int vibSteps[16]; int vibCount = 0, vibIndex = 0; unsigned long vibNext = 0;
 
 String serialLine;
 
@@ -147,6 +154,7 @@ String cfgJson() {
   return String("{\"vib_ms\":") + cfg.vibMs + ",\"vib_strength\":" + cfg.vibStrength +
          ",\"pattern\":\"" + PATTERN_NAMES[cfg.pattern] + "\",\"defer_s\":" + cfg.deferS +
          ",\"brightness\":" + cfg.brightness + ",\"dial\":" + (cfg.dial ? 1 : 0) +
+         ",\"btn_high\":" + (cfg.btnHigh ? 1 : 0) +
          ",\"transport\":\"" + (cfg.serialMode ? "serial" : "ws") + "\"}";
 }
 void sendConfig(const char* by) { sendEvent("config", String("\"cfg\":") + cfgJson() + ",\"by\":\"" + by + "\""); }
@@ -167,7 +175,7 @@ void setRGB(int r, int g, int b) { writeLed(LED_R, r); writeLed(LED_G, g); write
 void flashLed(int r, int g, int b, int ms) { flashR = r; flashG = g; flashB = b; flashUntil = millis() + ms; }
 
 void playVibration(const int* steps, int n) {
-  vibCount = min(n, 10);
+  vibCount = min(n, 16);
   for (int i = 0; i < vibCount; i++) vibSteps[i] = steps[i];
   vibIndex = 0;
   vibNext = 0;   // start now
@@ -176,14 +184,20 @@ void vibrateOnce(int ms) { int s[1] = {ms}; playVibration(s, 1); }
 void vibrateLevel(int level) {
   if (cfg.pattern == PAT_OFF) return;
   if (cfg.pattern == PAT_SINGLE || level < 1) { vibrateOnce(cfg.vibMs); return; }
-  int s[10]; int n = 0;
-  int on = max(60, cfg.vibMs / 2);
-  for (int i = 0; i < min(level, 4); i++) { s[n++] = on; s[n++] = 160; }
+  int s[16]; int n = 0;
+  if (cfg.pattern == PAT_BURST) {
+    int on = max(250, cfg.vibMs * 3 / 4);
+    for (int i = 0; i < 4; i++) { s[n++] = on; s[n++] = 90; }
+    playVibration(s, n - 1);   // 4 long full-torque pulses (450 ms on / 90 ms off at default 600 ms)
+    return;
+  }
+  int on = max(120, cfg.vibMs / 2);
+  for (int i = 0; i < min(level, 4); i++) { s[n++] = on; s[n++] = 140; }
   playVibration(s, n - 1);   // drop the trailing pause
 }
 void updateVibration(unsigned long now) {
-  if (vibIndex >= vibCount) { analogWrite(VIBRO, 0); return; }
   if (now < vibNext) return;
+  if (vibIndex >= vibCount) { analogWrite(VIBRO, 0); return; }
   bool on = (vibIndex % 2 == 0);
   analogWrite(VIBRO, on ? cfg.vibStrength : 0);
   vibNext = now + vibSteps[vibIndex];
@@ -210,21 +224,35 @@ void updateLed(unsigned long now) {
 }
 
 // ------------------------------------------------------------------ commands
+void applyBtnMode() {
+  int mode = cfg.btnHigh ? INPUT_PULLDOWN : INPUT_PULLUP;
+  int idle = cfg.btnHigh ? LOW : HIGH;
+  unsigned long now = millis();
+  for (int i = 0; i < 3; i++) {
+    pinMode(btns[i].pin, mode);
+    btns[i].stable = idle;
+    btns[i].reading = idle;
+    btns[i].changed = now;
+  }
+}
+
 void applyConfig(const String& m, const char* by) {
   if (jHas(m, "vib_ms"))       cfg.vibMs = constrain(jInt(m, "vib_ms", cfg.vibMs), 40, 2000);
   if (jHas(m, "vib_strength")) cfg.vibStrength = constrain(jInt(m, "vib_strength", cfg.vibStrength), 0, 255);
   if (jHas(m, "defer_s"))      cfg.deferS = constrain(jInt(m, "defer_s", cfg.deferS), 5, 600);
   if (jHas(m, "brightness"))   cfg.brightness = constrain(jInt(m, "brightness", cfg.brightness), 10, 255);
   if (jHas(m, "dial"))         cfg.dial = jBool(m, "dial");
+  if (jHas(m, "btn_high"))     { cfg.btnHigh = jBool(m, "btn_high"); applyBtnMode(); }
   if (jHas(m, "pattern")) {
     String p = jStr(m, "pattern");
-    for (int i = 0; i < 3; i++) if (p == PATTERN_NAMES[i]) cfg.pattern = i;
+    for (int i = 0; i < 4; i++) if (p == PATTERN_NAMES[i]) cfg.pattern = i;
   }
   bool wantSerial = cfg.serialMode;
   if (jHas(m, "transport")) wantSerial = jStr(m, "transport") == "serial";
   sendConfig(by);                 // report on the old transport first
-  if (wantSerial != cfg.serialMode) setTransport(wantSerial);
-  vibrateLevel(2);                // let the person holding the device feel the new pattern
+  bool switched = (wantSerial != cfg.serialMode);
+  if (switched) setTransport(wantSerial);
+  else vibrateLevel(2);           // let the person holding the device feel the new pattern
 }
 
 void handleCommand(const String& m) {
@@ -280,8 +308,15 @@ void onWs(WStype_t type, uint8_t* payload, size_t length) {
 }
 
 void startWifi() {
+  vibCount = 0; vibIndex = 0; analogWrite(VIBRO, 0);
+  setRGB(0, 0, 0);
+  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);   // tolerate 10 ms RF-calibration current spike on USB power
   WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_11dBm);           // lower peak current; plenty for classroom hotspot
+  WiFi.setSleep(false);                        // low WebSocket latency
   WiFi.begin(WIFI_SSID, WIFI_PASS);
+  delay(50);
+  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 1);
   ws.begin(SERVER_IP, SERVER_PORT, "/");
   ws.onEvent(onWs);
   ws.setReconnectInterval(2000);
@@ -293,9 +328,10 @@ void setTransport(bool serial) {
   if (serial) {
     ws.disconnect();
     wsConnected = false;
+    WiFi.mode(WIFI_OFF);
     info("transport = serial (run demo/serial_bridge.py)");
   } else {
-    ws.begin(SERVER_IP, SERVER_PORT, "/");   // reconnects; hello is sent on connect
+    startWifi();                             // reconnects; hello is sent on connect
     info("transport = ws");
   }
   if (serial) sendHello();
@@ -309,12 +345,21 @@ void handleSerialLine(String line) {
   if (!line.length()) return;
   if (line[0] == '{') { handleCommand(line); return; }
   if (line == "help") {
-    info("get | test | set vib_ms 40..2000 | set vib_strength 0..255 | set pattern off|single|pulses");
+    info("get | test | set vib_ms 40..2000 | set vib_strength 0..255 | set pattern off|single|pulses|burst");
     info("set defer_s 5..600 | set brightness 10..255 | set dial 0|1 | transport ws|serial");
   } else if (line == "get") {
     info(cfgJson() + String(" silenced=") + silenced + " deferred=" + deferred(millis()) + " ws=" + wsConnected);
   } else if (line == "test") {
     flashLed(255, 0, 0, 300); vibrateLevel(3);
+  } else if (line == "pins") {
+    String s = String("pins(btn_high=") + (cfg.btnHigh ? 1 : 0) + "): ";
+    for (int i = 0; i < 3; i++) {
+      pinMode(btns[i].pin, INPUT_PULLUP); delayMicroseconds(200); int pu = digitalRead(btns[i].pin);
+      pinMode(btns[i].pin, INPUT_PULLDOWN); delayMicroseconds(200); int pd = digitalRead(btns[i].pin);
+      pinMode(btns[i].pin, cfg.btnHigh ? INPUT_PULLDOWN : INPUT_PULLUP);
+      s += String("D") + btns[i].pin + "[PU=" + pu + ",PD=" + pd + "] ";
+    }
+    info(s);
   } else if (line.startsWith("set ")) {
     int sp = line.indexOf(' ', 4);
     if (sp < 0) { info("usage: set <key> <value>"); return; }
@@ -341,11 +386,16 @@ void onPress(int i, unsigned long now) {
 }
 void onRelease(int i, unsigned long now) {
   if (comboFired) return;                        // part of a DEFER+SILENCE hold
-  if (i == 1) {                                  // DEFER
-    deferUntil = now + cfg.deferS * 1000UL;
-    if (deferUntil == 0) deferUntil = 1;
+  if (i == 1) {                                  // DEFER toggle
     offerPending = false;
-    sendEvent("defer", String("\"defer_s\":") + cfg.deferS);
+    if (deferred(now)) {
+      deferUntil = 0;
+      sendEvent("defer", "\"defer_s\":0");
+    } else {
+      deferUntil = now + cfg.deferS * 1000UL;
+      if (deferUntil == 0) deferUntil = 1;
+      sendEvent("defer", String("\"defer_s\":") + cfg.deferS);
+    }
   } else if (i == 2) {                           // SILENCE toggle
     silenced = !silenced;
     offerPending = false;
@@ -354,20 +404,21 @@ void onRelease(int i, unsigned long now) {
 }
 
 void readButtons(unsigned long now) {
+  int active = cfg.btnHigh ? HIGH : LOW;
   for (int i = 0; i < 3; i++) {
     Btn& b = btns[i];
     int r = digitalRead(b.pin);
     if (r != b.reading) { b.reading = r; b.changed = now; }
     if (now - b.changed > DEBOUNCE_MS && r != b.stable) {
       b.stable = r;
-      if (r == LOW) { b.downAt = now; onPress(i, now); }
+      if (r == active) { b.downAt = now; onPress(i, now); }
       else onRelease(i, now);
     }
   }
-  bool deferDown = btns[1].stable == LOW, silenceDown = btns[2].stable == LOW;
+  bool deferDown = btns[1].stable == active, silenceDown = btns[2].stable == active;
   if (deferDown && silenceDown && !comboFired && now - max(btns[1].downAt, btns[2].downAt) > COMBO_MS) {
     comboFired = true;
-    cfg.pattern = (cfg.pattern + 1) % 3;
+    cfg.pattern = (cfg.pattern + 1) % 4;
     flashLed(255, 0, 255, 400);
     info(String("pattern -> ") + PATTERN_NAMES[cfg.pattern]);
     sendConfig("device");
@@ -380,7 +431,7 @@ void readDial(unsigned long now) {
   static unsigned long last = 0;
   if (!cfg.dial || now - last < 50) return;
   last = now;
-  int raw = analogRead(POT);                     // 0..4095
+  int raw = 4095 - analogRead(POT);              // 0..4095 (clockwise = higher confidence 1..5)
   int level = constrain(1 + raw * 5 / 4096, 1, 5);
   if (level != candConf) { candConf = level; candConfAt = now; }
   if (candConf != lastConf && now - candConfAt > 250) {   // stable for 250 ms: no flicker at band edges
@@ -393,13 +444,14 @@ void readDial(unsigned long now) {
 void setup() {
   Serial.begin(115200);
   delay(300);
-  for (int i = 0; i < 3; i++) pinMode(btns[i].pin, INPUT_PULLUP);
+  applyBtnMode();
   pinMode(LED_R, OUTPUT); pinMode(LED_G, OUTPUT); pinMode(LED_B, OUTPUT);
   pinMode(VIBRO, OUTPUT);
   analogWrite(VIBRO, 0);
   setRGB(0, 0, 0);
   info(String("Calibrated device fw ") + FW_VERSION + " (type help)");
-  startWifi();
+  if (!cfg.serialMode) startWifi();
+  else { info("transport = serial (ready)"); sendHello(); }
 }
 
 void loop() {

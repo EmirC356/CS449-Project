@@ -26,15 +26,44 @@ PORT = sys.argv[1] if len(sys.argv) > 1 else "COM5"
 RELAY = sys.argv[2] if len(sys.argv) > 2 else "ws://localhost:8765"
 
 
+def extract_json_event(line: str) -> str | None:
+    if not line or line.startswith("#"):
+        return None
+    cand = None
+    if "{" in line and "}" in line:
+        cand = line[line.index("{"):line.rindex("}") + 1]
+    elif '"event":' in line and "}" in line:
+        # Recover from occasional Windows CP210x USB-UART leading-byte truncation (e.g. missing '{"so')
+        cand = '{"source":"esp32",' + line[line.index('"event":'):line.rindex("}") + 1]
+    if not cand:
+        return None
+    try:
+        obj = json.loads(cand)
+        if isinstance(obj, dict):
+            return json.dumps(obj, separators=(",", ":"))
+    except json.JSONDecodeError:
+        return None
+    return None
+
+
+device_on_ws = False
+
+
 async def serial_to_ws(ser, ws):
+    global device_on_ws
     while True:
         raw = await asyncio.to_thread(ser.readline)
         line = raw.decode("utf-8", "replace").strip()
         if not line:
             continue
-        if line.startswith("{"):
-            await ws.send(line)
-            print("device ->", line)
+        if line.startswith("# transport = ws"):
+            device_on_ws = True
+        elif line.startswith("# transport = serial"):
+            device_on_ws = False
+        recovered = extract_json_event(line)
+        if recovered:
+            await ws.send(recovered)
+            print("device ->", recovered)
         else:
             print(line)
 
@@ -45,13 +74,20 @@ async def ws_to_serial(ser, ws):
             data = json.loads(message)
         except json.JSONDecodeError:
             continue
-        if data.get("cmd"):  # only commands go to the device
-            ser.write((json.dumps(data, separators=(",", ":")) + "\n").encode())
-            print("-> device", message)
+        if not data.get("cmd") or data.get("source") == "esp32":
+            continue  # only app commands go to the device; never echo esp32 acks
+        if device_on_ws and not (data.get("cmd") == "config" and data.get("transport") == "serial"):
+            continue  # while device is on Wi-Fi WS, let Wi-Fi deliver commands without duplicating over USB
+        ser.write((json.dumps(data, separators=(",", ":")) + "\n").encode())
+        print("-> device", message)
 
 
 async def main():
     ser = serial.Serial(PORT, 115200, timeout=0.5)
+    await asyncio.sleep(0.8)
+    ser.write(b"transport serial\n")
+    await asyncio.sleep(0.2)
+    ser.write(b"set dial 1\n")
     async with connect(RELAY) as ws:
         print(f"Bridging {PORT} <-> {RELAY}. Ctrl+C to stop.")
         await asyncio.gather(serial_to_ws(ser, ws), ws_to_serial(ser, ws))

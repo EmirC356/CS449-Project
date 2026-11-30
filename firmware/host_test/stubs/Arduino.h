@@ -18,6 +18,7 @@ using std::min;
 #define INPUT 0x01
 #define OUTPUT 0x03
 #define INPUT_PULLUP 0x05
+#define INPUT_PULLDOWN 0x09
 #define constrain(amt, low, high) ((amt) < (low) ? (low) : ((amt) > (high) ? (high) : (amt)))
 
 class String {
@@ -64,9 +65,11 @@ inline String operator+(const String& a, unsigned long b) { return String(a.s + 
 extern unsigned long g_now;
 extern int g_pin[64];      // digitalRead / analogRead values
 extern int g_pwm[64];      // last analogWrite value per pin
+extern int g_mode[64];     // last pinMode per pin
 inline unsigned long millis() { return g_now; }
 inline void delay(unsigned long ms) { g_now += ms; }
-inline void pinMode(int, int) {}
+inline void delayMicroseconds(unsigned int) {}
+inline void pinMode(int p, int m) { g_mode[p] = m; }
 inline int digitalRead(int p) { return g_pin[p]; }
 inline int analogRead(int p) { return g_pin[p]; }
 inline void analogWrite(int p, int v) { g_pwm[p] = v; }

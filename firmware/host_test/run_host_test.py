@@ -76,11 +76,15 @@ def build(exe: Path) -> None:
 
 # ----------------------------------------------------------------------------- run + parse
 def run(exe: Path) -> dict:
-    out = subprocess.run([str(exe)], capture_output=True, text=True, errors="replace", timeout=60).stdout
+    r = subprocess.run([str(exe)], capture_output=True, text=True, errors="replace", timeout=60)
+    out = r.stdout
+    if r.returncode:   # a harness crash must not look like "missing steps"
+        tail = "\n".join(out.splitlines()[-15:])
+        sys.exit(f"HOST TEST CRASHED (exit code {r.returncode}) after:\n{tail}\n{r.stderr}")
     steps, cur = {}, None
     for line in out.splitlines():
         if line.startswith("## "):
-            cur = steps.setdefault(line[3:], {"msgs": [], "info": [], "vib": None, "led": None, "raw": []})
+            cur = steps.setdefault(line[3:], {"msgs": [], "info": [], "vib": None, "led": None, "modes": [], "raw": []})
             continue
         if cur is None:
             continue
@@ -93,6 +97,8 @@ def run(exe: Path) -> dict:
             cur["vib"] = int(line[4:])
         elif line.startswith("LED "):
             cur["led"] = tuple(int(x) for x in line[4:].split())
+        elif line.startswith("MODES "):
+            cur["modes"].append(tuple(int(x) for x in line[6:].split()))
         elif line.startswith("# ") and not line.startswith("# out "):
             cur["info"].append(line[2:])
     return steps
@@ -154,14 +160,33 @@ def main() -> int:
     def led(name, rgb):
         c.ok(steps[name]["led"] == rgb, f"{name}: expected LED {rgb}, got {steps[name]['led']}")
 
-    none("boot", "hello")                                     # nothing goes out before the link is up
-    h = ev("connect", "hello", fw="2.0", silenced=False, defer_left_s=0)
-    c.ok(h.get("cfg", {}).get("pattern") == "pulses" and h.get("cfg", {}).get("defer_s") == 120, "connect: hello has the default cfg")
-    # Current firmware: the dial reading taken before Wi-Fi is up is dropped and only a MOVED dial is sent
-    # (open question for P1, see README). If that behaviour is changed on purpose, update this check.
+    def count(name, event, n):
+        got = [m.get("event") for _, m in events.get(name, [])].count(event)
+        c.ok(got == n, f"{name}: expected {n} {event} event(s), got {got}")
+
+    # firmware defaults: USB serial transport, active-HIGH buttons, "burst" haptics, 600 ms base unit
+    default_cfg = {"vib_ms": 600, "vib_strength": 255, "pattern": "burst", "defer_s": 120, "brightness": 255,
+                   "dial": 1, "btn_high": 1}
+    h = ev("boot", "hello", fw="2.0", silenced=False, defer_left_s=0); via("boot", "hello", "serial")
+    c.ok(h.get("cfg") == {**default_cfg, "transport": "serial"}, f"boot: hello has the default cfg: {h.get('cfg')}")
+    none("boot", "request", "defer", "silence")               # idle active-HIGH buttons are not presses
+    led("boot", (0, 0, 0))
+    # Current firmware: in serial mode the link is up at boot, so the RESTING dial position is sent as a
+    # normal confidence event (~0.6 s after power-on); over Wi-Fi it is dropped until the dial moves.
+    # Open question for P1 (see README). If that behaviour is changed on purpose, update these checks.
+    ev("serial_idle", "confidence", value=3); via("serial_idle", "confidence", "serial")
+    none("serial_idle", "hello", "request", "defer", "silence")
+    c.ok(ev("wifi_start", "config", by="serial").get("cfg", {}).get("transport") == "serial",
+         "wifi_start: config should be reported on the old (serial) transport")
+    via("wifi_start", "config", "serial"); none("wifi_start", "hello", "confidence"); vib("wifi_start", 0)
+    c.ok(any('"event":"confidence"' in l and '"value":4' in l for l in steps["wifi_start"]["raw"]),
+         "wifi_start: the dial moved to 4, but the device did not even try to send it (# out line)")
+    h = ev("connect", "hello", fw="2.0", silenced=False, defer_left_s=0); via("connect", "hello", "ws")
+    c.ok(h.get("cfg") == {**default_cfg, "transport": "ws"}, f"connect: hello has the default cfg: {h.get('cfg')}")
     none("connect", "confidence")
-    ev("request", "request")
-    ev("offer_l3", "ack", id=1, cmd="offer"); vib("offer_l3", 3); none("offer_l3", "offer_blocked")
+    ev("request", "request"); count("request", "request", 1)
+    # "burst" (default) is 4 long pulses whatever the level; the level tacton is checked in offer_pulses_l3
+    ev("offer_l3", "ack", id=1, cmd="offer"); vib("offer_l3", 4); none("offer_l3", "offer_blocked")
     ev("request_clears_offer", "request"); led("request_clears_offer", (0, 0, 0))
     ev("defer", "defer", defer_s=120); led("defer", (0, 60, 0))
     ev("offer_while_deferred", "offer_blocked", level=2, reason="deferred"); vib("offer_while_deferred", 0)
@@ -170,28 +195,45 @@ def main() -> int:
     ev("offer_while_silenced", "offer_blocked", level=1, reason="silenced"); vib("offer_while_silenced", 0)
     ev("silence_off", "silence", silenced=False)
     cfg = ev("config_from_app", "config", by="app").get("cfg", {})
-    c.ok(cfg == {"vib_ms": 500, "vib_strength": 200, "pattern": "single", "defer_s": 30, "brightness": 128, "dial": 1, "transport": "ws"},
+    c.ok(cfg == {"vib_ms": 500, "vib_strength": 200, "pattern": "single", "defer_s": 30, "brightness": 128, "dial": 1, "btn_high": 1,
+                 "transport": "ws"},
          f"config_from_app: cfg not applied: {cfg}")
     ev("config_from_app", "ack", id=4); vib("config_from_app", 1)
     ev("defer_after_config", "defer", defer_s=30)
     ev("offer_single_pattern", "state", defer="ended"); vib("offer_single_pattern", 1)
     ev("led_off", "ack", id=6); led("led_off", (0, 0, 0))
+    ev("defer_again", "defer", defer_s=30); led("defer_again", (0, 30, 0))   # dim green at brightness 128
+    ev("defer_cancel", "defer", defer_s=0); led("defer_cancel", (0, 0, 0)); none("defer_cancel", "state")
+    ev("offer_after_cancel", "ack", id=15); none("offer_after_cancel", "offer_blocked", "state"); vib("offer_after_cancel", 1)
     c.ok(ev("serial_console_set", "config", by="serial").get("cfg", {}).get("defer_s") == 45, "serial_console_set: defer_s 45 not applied")
     none("serial_console_bad", "config")
     c.ok(any("usage" in i for i in steps["serial_console_bad"]["info"]) and any("unknown" in i for i in steps["serial_console_bad"]["info"]),
          "serial_console_bad: no usage/unknown message")
+    c.ok(any("pins(btn_high=1)" in i for i in steps["serial_pins"]["info"]), "serial_pins: no pins report")
+    c.ok(steps["serial_pins"]["modes"] == [(9, 9, 9)], f"serial_pins: buttons not back in INPUT_PULLDOWN: {steps['serial_pins']['modes']}")
+    count("serial_pins", "request", 1); none("serial_pins", "defer", "silence", "config")
+    c.ok(ev("btn_active_low", "config", by="serial").get("cfg", {}).get("btn_high") == 0, "btn_active_low: btn_high 0 not applied")
+    c.ok(steps["btn_active_low"]["modes"] == [(5, 5, 5)], f"btn_active_low: buttons not in INPUT_PULLUP: {steps['btn_active_low']['modes']}")
+    count("btn_active_low", "request", 1); none("btn_active_low", "defer", "silence")
+    c.ok(ev("btn_active_high", "config", by="app").get("cfg", {}).get("btn_high") == 1, "btn_active_high: btn_high 1 not applied")
+    c.ok(steps["btn_active_high"]["modes"] == [(9, 9, 9)], f"btn_active_high: buttons not in INPUT_PULLDOWN: {steps['btn_active_high']['modes']}")
+    ev("btn_active_high", "ack", id=16); count("btn_active_high", "request", 1); none("btn_active_high", "defer", "silence")
     c.ok(ev("combo_hold", "config", by="device").get("cfg", {}).get("pattern") == "pulses", "combo_hold: pattern did not go single -> pulses")
-    none("combo_hold", "defer", "silence")
+    none("combo_hold", "defer", "silence"); vib("combo_hold", 2)
     ev("sync_silenced", "ack", id=7)
     ev("offer_after_sync", "offer_blocked", reason="silenced")
     ev("sync_clear", "ack", id=9)
+    ev("offer_pulses_l3", "ack", id=17); none("offer_pulses_l3", "offer_blocked"); vib("offer_pulses_l3", 3)   # L3 = 3 pulses
+    c.ok(ev("combo_to_burst", "config", by="device").get("cfg", {}).get("pattern") == "burst", "combo_to_burst: pattern did not go pulses -> burst")
+    none("combo_to_burst", "defer", "silence"); vib("combo_to_burst", 4)
     ev("blink", "ack", id=10); led("blink", (0, 128, 0))
     ev("ping", "ack", id=11, cmd="ping")
     ev("unknown_cmd", "ack", id=12, cmd="dance")
     via("to_serial", "config", "ws"); via("to_serial", "hello", "serial"); via("to_serial", "ack", "serial")
+    vib("to_serial", 0)                                       # a transport switch does not vibrate
     via("serial_json_cmd", "ack", "serial"); ev("serial_json_cmd", "ack", id=14)
     via("serial_request", "request", "serial")
-    via("to_ws", "config", "serial"); via("to_ws", "hello", "ws")
+    via("to_ws", "config", "serial"); via("to_ws", "hello", "ws"); vib("to_ws", 0)
     ev("dial_high", "confidence", value=5)
     none("disconnect", "hello")
     end = " ".join(steps["end"]["raw"])
