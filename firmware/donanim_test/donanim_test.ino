@@ -23,7 +23,7 @@ const int POT   = 34;   // ADC1 pini: Wi-Fi acikken de calisir
 
 // LED renkleri ters cikiyorsa (acilista hepsi yaniyor, "kapali"da yaniyorsa)
 // elinizdeki LED ortak ANOT'tur: ortak bacagi GND yerine 3V3'e takin ve bunu true yapin.
-const bool COMMON_ANODE = false;
+const bool COMMON_ANODE = true;
 
 const int BUTTONS[3] = {BTN_REQUEST, BTN_DEFER, BTN_SILENCE};
 const char* NAMES[3] = {"REQUEST", "DEFER", "SILENCE"};

@@ -1,0 +1,4407 @@
+[
+  {
+    "type": "log",
+    "ev": "llm_warmup",
+    "ts": "2026-11-28T15:54:55.711Z",
+    "pid": "P01",
+    "mode": "study",
+    "task": null,
+    "cond": "C",
+    "model": "gpt-oss:20b",
+    "ms": 16099
+  },
+  {
+    "type": "log",
+    "ev": "session_start",
+    "ts": "2026-11-28T15:55:01.696Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": null,
+    "cond": "C",
+    "plan": [
+      {
+        "task": "T0",
+        "cond": "P",
+        "practice": true
+      },
+      {
+        "task": "T1",
+        "cond": "A"
+      },
+      {
+        "task": "T2",
+        "cond": "B"
+      },
+      {
+        "task": "T3",
+        "cond": "C"
+      }
+    ],
+    "model": "gpt-oss:20b",
+    "api": "ollama",
+    "llm_ok": true
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T15:56:44.705Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "sync",
+    "rtt_ms": 19.7
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T15:57:18.487Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 2,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T15:57:20.086Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 1,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T15:57:21.237Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 2,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T15:57:22.436Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 3,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-28T15:57:26.263Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "confidence": 3,
+    "order_step": 0,
+    "practice": true
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T15:58:02.309Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 1,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result = part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'L.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'H.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "practice_step",
+    "ts": "2026-11-28T15:58:02.309Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "step": "run"
+  },
+  {
+    "type": "log",
+    "ev": "offer",
+    "ts": "2026-11-28T15:58:02.310Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 1,
+    "rule": "practice_demo"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T15:58:02.329Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "offer",
+    "rtt_ms": 19
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T15:58:47.696Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 11
+  },
+  {
+    "type": "log",
+    "ev": "practice_step",
+    "ts": "2026-11-28T15:58:47.697Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "step": "request"
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T15:58:47.709Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 1,
+    "model": "canned"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T15:58:48.005Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 1,
+    "model": "canned",
+    "ms": 308,
+    "text": "Look at the line inside the loop in initials() that gives `result` its new value.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T15:58:48.022Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 17.2
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T15:59:04.240Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 2,
+    "source": "esp32",
+    "after_level": 1
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T15:59:13.685Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 14
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T15:59:13.686Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 2,
+    "model": "canned"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T15:59:14.212Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 2,
+    "model": "canned",
+    "ms": 526,
+    "text": "When you build a result step by step, each step has to add to what is already there. Assigning with `=` replaces the old value instead of keeping it.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T15:59:14.229Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 17.6
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T15:59:38.901Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 2,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result = part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'L.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'H.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T15:59:42.177Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 3,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result = part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'L.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'H.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "offer",
+    "ts": "2026-11-28T15:59:42.177Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 3,
+    "rule": "same_result_3_runs"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T15:59:42.194Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "offer",
+    "rtt_ms": 17.2
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T15:59:48.785Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 4,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result = part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'L.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'H.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T15:59:51.913Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 5,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result = part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'L.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'H.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T15:59:59.098Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 17
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T15:59:59.111Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 3,
+    "model": "canned"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T15:59:59.677Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 3,
+    "model": "canned",
+    "ms": 579,
+    "text": "Inside the loop, `result = ...` throws away the initials collected so far, so only the last one survives. The new initial has to be added to `result` instead.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T15:59:59.695Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 17.7
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:00:49.518Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 19
+  },
+  {
+    "type": "log",
+    "ev": "policy",
+    "ts": "2026-11-28T16:00:49.519Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "rule": "l4_locked"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:00:49.534Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "led_off",
+    "rtt_ms": 15.8
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:01:00.840Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 6,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result = part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'L.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'H.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "offer",
+    "ts": "2026-11-28T16:01:00.840Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 4,
+    "rule": "same_result_3_runs"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:01:00.857Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "offer",
+    "rtt_ms": 16.8
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:01:05.753Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 22
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T16:01:05.764Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 4,
+    "model": "canned"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T16:01:06.651Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 4,
+    "model": "canned",
+    "ms": 897,
+    "text": "```python\ndef initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result += part[0].upper() + \".\"\n    return result\n```\nWith `+=` each new initial is appended to the ones already in `result`, so all of them are kept.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:01:06.669Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 18.4
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:01:22.575Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 7,
+    "passed": 3,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result += part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'A.L.'",
+        "passed": true
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'G.B.H.'",
+        "passed": true
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "practice_step",
+    "ts": "2026-11-28T16:01:22.575Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "step": "solved"
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:01:25.633Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "defer",
+    "source": "esp32",
+    "seq": 24
+  },
+  {
+    "type": "log",
+    "ev": "policy",
+    "ts": "2026-11-28T16:01:25.633Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "rule": "defer",
+    "until": "2026-11-28T16:03:25.633Z",
+    "seconds": 120
+  },
+  {
+    "type": "log",
+    "ev": "practice_step",
+    "ts": "2026-11-28T16:01:25.633Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "step": "defer"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:01:25.649Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "led_off",
+    "rtt_ms": 16.4
+  },
+  {
+    "type": "log",
+    "ev": "practice_style",
+    "ts": "2026-11-28T16:02:01.696Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "A",
+    "style": "A"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:02:01.715Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "A",
+    "cmd": "sync",
+    "rtt_ms": 19.7
+  },
+  {
+    "type": "log",
+    "ev": "practice_style",
+    "ts": "2026-11-28T16:02:04.257Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "style": "P"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:02:04.276Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "sync",
+    "rtt_ms": 19.2
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-28T16:02:20.566Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "outcome": "solved",
+    "seconds": 294,
+    "runs": 7,
+    "hint_levels": [],
+    "final_code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result += part[0].upper() + \".\"\n    return result\n"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:02:20.586Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "sync",
+    "rtt_ms": 20.4
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:02:20.592Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 26.2
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:02:24.313Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "sync",
+    "rtt_ms": 19.9
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:02:54.598Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "value": 1,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:02:55.848Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "value": 2,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:02:57.048Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "value": 3,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:02:59.849Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "value": 4,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-28T16:03:01.772Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "confidence": 4,
+    "order_step": 1,
+    "practice": false
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:03:13.158Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "button": "request",
+    "source": "esp32",
+    "seq": 35
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T16:03:13.160Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "level": 4,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T16:03:16.297Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "level": 4,
+    "model": "gpt-oss:20b",
+    "ms": 3138,
+    "text": "```python\ndef longest_rise(nums):\n    if not nums:\n        return 0\n\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n\n    # Update best one last time for the final run\n    best = max(best, current)\n    return best\n```\n\nThe fix adds a final comparison after the loop so the last increasing run is considered, and it keeps the same logic for updating `best` whenever a run ends. This ensures that the longest run is correctly reported even if the list ends with an increasing sequence.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:03:16.316Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "blink",
+    "rtt_ms": 18.8
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:04:19.786Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "n": 1,
+    "passed": 4,
+    "total": 4,
+    "error": null,
+    "code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    best = max(best, current)\n    return best\n",
+    "tests": [
+      {
+        "call": "longest_rise([1, 2, 9, 4, 5])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([5, 1, 2, 3])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([4, 6, 8, 10])",
+        "got": "4",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-28T16:04:19.787Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "outcome": "solved",
+    "seconds": 78,
+    "runs": 1,
+    "hint_levels": [
+      4
+    ],
+    "final_code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    best = max(best, current)\n    return best\n"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:04:19.806Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "sync",
+    "rtt_ms": 19.3
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:04:19.813Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "blink",
+    "rtt_ms": 25.6
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:06:08.304Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "value": 3,
+    "source": "esp32"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:06:09.654Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "value": 4,
+    "source": "esp32"
+  },
+  {
+    "type": "log",
+    "ev": "questionnaire",
+    "ts": "2026-11-28T16:09:47.296Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "explanation": "it does not compare the last value and the current maximum",
+    "autonomy": [
+      1,
+      2,
+      3,
+      2,
+      2,
+      1
+    ],
+    "sus": [
+      1,
+      3,
+      2,
+      2,
+      3,
+      1,
+      2,
+      3,
+      3,
+      1
+    ],
+    "sus_score": 52.5,
+    "scales": {
+      "autonomy": "LCQ-6-adapted",
+      "sus": "SUS (Brooke 1996)",
+      "tlx": "Raw TLX (Hart & Staveland 1988; Hart 2006)",
+      "version": "2026-11-19"
+    },
+    "tlx_raw": {
+      "Mental demand": 20,
+      "Physical demand": 55,
+      "Temporal demand": 20,
+      "Performance": 45,
+      "Effort": 30,
+      "Frustration": 0
+    },
+    "tlx_mean": 28.3,
+    "outcome": {
+      "outcome": "solved",
+      "seconds": 78
+    }
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:09:47.321Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "cmd": "sync",
+    "rtt_ms": 19.6
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:10:31.664Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "value": 3,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:10:34.164Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "value": 4,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-28T16:10:42.738Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "confidence": 4,
+    "order_step": 2,
+    "practice": false
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:11:47.483Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "button": "request",
+    "source": "esp32",
+    "seq": 44
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T16:11:47.487Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "level": 2,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T16:11:49.073Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "level": 2,
+    "model": "gpt-oss:20b",
+    "ms": 1589,
+    "text": "The issue involves the **immutability of strings** and how string methods work. In Python, strings are immutable, so methods like `strip()` don’t change the original string; they return a new string with the modifications. You need to use that returned value if you want the cleaned word to be used in subsequent operations.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:11:49.091Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "cmd": "blink",
+    "rtt_ms": 17.6
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:12:52.829Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 1,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split().strip(\".,!?\"):\n        \n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:13:12.117Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 2,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split().strip(\".,!?\").list():\n        \n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:13:19.306Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "button": "request",
+    "source": "esp32",
+    "seq": 46
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:08.927Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 3,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split().str():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:15.837Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 4,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:16.237Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 5,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:16.884Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 6,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:17.044Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 7,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:17.249Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 8,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:17.413Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 9,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:17.580Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 10,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:17.755Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 11,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:17.914Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 12,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:18.088Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 13,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:18.249Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 14,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:18.479Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 15,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:18.618Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 16,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:18.801Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 17,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:18.959Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 18,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:19.126Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 19,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:19.293Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 20,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:19.519Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 21,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:21.048Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 22,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:21.263Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 23,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:14:31.629Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "n": 24,
+    "passed": 3,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word = word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'yes'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-28T16:14:31.630Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "outcome": "solved",
+    "seconds": 229,
+    "runs": 24,
+    "hint_levels": [
+      2
+    ],
+    "final_code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word = word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:14:31.649Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "cmd": "sync",
+    "rtt_ms": 19.4
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:14:31.656Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "cmd": "blink",
+    "rtt_ms": 26
+  },
+  {
+    "type": "log",
+    "ev": "questionnaire",
+    "ts": "2026-11-28T16:17:17.155Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T2",
+    "cond": "B",
+    "explanation": "word should be defined again",
+    "autonomy": [
+      4,
+      2,
+      5,
+      1,
+      1,
+      1
+    ],
+    "sus": [
+      2,
+      2,
+      3,
+      4,
+      3,
+      1,
+      2,
+      3,
+      3,
+      2
+    ],
+    "sus_score": 52.5,
+    "scales": {
+      "autonomy": "LCQ-6-adapted",
+      "sus": "SUS (Brooke 1996)",
+      "tlx": "Raw TLX (Hart & Staveland 1988; Hart 2006)",
+      "version": "2026-11-19"
+    },
+    "tlx_raw": {
+      "Mental demand": 80,
+      "Physical demand": 25,
+      "Temporal demand": 35,
+      "Performance": 40,
+      "Effort": 70,
+      "Frustration": 60
+    },
+    "tlx_mean": 51.7,
+    "outcome": {
+      "outcome": "solved",
+      "seconds": 229
+    }
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:17:17.177Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "sync",
+    "rtt_ms": 18.5
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:17:43.529Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 3,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:17:44.528Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 2,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:17:45.728Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 1,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:17:48.578Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 2,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:17:49.528Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 3,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:17:50.428Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 4,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:17:51.228Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 5,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-28T16:17:56.736Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "confidence": 5,
+    "order_step": 3,
+    "practice": false
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:19:08.707Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 1,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:19:45.055Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "button": "request",
+    "source": "esp32",
+    "seq": 57
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T16:19:45.057Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 1,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T16:19:45.709Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 1,
+    "model": "gpt-oss:20b",
+    "ms": 653,
+    "text": "Inspect the loop in `clean_average()`.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:19:45.725Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 15.7
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:20:15.735Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 3,
+    "after_level": 1
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:20:43.414Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 2,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n        return 0\n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:21:23.279Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 3,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n       \n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:21:26.077Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 4,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n       \n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:21:28.263Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 5,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n       \n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "offer",
+    "ts": "2026-11-28T16:21:28.264Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 2,
+    "rule": "same_result_3_runs"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:21:28.281Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "offer",
+    "rtt_ms": 16.9
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:21:57.452Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "button": "request",
+    "source": "screen"
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T16:21:57.453Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 2,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T16:21:58.573Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 2,
+    "model": "gpt-oss:20b",
+    "ms": 1121,
+    "text": "You’re altering the list you’re looping over. In general, a program should not change the collection it’s iterating through because the iterator’s internal state becomes inconsistent. Instead, build a new list (or use a separate loop) to collect the items you want to keep.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:21:58.590Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 16.4
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:22:16.212Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 6,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n       \n        if len(scores) == 0:\n            return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-28T16:22:25.347Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "value": 4,
+    "after_level": 2
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:24:06.531Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 7,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n            sum(scores) / len(scores)\n    if len(scores) == 0:\n        return 0\n    return \n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "None",
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "None",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "None",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:24:20.502Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 8,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n            sum(scores) / len(scores)\n    if len(scores) == 0:\n        return 0\n    return scores\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "[80, 90]",
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "[70, 200, 90]",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "[-2]",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:24:39.978Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 9,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n    if len(scores) == 0:\n        return 0\n    return  sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:25:40.509Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 10,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    boş = []\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n    if len(scores) == 0:\n        return 0\n    return  sum(boş) / len(boş)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:25:49.377Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 11,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    boş = []\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n        if len(scores) == 0:\n            return 0\n    return  sum(boş) / len(boş)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:25:49.852Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 12,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    boş = []\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n        if len(scores) == 0:\n            return 0\n    return  sum(boş) / len(boş)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "offer_suppressed",
+    "ts": "2026-11-28T16:25:49.853Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 3,
+    "rule": "same_result_3_runs",
+    "reason": "high_confidence"
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:25:50.023Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 13,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    boş = []\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n        if len(scores) == 0:\n            return 0\n    return  sum(boş) / len(boş)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:25:50.199Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 14,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    boş = []\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n        if len(scores) == 0:\n            return 0\n    return  sum(boş) / len(boş)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:25:51.783Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "button": "request",
+    "source": "esp32",
+    "seq": 61
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T16:25:51.784Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 3,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T16:25:53.490Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 3,
+    "model": "gpt-oss:20b",
+    "ms": 1706,
+    "text": "You’re removing items from `scores` while you’re looping over it, so the loop skips elements and the list ends up empty; then you divide by `len(boş)` which is still zero because you never add anything to `boş`. Build a new list of only the valid scores (e.g., by appending to `boş` inside the loop) and then compute the average from that list.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:25:53.508Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 17.5
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:26:12.324Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 15,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n    if len(scores) == 0:\n        return 0\n    return  sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-28T16:26:14.314Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "button": "request",
+    "source": "esp32",
+    "seq": 63
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-28T16:26:14.315Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 4,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-28T16:26:16.168Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "level": 4,
+    "model": "gpt-oss:20b",
+    "ms": 1854,
+    "text": "```python\ndef clean_average(scores):\n    # Build a new list containing only valid scores\n    valid = [s for s in scores if 0 <= s <= 100]\n\n    # If there are no valid scores, return 0\n    if not valid:\n        return 0\n\n    # Compute and return the average of the valid scores\n    return sum(valid) / len(valid)\n```\n\nThe function first creates a list of only the scores that lie between 0 and 100, avoiding any mutation of the original list while iterating. It then checks if that list is empty—returning 0 when there are no valid scores—and otherwise returns the average of the collected values.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:26:16.187Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 17.8
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:26:53.731Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 16,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    \n    valid = [s for s in scores if 0 <= s <= 100]\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n    if len(scores) == 0:\n        return 0\n    return  sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:26:54.575Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 17,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    \n    valid = [s for s in scores if 0 <= s <= 100]\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n           \n    if len(scores) == 0:\n        return 0\n    return  sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-28T16:27:03.234Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "n": 18,
+    "passed": 3,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    # Build a new list containing only valid scores\n    valid = [s for s in scores if 0 <= s <= 100]\n\n    # If there are no valid scores, return 0\n    if not valid:\n        return 0\n\n    # Compute and return the average of the valid scores\n    return sum(valid) / len(valid)",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "80.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-28T16:27:03.235Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "outcome": "solved",
+    "seconds": 547,
+    "runs": 18,
+    "hint_levels": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "final_code": "def clean_average(scores):\n    # Build a new list containing only valid scores\n    valid = [s for s in scores if 0 <= s <= 100]\n\n    # If there are no valid scores, return 0\n    if not valid:\n        return 0\n\n    # Compute and return the average of the valid scores\n    return sum(valid) / len(valid)"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:27:03.255Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "sync",
+    "rtt_ms": 19.6
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-28T16:27:03.260Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 25.4
+  },
+  {
+    "type": "log",
+    "ev": "questionnaire",
+    "ts": "2026-11-28T16:29:44.915Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C",
+    "explanation": "we need to build a new list",
+    "autonomy": [
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+    ],
+    "sus": [
+      4,
+      2,
+      3,
+      2,
+      3,
+      1,
+      4,
+      1,
+      3,
+      2
+    ],
+    "sus_score": 72.5,
+    "scales": {
+      "autonomy": "LCQ-6-adapted",
+      "sus": "SUS (Brooke 1996)",
+      "tlx": "Raw TLX (Hart & Staveland 1988; Hart 2006)",
+      "version": "2026-11-19"
+    },
+    "tlx_raw": {
+      "Mental demand": 50,
+      "Physical demand": 25,
+      "Temporal demand": 65,
+      "Performance": 55,
+      "Effort": 45,
+      "Frustration": 50
+    },
+    "tlx_mean": 48.3,
+    "outcome": {
+      "outcome": "solved",
+      "seconds": 547
+    }
+  },
+  {
+    "type": "log",
+    "ev": "session_end",
+    "ts": "2026-11-28T16:29:44.917Z",
+    "pid": "E01",
+    "mode": "study",
+    "task": "T3",
+    "cond": "C"
+  },
+  {
+    "type": "log",
+    "ev": "llm_warmup",
+    "ts": "2026-11-29T18:50:58.391Z",
+    "pid": "E02",
+    "mode": "demo",
+    "task": null,
+    "cond": "C",
+    "model": "gpt-oss:20b",
+    "ms": 13887
+  },
+  {
+    "type": "log",
+    "ev": "session_start",
+    "ts": "2026-11-29T18:50:58.392Z",
+    "pid": "E02",
+    "mode": "demo",
+    "task": null,
+    "cond": "C",
+    "plan": [],
+    "model": "gpt-oss:20b",
+    "api": "ollama",
+    "llm_ok": true
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:50:58.422Z",
+    "pid": "E02",
+    "mode": "demo",
+    "task": "T0",
+    "cond": "C",
+    "cmd": "sync",
+    "rtt_ms": 23.2
+  },
+  {
+    "type": "log",
+    "ev": "llm_warmup",
+    "ts": "2026-11-29T18:51:01.562Z",
+    "pid": "P01",
+    "mode": "study",
+    "task": null,
+    "cond": "C",
+    "model": "gpt-oss:20b",
+    "ms": 7
+  },
+  {
+    "type": "log",
+    "ev": "session_start",
+    "ts": "2026-11-29T18:51:06.591Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": null,
+    "cond": "C",
+    "plan": [
+      {
+        "task": "T0",
+        "cond": "P",
+        "practice": true
+      },
+      {
+        "task": "T1",
+        "cond": "A"
+      },
+      {
+        "task": "T2",
+        "cond": "C"
+      },
+      {
+        "task": "T3",
+        "cond": "B"
+      }
+    ],
+    "model": "gpt-oss:20b",
+    "api": "ollama",
+    "llm_ok": true
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:51:41.772Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "sync",
+    "rtt_ms": 19.1
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T18:52:08.184Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 2,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T18:52:08.883Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 1,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T18:52:12.033Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 2,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T18:52:12.734Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 3,
+    "source": "esp32",
+    "when": "pre_task"
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-29T18:52:20.576Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "confidence": 3,
+    "order_step": 0,
+    "practice": true
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T18:53:12.767Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 1,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result = part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'L.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'H.'",
+        "passed": false
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "practice_step",
+    "ts": "2026-11-29T18:53:12.768Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "step": "run"
+  },
+  {
+    "type": "log",
+    "ev": "offer",
+    "ts": "2026-11-29T18:53:12.768Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 1,
+    "rule": "practice_demo"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:53:12.795Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "offer",
+    "rtt_ms": 25.9
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T18:53:50.666Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 12
+  },
+  {
+    "type": "log",
+    "ev": "practice_step",
+    "ts": "2026-11-29T18:53:50.667Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "step": "request"
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-29T18:53:50.676Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 1,
+    "model": "canned"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-29T18:53:50.969Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 1,
+    "model": "canned",
+    "ms": 301,
+    "text": "Look at the line inside the loop in initials() that gives `result` its new value.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:53:50.988Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 18.1
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T18:54:31.231Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 3,
+    "after_level": 1
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T18:54:34.047Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "n": 2,
+    "passed": 3,
+    "total": 3,
+    "error": null,
+    "code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result += part[0].upper() + \".\"\n    return result\n",
+    "tests": [
+      {
+        "call": "initials(\"ada lovelace\")",
+        "got": "'A.L.'",
+        "passed": true
+      },
+      {
+        "call": "initials(\"Grace Brewster Hopper\")",
+        "got": "'G.B.H.'",
+        "passed": true
+      },
+      {
+        "call": "initials(\"Linus\")",
+        "got": "'L.'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "practice_step",
+    "ts": "2026-11-29T18:54:34.047Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "step": "solved"
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T18:55:02.860Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 14
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-29T18:55:02.863Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 2,
+    "model": "canned"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-29T18:55:03.388Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 2,
+    "model": "canned",
+    "ms": 526,
+    "text": "When you build a result step by step, each step has to add to what is already there. Assigning with `=` replaces the old value instead of keeping it.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:55:03.407Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 18.2
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T18:55:15.985Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "value": 5,
+    "after_level": 2
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T18:55:19.249Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "button": "request",
+    "source": "esp32",
+    "seq": 16
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-29T18:55:19.264Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 3,
+    "model": "canned"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-29T18:55:19.831Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "level": 3,
+    "model": "canned",
+    "ms": 581,
+    "text": "Inside the loop, `result = ...` throws away the initials collected so far, so only the last one survives. The new initial has to be added to `result` instead.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:55:19.849Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 17.2
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-29T18:55:29.471Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "outcome": "solved",
+    "seconds": 189,
+    "runs": 2,
+    "hint_levels": [
+      1,
+      2,
+      3
+    ],
+    "final_code": "def initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result += part[0].upper() + \".\"\n    return result\n"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:55:29.490Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "sync",
+    "rtt_ms": 18
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:55:29.496Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T0",
+    "cond": "P",
+    "cmd": "blink",
+    "rtt_ms": 24.3
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:55:34.374Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "sync",
+    "rtt_ms": 19.6
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-29T18:56:00.362Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "confidence": 3,
+    "order_step": 1,
+    "practice": false
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T18:58:26.515Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "n": 1,
+    "passed": 2,
+    "total": 4,
+    "error": null,
+    "code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return best\n",
+    "tests": [
+      {
+        "call": "longest_rise([1, 2, 9, 4, 5])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([5, 1, 2, 3])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([4, 6, 8, 10])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T18:59:02.964Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "n": 2,
+    "passed": 2,
+    "total": 4,
+    "error": null,
+    "code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return best\n",
+    "tests": [
+      {
+        "call": "longest_rise([1, 2, 9, 4, 5])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([5, 1, 2, 3])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([4, 6, 8, 10])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T18:59:03.665Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "n": 3,
+    "passed": 2,
+    "total": 4,
+    "error": null,
+    "code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return best\n",
+    "tests": [
+      {
+        "call": "longest_rise([1, 2, 9, 4, 5])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([5, 1, 2, 3])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([4, 6, 8, 10])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T18:59:04.273Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "n": 4,
+    "passed": 2,
+    "total": 4,
+    "error": null,
+    "code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return best\n",
+    "tests": [
+      {
+        "call": "longest_rise([1, 2, 9, 4, 5])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([5, 1, 2, 3])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([4, 6, 8, 10])",
+        "got": "1",
+        "passed": false
+      },
+      {
+        "call": "longest_rise([])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T18:59:16.304Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "button": "request",
+    "source": "esp32",
+    "seq": 21
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-29T18:59:16.306Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "level": 4,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-29T18:59:18.931Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "level": 4,
+    "model": "gpt-oss:20b",
+    "ms": 2626,
+    "text": "```python\ndef longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    # Compare the last run with the best one\n    return max(best, current)\n```\n\nThe bug was that the final increasing run was never compared to `best`. By adding `max(best, current)` after the loop, the function correctly accounts for a run that ends at the last element. This ensures that sequences like `[5, 1, 2, 3]` and `[4, 6, 8, 10]` return the correct lengths.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T18:59:18.949Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "blink",
+    "rtt_ms": 17
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T19:00:02.807Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "n": 5,
+    "passed": 4,
+    "total": 4,
+    "error": null,
+    "code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return max(best, current)",
+    "tests": [
+      {
+        "call": "longest_rise([1, 2, 9, 4, 5])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([5, 1, 2, 3])",
+        "got": "3",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([4, 6, 8, 10])",
+        "got": "4",
+        "passed": true
+      },
+      {
+        "call": "longest_rise([])",
+        "got": "0",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-29T19:00:02.809Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "outcome": "solved",
+    "seconds": 242,
+    "runs": 5,
+    "hint_levels": [
+      4
+    ],
+    "final_code": "def longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return max(best, current)"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:00:02.829Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "sync",
+    "rtt_ms": 19.4
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:00:02.835Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "cmd": "blink",
+    "rtt_ms": 25.5
+  },
+  {
+    "type": "log",
+    "ev": "questionnaire",
+    "ts": "2026-11-29T19:03:54.352Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T1",
+    "cond": "A",
+    "explanation": "It just returned best value, it should compare best and curremt value.",
+    "autonomy": [
+      1,
+      3,
+      5,
+      2,
+      3,
+      1
+    ],
+    "sus": [
+      5,
+      2,
+      5,
+      1,
+      3,
+      3,
+      1,
+      2,
+      3,
+      1
+    ],
+    "sus_score": 70,
+    "scales": {
+      "autonomy": "LCQ-6-adapted",
+      "sus": "SUS (Brooke 1996)",
+      "tlx": "Raw TLX (Hart & Staveland 1988; Hart 2006)",
+      "version": "2026-11-19"
+    },
+    "tlx_raw": {
+      "Mental demand": 20,
+      "Physical demand": 25,
+      "Temporal demand": 30,
+      "Performance": 60,
+      "Effort": 0,
+      "Frustration": 15
+    },
+    "tlx_mean": 25,
+    "outcome": {
+      "outcome": "solved",
+      "seconds": 242
+    }
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:03:54.379Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "cmd": "sync",
+    "rtt_ms": 19.8
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-29T19:04:04.567Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "confidence": 3,
+    "order_step": 2,
+    "practice": false
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T19:04:08.236Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "n": 1,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T19:04:36.957Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "button": "request",
+    "source": "esp32",
+    "seq": 26
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-29T19:04:36.959Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "level": 1,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-29T19:04:37.694Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "level": 1,
+    "model": "gpt-oss:20b",
+    "ms": 735,
+    "text": "Check the line where you strip punctuation.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:04:37.711Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 17.1
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T19:04:48.504Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "value": 2,
+    "after_level": 1
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T19:04:52.952Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "n": 2,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'no'",
+        "passed": false
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello,'",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T19:04:58.840Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "button": "request",
+    "source": "esp32",
+    "seq": 28
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-29T19:04:58.843Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "level": 2,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-29T19:05:00.254Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "level": 2,
+    "model": "gpt-oss:20b",
+    "ms": 1413,
+    "text": "The issue is about how string methods work in Python. Methods like `strip()` return a new string; they do not modify the original string in place. So if you call `word.strip(\".,!?\")` and ignore the result, the variable `word` stays unchanged, and the punctuation remains attached to the word. In general, when you want to keep the modified value, you must assign the result back to a variable.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:05:00.272Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 17.7
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T19:05:49.279Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "value": 4,
+    "after_level": 2
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T19:05:52.748Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "n": 3,
+    "passed": 3,
+    "total": 3,
+    "error": null,
+    "code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word = word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n",
+    "tests": [
+      {
+        "call": "most_common_word(\"a b a\")",
+        "got": "'a'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Yes! yes, YES no no\")",
+        "got": "'yes'",
+        "passed": true
+      },
+      {
+        "call": "most_common_word(\"Hello, world. Hello!\")",
+        "got": "'hello'",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-29T19:05:52.750Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "outcome": "solved",
+    "seconds": 108,
+    "runs": 3,
+    "hint_levels": [
+      1,
+      2
+    ],
+    "final_code": "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        word = word.strip(\".,!?\")\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    best = None\n    for word in counts:\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return best\n"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:05:52.769Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "cmd": "sync",
+    "rtt_ms": 18.9
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:05:52.775Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "cmd": "blink",
+    "rtt_ms": 24.5
+  },
+  {
+    "type": "log",
+    "ev": "questionnaire",
+    "ts": "2026-11-29T19:08:11.971Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T2",
+    "cond": "C",
+    "explanation": "we need to assign splitted word to a variable.",
+    "autonomy": [
+      5,
+      6,
+      5,
+      6,
+      5,
+      6
+    ],
+    "sus": [
+      4,
+      1,
+      5,
+      2,
+      4,
+      3,
+      4,
+      1,
+      3,
+      4
+    ],
+    "sus_score": 72.5,
+    "scales": {
+      "autonomy": "LCQ-6-adapted",
+      "sus": "SUS (Brooke 1996)",
+      "tlx": "Raw TLX (Hart & Staveland 1988; Hart 2006)",
+      "version": "2026-11-19"
+    },
+    "tlx_raw": {
+      "Mental demand": 90,
+      "Physical demand": 40,
+      "Temporal demand": 45,
+      "Performance": 80,
+      "Effort": 50,
+      "Frustration": 40
+    },
+    "tlx_mean": 57.5,
+    "outcome": {
+      "outcome": "solved",
+      "seconds": 108
+    }
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:08:11.995Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "cmd": "sync",
+    "rtt_ms": 19.4
+  },
+  {
+    "type": "log",
+    "ev": "task_start",
+    "ts": "2026-11-29T19:08:15.535Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "confidence": 3,
+    "order_step": 3,
+    "practice": false
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T19:08:16.369Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "n": 1,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T19:08:27.777Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "n": 2,
+    "passed": 1,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores.remove(s)\n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": "85.0",
+        "passed": true
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": "120.0",
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": "-2.0",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T19:08:31.941Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "button": "request",
+    "source": "esp32",
+    "seq": 33
+  },
+  {
+    "type": "log",
+    "ev": "hint_request",
+    "ts": "2026-11-29T19:08:31.942Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "level": 2,
+    "model": "gpt-oss:20b"
+  },
+  {
+    "type": "log",
+    "ev": "hint_shown",
+    "ts": "2026-11-29T19:08:33.253Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "level": 2,
+    "model": "gpt-oss:20b",
+    "ms": 1311,
+    "text": "The issue is that you’re changing the list you’re looping over. In general, a loop reads each element in turn; if you remove or add elements to that same list during the loop, the iteration can skip items or behave unpredictably. The safe way is to build a new list (or collect indices) instead of altering the original while iterating.",
+    "error": null
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:08:33.282Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "cmd": "blink",
+    "rtt_ms": 28.2
+  },
+  {
+    "type": "log",
+    "ev": "confidence",
+    "ts": "2026-11-29T19:08:36.284Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "value": 4,
+    "after_level": 2
+  },
+  {
+    "type": "log",
+    "ev": "button",
+    "ts": "2026-11-29T19:08:39.471Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "button": "request",
+    "source": "esp32",
+    "seq": 35
+  },
+  {
+    "type": "log",
+    "ev": "run",
+    "ts": "2026-11-29T19:09:25.517Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "n": 3,
+    "passed": 0,
+    "total": 3,
+    "error": null,
+    "code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores = scores.remove(s)\n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n",
+    "tests": [
+      {
+        "call": "clean_average([80, -5, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([70, 150, 200, 90])",
+        "got": null,
+        "passed": false
+      },
+      {
+        "call": "clean_average([-1, -2])",
+        "got": null,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "type": "log",
+    "ev": "task_end",
+    "ts": "2026-11-29T19:09:28.834Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "outcome": "ended",
+    "seconds": 73,
+    "runs": 3,
+    "hint_levels": [
+      2
+    ],
+    "final_code": "def clean_average(scores):\n    for s in scores:\n        if s < 0 or s > 100:\n            scores = scores.remove(s)\n    if len(scores) == 0:\n        return 0\n    return sum(scores) / len(scores)\n"
+  },
+  {
+    "type": "log",
+    "ev": "device_rtt",
+    "ts": "2026-11-29T19:09:28.853Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "cmd": "sync",
+    "rtt_ms": 18.4
+  },
+  {
+    "type": "log",
+    "ev": "questionnaire",
+    "ts": "2026-11-29T19:10:54.576Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B",
+    "explanation": "I could not do.",
+    "autonomy": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      1
+    ],
+    "sus": [
+      1,
+      1,
+      3,
+      1,
+      1,
+      1,
+      1,
+      4,
+      2,
+      1
+    ],
+    "sus_score": 50,
+    "scales": {
+      "autonomy": "LCQ-6-adapted",
+      "sus": "SUS (Brooke 1996)",
+      "tlx": "Raw TLX (Hart & Staveland 1988; Hart 2006)",
+      "version": "2026-11-19"
+    },
+    "tlx_raw": {
+      "Mental demand": 100,
+      "Physical demand": 45,
+      "Temporal demand": 25,
+      "Performance": 100,
+      "Effort": 90,
+      "Frustration": 85
+    },
+    "tlx_mean": 74.2,
+    "outcome": {
+      "outcome": "ended",
+      "seconds": 73
+    }
+  },
+  {
+    "type": "log",
+    "ev": "session_end",
+    "ts": "2026-11-29T19:10:54.578Z",
+    "pid": "E02",
+    "mode": "study",
+    "task": "T3",
+    "cond": "B"
+  }
+]

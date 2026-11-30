@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 449 Grup 18 · Bugün Ne Yaptık? (Anlama &amp; Doğrulama Rehberi)</title>
+<style>
+:root {
+  --bg: #f5f7f8; --surface: #ffffff; --sunken: #ebf0f1; --fg: #15222a; --muted: #53646f; --line: #d4dfe1;
+  --accent: #0f7b6c; --accent-soft: #ddf2ee;
+  --ok: #0c7a43; --ok-soft: #e0f5e9;
+  --warn: #9a5b00; --warn-soft: #fdf1d8;
+  --crit: #b42318; --crit-soft: #fde7e5;
+  --blue: #1d4ed8; --blue-soft: #e4edff;
+  --purple: #6d28d9; --purple-soft: #efe7ff;
+  --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: Consolas, "Cascadia Code", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1619; --surface: #162126; --sunken: #1d2b31; --fg: #e7eff1; --muted: #9db2ba; --line: #2a3c43;
+  --accent: #49c5b0; --accent-soft: #153a35;
+  --ok: #61d499; --ok-soft: #143425;
+  --warn: #f2b75e; --warn-soft: #3a2a12;
+  --crit: #ff8c80; --crit-soft: #3e1b18;
+  --blue: #7eaaff; --blue-soft: #192b4c;
+  --purple: #c4b5fd; --purple-soft: #2e1d54;
+  color-scheme: dark;
+}}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15.5px/1.6 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 26px 18px 80px; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; line-height: 1.15; }
+h2 { font-size: 21px; font-weight: 700; }
+h3 { font-size: 16.5px; font-weight: 700; }
+p { margin: 0; }
+ul, ol { margin: 6px 0 0; padding-left: 20px; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: .86em; background: var(--sunken); padding: 2px 6px; border-radius: 5px; }
+a { color: var(--blue); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+.muted { color: var(--muted); }
+.eyebrow { font: 700 11.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+section { margin-top: 32px; display: grid; gap: 14px; }
+
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; }
+.card.accent { border-left: 5px solid var(--accent); }
+.card.blue { border-left: 5px solid var(--blue); }
+.card.warn { border-left: 5px solid var(--warn); }
+.card.purple { border-left: 5px solid var(--purple); }
+.card.ok { border-left: 5px solid var(--ok); }
+
+.nav { display: flex; flex-wrap: wrap; gap: 7px; position: sticky; top: 0; z-index: 15; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.nav a { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.nav a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1.1 var(--mono); padding: 5px 10px; border-radius: 999px; background: var(--sunken); color: var(--fg); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.crit { background: var(--crit-soft); color: var(--crit); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+.diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 680px) { .diff { grid-template-columns: 1fr; } }
+.old { background: var(--crit-soft); border-radius: 10px; padding: 11px 13px; font-size: 14px; }
+.new { background: var(--ok-soft); border-radius: 10px; padding: 11px 13px; font-size: 14px; }
+.lbl { display: block; font: 700 11.5px var(--mono); text-transform: uppercase; margin-bottom: 4px; }
+.old .lbl { color: var(--crit); }
+.new .lbl { color: var(--ok); }
+
+.explain { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; }
+.verify-box { background: var(--blue-soft); border: 1px solid color-mix(in srgb, var(--blue) 30%, transparent); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--sunken); font: 700 11.5px var(--mono); text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+
+.code-mini { background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font: 12.5px/1.45 var(--mono); white-space: pre-wrap; }
+
+/* Interactive checklist */
+.chk-item { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; background: var(--sunken); border-radius: 10px; padding: 11px 13px; }
+.chk-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+.chk-item.done { opacity: .6; }
+.chk-item.done .chk-t { text-decoration: line-through; }
+.chk-t { font-weight: 700; }
+
+.prog { display: flex; justify-content: space-between; font: 700 13px var(--mono); color: var(--accent); }
+.bar { height: 9px; background: var(--sunken); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">CS 449 Grup 18 · 28 Kasım 2026 · Şeffaf Özet &amp; Doğrulama Rehberi</div>
+    <h1>Bugün Yaptığımız 4 İş: Ne Değişti, Neden Değişti, Nasıl Doğrularsın?</h1>
+    <p class="muted">
+      Jüride ve sunumda <b>her şeyi kendi cümlelerinle savunabilmen</b> için bugün dokunduğumuz tüm dosyaları sade Türkçe ile tek tek anlattım. En altta kendi kontrol/doğrulama tik listen var.
+    </p>
+    <div class="badges">
+      <span class="badge ok">1. Ölçek &amp; Makale Doğrulaması</span>
+      <span class="badge blue">2. T1–T3 Puanlama Rubriği</span>
+      <span class="badge warn">3. Uzman Değerlendirme Aracı</span>
+      <span class="badge">4. 8 Slaytlık PP2 Sunumu + Konuşma Metni</span>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="#genel">Özet Harita</a>
+    <a href="#bolum1">1. Makale &amp; Ölçekler</a>
+    <a href="#bolum2">2. T1–T3 Rubrik</a>
+    <a href="#bolum3">3. Uzman Test Formu</a>
+    <a href="#bolum4">4. 8 Slaytlık PP2</a>
+    <a href="#dogrula">5. Senin Doğrulama Listen</a>
+  </nav>
+
+  <!-- ÖZET HARİTA -->
+  <section id="genel">
+    <div class="card">
+      <div class="eyebrow">Büyük Resim</div>
+      <h2>Hangi Dosyalar Oluşturuldu veya Değiştirildi?</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Dosya</th><th>İşlem</th><th>Sade Türkçe ile Ne İşe Yarıyor?</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>docs/QUESTIONNAIRES.md</code></td>
+              <td><span class="badge blue">Güncellendi</span></td>
+              <td>Boş duran <b>LCQ-6</b> ve <b>NASA-TLX</b> orijinal makale güvenilirlik (<code>α</code>) bilgileri dolduruldu.</td>
+            </tr>
+            <tr>
+              <td><code>docs/EVALUATION_PROTOCOL.md</code></td>
+              <td><span class="badge blue">Güncellendi</span></td>
+              <td>Yanlış yazılmış bir makale başlığı düzeltildi, eksik yazar adları tamamlandı, riskli bir iddia (C4) düzeltildi, C8 "doğrulandı" işaretlendi.</td>
+            </tr>
+            <tr>
+              <td><code>docs/RUBRIC.md</code></td>
+              <td><span class="badge ok">Yeni Oluşturuldu</span></td>
+              <td>Öğrencinin "hata neydi?" cevabını <b>0 / 1 / 2</b> olarak adil puanlamak için T1, T2, T3 cevap anahtarı ve örnekleri.</td>
+            </tr>
+            <tr>
+              <td><code>docs/expert_eval_sheet.html</code></td>
+              <td><span class="badge ok">Yeni Oluşturuldu</span></td>
+              <td>Pazartesi 3 dış değerlendirici (IF100 TA + CS201 LA/TA) denerken ders formatında (Nielsen H1–H10 + 0–4 Severity) not alma aracı.</td>
+            </tr>
+            <tr>
+              <td><code>docs/PP2_Calibrated_AI_Feedback.pptx</code></td>
+              <td><span class="badge ok">Yeni Oluşturuldu</span></td>
+              <td>8 slaytlık PP2 sunum dosyası. Teknik veriler dolu; sadece Pazartesi gelecek TA bulguları ve gerçek kutu fotoğrafı boş bırakıldı (sarı işaretli).</td>
+            </tr>
+            <tr>
+              <td><code>docs/PP2_SPEECH.md</code></td>
+              <td><span class="badge ok">Yeni Oluşturuldu</span></td>
+              <td>5 kişinin tamamı için ~7 dakikalık konuşma metni + jürinin sorabileceği 11 kritik sorunun kısa Türkçe cevabı.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 1: MAKALE VE ÖLÇEKLER -->
+  <section id="bolum1">
+    <div class="card accent">
+      <div>
+        <div class="eyebrow">Bölüm 1 · docs/QUESTIONNAIRES.md &amp; docs/EVALUATION_PROTOCOL.md</div>
+        <h2>Makale ve Anket (Ölçek) Doğrulaması Neden Gerekti?</h2>
+      </div>
+
+      <div class="explain">
+        <b>Polat Hoca'nın kesin kuralı neydi?</b> (<code>teacher_notes.txt</code>)<br>
+        1. Kendi kafandan anket sorusu yazma; literatürde kanıtlanmış (validated) anket kullan ve <b>orijinal makaledeki güvenilirlik değerini (Cronbach's α)</b> + kendi verindeki α'yı raporla.<br>
+        2. Slayttaki <b>her iddianın ve her makalenin</b> gerçek olduğundan emin ol; kafadan atılan veya yanlış yazılan kaynak görürsem puan kırarım.
+      </div>
+
+      <h3>1A. "Cronbach's α (Alfa)" Nedir? (20 Saniyede Anla)</h3>
+      <p>
+        Bir ankette aynı şeyi ölçen 6 veya 10 soru vardır (örneğin <i>"AI bana seçim hakkı tanıdı mı?"</i>). Eğer bir katılımcı aynı konudaki bu 6 soruya tutarlı cevaplar veriyorsa <b>Cronbach's α</b> yüksek çıkar (0 ile 1 arasında bir sayı). Bilimsel çalışmalarda <b>α ≥ 0.70</b> "bu anket tutarlı ölçüyor" demektir.
+      </p>
+
+      <h3>1B. Bugün Neyi Bulup Doldurduk &amp; Neyi Düzelttik?</h3>
+
+      <!-- Change 1: LCQ-6 -->
+      <div class="diff">
+        <div class="old">
+          <span class="lbl">Öncesi (Eksik Boşluk Vardı)</span>
+          <code>QUESTIONNAIRES.md</code> içinde LCQ-6 için şöyle bir boşluk duruyordu:<br>
+          <i>"We have not yet read the α in the primary papers... α = ___ (source ___, n = ___)"</i>
+        </div>
+        <div class="new">
+          <span class="lbl">Sonrası (Dolduruldu)</span>
+          <b>Williams &amp; Deci (1996, JPSP):</b> 15-maddelik LCQ <code>α = .96</code> (tıp öğrencileri).<br>
+          <b>Black &amp; Deci (2000, Science Education):</b> Üniversite organik kimya (<code>N = 289</code>) <code>α = .93</code>.<br>
+          6-maddelik kısa form literatürde <code>α ≈ .75–.95</code> aralığında. <i>(Biz bunu "AI tutor"a uyarladığımız için asıl belirleyici kendi verimizdeki α olacak.)</i>
+        </div>
+      </div>
+
+      <!-- Change 2: NASA-TLX -->
+      <div class="diff">
+        <div class="old">
+          <span class="lbl">Öncesi (NASA-TLX)</span>
+          Sadece 2020 tarihli bir yaşlı yetişkin çalışmasının test-retest sayısı vardı; orijinal <b>Hart &amp; Staveland (1988)</b> ve <b>Hart (2006)</b> açıklaması eksikti.
+        </div>
+        <div class="new">
+          <span class="lbl">Sonrası (Dolduruldu)</span>
+          <b>Hart &amp; Staveland (1988):</b> 6 alt boyutun tek boyutlu puanlamaya göre değerlendiriciler arası varyansı azalttığı ve görev zorluğuna duyarlı olduğu eklendi.<br>
+          <b>Hart (2006):</b> 20 yıllık derlemede, 15 ikili karşılaştırma yapmadan doğrudan 6 puanın ortalamasını alan <b>Raw TLX</b>'in aynı duyarlılığı çok daha kısa sürede verdiği eklendi.
+        </div>
+      </div>
+
+      <!-- Change 3: Prather Title Bug -->
+      <div class="diff">
+        <div class="old">
+          <span class="lbl">Öncesi — YANLIŞ MAKALE BAŞLIĞI YAKALANDI!</span>
+          Eski <code>EVALUATION_PROTOCOL.md</code>'de Prather (2023) şöyle yazılmıştı:<br>
+          <i>"It's weird that it <b>produces something</b>": Novices' interactions with AI code generators.</i><br>
+          <b>Tehlike:</b> Böyle bir başlık yok! Hoca Google Scholar'a yazsa yakalardı.
+        </div>
+        <div class="new">
+          <span class="lbl">Sonrası — GERÇEK BAŞLIKLA DÜZELTİLDİ</span>
+          <b>Prather, Reeves, Denny, Becker, Leinonen, Luxton-Reilly, Powell, Finnie-Ansley, &amp; Santos (2023):</b><br>
+          <i>"It's weird that it <b>knows what I want</b>": Usability and interactions with Copilot for novice programmers.</i> (ACM TOCHI)
+        </div>
+      </div>
+
+      <!-- Change 4: Bastani & C4 & C8 -->
+      <div class="diff">
+        <div class="old">
+          <span class="lbl">Öncesi — Riskli C4 İddiası &amp; Eksik C8</span>
+          • <b>C4:</b> CodeHelp, CodeAid, CS50 Duck için <i>"ipucu derinlikleri sabit"</i> diyordu — jüri "CodeAid'de kademeli menü var, sabit değil ki" diyebilirdi.<br>
+          • <b>Bastani (2025):</b> Sadece "et al." yazıyordu.<br>
+          • <b>C8 (Hızlı tepki):</b> Hâlâ "ölçülecek" görünüyordu.
+        </div>
+        <div class="new">
+          <span class="lbl">Sonrası — Savunulabilir &amp; Doğrulanmış</span>
+          • <b>C4:</b> <i>"Doğrudan kodu gizliyorlar ama hâlâ reaktif sohbet araçları; öğrencinin anlık güven/hata durumuna göre otomatik kalibrasyonları ve gözü koddan ayırmayan fiziksel kontrol cihazları yok"</i> şeklinde %100 doğru hale getirildi.<br>
+          • <b>Bastani (2025):</b> Tüm 6 yazar eklendi (H. Bastani, O. Bastani, A. Sungu, H. Ge, Ö. Kabakcı, R. Mariman, PNAS).<br>
+          • <b>C8:</b> Dünkü V1/V5 ölçümlerimizle (USB 14.91 ms, Wi-Fi 14.98 ms &lt; 100 ms) <b>VERIFIED</b> yapıldı.
+        </div>
+      </div>
+
+      <div class="verify-box">
+        <b>🔍 Sen Bunu 2 Dakikada Nasıl Doğrularsın?</b> Aşağıdaki Google Scholar arama linklerine tıklayıp yazar/başlık/sayıların gerçekten tuttuğunu kendi gözünle kontrol edebilirsin:<br>
+        • <a href="https://scholar.google.com/scholar?q=Black+Deci+2000+organic+chemistry+Learning+Climate+Questionnaire" target="_blank">Black &amp; Deci (2000) LCQ</a> ·
+        <a href="https://scholar.google.com/scholar?q=Williams+Deci+1996+Internalization+of+biopsychosocial+values" target="_blank">Williams &amp; Deci (1996)</a> ·
+        <a href="https://scholar.google.com/scholar?q=Prather+2023+It%27s+Weird+That+it+Knows+What+I+Want+TOCHI" target="_blank">Prather et al. (2023) TOCHI</a> ·
+        <a href="https://scholar.google.com/scholar?q=Bastani+2025+Generative+AI+without+guardrails+can+harm+learning+PNAS" target="_blank">Bastani et al. (2025) PNAS</a> ·
+        <a href="https://scholar.google.com/scholar?q=Hart+2006+NASA-Task+Load+Index+20+years+later" target="_blank">Hart (2006) Raw TLX</a>
+      </div>
+
+      <!-- Yeni detaylı açıklama: Neden kimya makalesi? Nereden seçtik? PDF'te alfa nasıl bulunur? -->
+      <div style="background:var(--sunken); border:1px solid var(--line); border-radius:12px; padding:15px 17px; display:grid; gap:11px;">
+        <h3 style="color:var(--accent)">1C. Sık Sorulan Soru: "Bu Makale Organik Kimya Diyor, Bizim Projemizle Ne Alakası Var?"</h3>
+
+        <p>
+          <b>Kısa cevap:</b> <b>Black &amp; Deci (2000)</b> makalesini <i>kimya konusu için değil</i>, kullandığımız <b>LCQ-6 anketinin ("algılanan özerklik desteği") geliştirilip üniversite öğrencilerinde doğrulandığı orijinal makale</b> olduğu için kaynak gösteriyoruz.
+        </p>
+
+        <div class="grid-3">
+          <div style="background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:11px;">
+            <b>NASA-TLX (1988)</b>
+            <p class="muted" style="font-size:13.5px; margin-top:4px;">Orijinali <b>uçak pilotları ve havacılık</b> için yapılmış — ama 35+ yıldır HCI'da web/donanım iş yükü ölçmek için standart ölçek.</p>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:11px;">
+            <b>SUS (1996)</b>
+            <p class="muted" style="font-size:13.5px; margin-top:4px;">Orijinali 1986'da <b>ofis bilgisayar yazılımları</b> için yapılmış — bugün VR, mobil ve ESP32 dahil her yerde standart.</p>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:11px;">
+            <b>LCQ-6 (1996 / 2000)</b>
+            <p class="muted" style="font-size:13.5px; margin-top:4px;">İlk kez <b>tıp (1996)</b> ve <b>organik kimya (2000)</b> derslerinde doğrulanmış — resmi formu <code>my instructor → the AI tutor</code> uyarlamasına açıkça izin verir.</p>
+          </div>
+        </div>
+
+        <div>
+          <b>Bu makaleyi seçeceğimizi nereden bildik? (Rastgele değil, 3 adımlı zincir):</b>
+          <ol style="font-size:14.5px;">
+            <li><b>Ne ölçmek istiyoruz? (H3):</b> AI yardımcısının öğrencinin <i>özerkliğini (perceived autonomy support)</i> destekleyip desteklemediğini.</li>
+            <li><b>Hangi resmi ölçek bunu ölçer?</b> Öz Belirleme Kuramı'nın resmi sitesinde (<a href="https://selfdeterminationtheory.org/learning-climate-questionnaire/" target="_blank">selfdeterminationtheory.org/learning-climate-questionnaire</a>) bir öğreticinin özerklik desteğini ölçen standart anket <b>LCQ</b> ve 6 soruluk kısa formu <b>LCQ-6</b>'dır.</li>
+            <li><b>Orijinal doğrulama makaleleri nereden geldi?</b> Resmi LCQ PDF'inin kendi altında, anketin yaratıcısı <b>Edward L. Deci</b> doğrudan <b>Williams &amp; Deci (1996)</b> ve <b>Black &amp; Deci (2000)</b> makalelerini ana doğrulama kaynakları olarak veriyor.</li>
+          </ol>
+        </div>
+
+        <div class="explain">
+          <b>📄 PDF'in İçinden <code>α</code> (Cronbach's alpha) Değerini 5 Saniyede Nasıl Doğrularsın?</b><br>
+          1. Yukarıdaki <b>Black &amp; Deci (2000)</b> Google Scholar linkinde <b>en üstteki 1. sonuca</b> tıkla: <i>"The effects of instructors' autonomy support and students' autonomous motivation on learning organic chemistry..."</i> (Yazarlar: <code>AE Black, EL Deci</code>, <i>Science Education</i>, 2000 — sağdaki <b><code>FullText@SabanciUniLib</code></b> veya <b><code>[PDF] wiley.com</code></b> linki tam metni açar).<br>
+          2. <i>Dikkat:</i> 2. sıradaki Liu (2018) gibi başka bir kimya makalesine değil, tam olarak <code>Black &amp; Deci (2000)</code> makalesine gir.<br>
+          3. PDF açılınca <code>Ctrl + F</code> yapıp <b><code>Learning Climate</code></b> veya <b><code>alpha</code></b> arat: <b>Method → Measures</b> bölümünde ölçeğin kaç soru olduğu ve <code>α</code> değeri, <b>Participants</b> bölümünde ise toplam öğrenci sayısı (<code>N</code>) yazar.
+        </div>
+
+        <div style="background:var(--ok-soft); border:1px solid color-mix(in srgb, var(--ok) 30%, transparent); border-radius:10px; padding:11px 14px; font-size:14.5px;">
+          <b>🎤 Jüride "Kimya makalesinin sizinle ne alakası var?" diye sorulursa 2 cümlelik hazır cevap:</b><br>
+          <i>"Black &amp; Deci (2000)'ü kimya konusu için değil, kullandığımız LCQ-6 özerklik ölçeğinin orijinal üniversite öğrenci doğrulaması olduğu için alıntılıyoruz (NASA-TLX'in havacılıkta geliştirilip HCI'da kullanılması gibi). Farklı bir alandan AI tutor'a uyarladığımız için de Polat Hoca'nın vurguladığı gibi kendi verimizde koşul bazlı Cronbach's α hesaplayıp (hedef ≥ 0.70) güvenilirliğini tekrar doğruluyoruz."</i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 2: RUBRİK -->
+  <section id="bolum2">
+    <div class="card blue">
+      <div>
+        <div class="eyebrow" style="color:var(--blue)">Bölüm 2 · docs/RUBRIC.md</div>
+        <h2>Explain-the-Bug Rubriği (0 / 1 / 2) Nedir, Neden Yazdık?</h2>
+      </div>
+
+      <div class="explain">
+        <b>Ne işe yarıyor?</b> Bizim <b>H2 hipotezimiz</b> şu: <i>"Calibrated (C) kullanan öğrenci, Full Answer (A) kullanan öğrenciye göre hatayı gerçekten daha iyi anlar."</i><br>
+        Bunu test etmek için görev bitince öğrenciye soruyoruz: <i>"Kendi cümlelerinle: kodda ne yanlıştı ve neden yanlış sonuç veriyordu?"</i><br>
+        Ama bu açık uçlu bir metin! "Bence 1, sence 2" tartışması olmasın diye deney başlamadan önce <b>kesin puanlama kuralı (rubrik)</b> yazmak şart. Deney bitince ekipten 2 kişi, öğrencinin A/B/C hangi modda olduğunu <b>görmeden (kör / blind)</b> cevapları 0–2 puanlayacak ve aralarındaki uyum <b>Cohen's κ (kappa ≥ 0.61)</b> ile hesaplanacak.
+      </div>
+
+      <h3>Genel Kural Çok Basit:</h3>
+      <div class="grid-3">
+        <div style="background:var(--crit-soft); padding:11px; border-radius:10px;">
+          <b style="color:var(--crit)">0 Puan · Yanlış / Yok</b>
+          <p style="font-size:13.5px; margin-top:4px;">Boş, "bilmiyorum", yanlış satırı suçluyor, ya da sadece testin fail ettiğini söylüyor.</p>
+        </div>
+        <div style="background:var(--warn-soft); padding:11px; border-radius:10px;">
+          <b style="color:var(--warn)">1 Puan · Kısmi (Sadece Yer/Fix)</b>
+          <p style="font-size:13.5px; margin-top:4px;">Neyin değişeceğini biliyor (örn. <code>word = word.strip()</code>) ama <b>NEDEN</b> bozuk olduğunu açıklamıyor.</p>
+        </div>
+        <div style="background:var(--ok-soft); padding:11px; border-radius:10px;">
+          <b style="color:var(--ok)">2 Puan · Tam (Kök Neden + Neden)</b>
+          <p style="font-size:13.5px; margin-top:4px;">Hem <b>kök nedeni</b> hem de <b>bu yüzden hangi testin neden bozulduğunu</b> açıklıyor.</p>
+        </div>
+      </div>
+
+      <h3><code>demo/app.html</code>'deki 3 Gerçek Görevin Bug'ları (Senin Kontrolün İçin)</h3>
+      <div class="grid-3">
+        <div style="background:var(--sunken); padding:12px; border-radius:10px;">
+          <b>T1 · Longest rising run</b>
+          <p style="font-size:13.5px; margin-top:5px;"><b>Kök neden:</b> <code>best = max(best, current)</code> sadece <code>else</code> içinde güncelleniyor. En uzun artan seri listenin <b>sonuna kadar</b> giderse (örn. <code>[4,6,8,10]</code>) <code>else</code> hiç çalışmadığı için <code>best</code> güncellenmeden dönüyor.</p>
+        </div>
+        <div style="background:var(--sunken); padding:12px; border-radius:10px;">
+          <b>T2 · Most common word</b>
+          <p style="font-size:13.5px; margin-top:5px;"><b>Kök neden:</b> <code>word.strip(".,!?")</code> sonucu bir değişkene atanmıyor. Python stringleri <b>immutable</b> (değiştirilemez) olduğu için noktalama silinmiyor, <code>"yes!"</code> ve <code>"yes,"</code> ayrı kelimeler gibi sayılıyor.</p>
+        </div>
+        <div style="background:var(--sunken); padding:12px; border-radius:10px;">
+          <b>T3 · Average of valid scores</b>
+          <p style="font-size:13.5px; margin-top:5px;"><b>Kök neden:</b> <code>for s in scores:</code> döngüsü içinde <code>scores.remove(s)</code> yapılıyor. Listeden eleman silinince sağdaki elemanlar sola kayıyor ve silinenin hemen <b>sonrasındaki eleman atlanıyor</b> (örn. 150 silinince 200 kontrol edilmeden kalıyor).</p>
+        </div>
+      </div>
+
+      <div class="verify-box">
+        <b>🔍 Ekstra Teknik Kontrol:</b> <code>analysis/analyze.py</code> kodunu açıp baktım; CSV sütun adlarını <code>pid,task,rater1,rater2</code> şeklinde bekliyormuş. <code>docs/RUBRIC.md</code> dosyasındaki CSV örneğini de birebir bu sütunlara göre düzelttim ki ileride analiz scripti hata vermesin.
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 3: UZMAN DEĞERLENDİRME -->
+  <section id="bolum3">
+    <div class="card purple">
+      <div>
+        <div class="eyebrow" style="color:var(--purple)">Bölüm 3 · docs/expert_eval_sheet.html</div>
+        <h2>Uzman Değerlendirme Formu Neden Böyle Kuruldu?</h2>
+      </div>
+      <ul>
+        <li><b>Neden 5 IF100 TA gerekmiyor?</b> Handbook §3.4 kuralı <b>"3–5 evaluators"</b>. Yani minimum <b>3 dış kişi</b> yeterli: örneğin <code>E1: IF100 TA</code> + <code>E2: CS201 LA</code> + <code>E3: CS201/IF100 LA veya HCI TA</code>.</li>
+        <li><b>Neden sen kendi başına "evaluator" sayılmıyorsun?</b> Grup üyesi kendi sistemini puanlarsa <i>experimenter bias</i> (yanlılık) olur. Ama senin CS201 LA tecrübenle dışarıdan birine göstermeden önce <b>ekip içi ön kontrol</b> yapman harika olur (sadece dış sayıya eklemeyiz).</li>
+        <li><b>Neden Nielsen H1–H10 + 0–4 Severity?</b> Çünkü ders notlarında öğretilen resmi yöntem bu. Her sorunda <i>Yer + Heuristik + 0–4 Ciddiyet + Birebir Alıntı + Düzeltme</i> olunca Polat Hoca ve TA'ların aradığı "kanıta dayalı tasarım iterasyonu" %100 sağlanmış oluyor.</li>
+        <li><b>Bonus:</b> Aynı 15 dakikalık testte <b>V3 kutu altı titreşim algısı</b> (4'lü burst vs pulses) ve <b>L1–L4 pedagoji kontrolünü</b> de kaydettiğimiz için tek seferde hem Slayt 4 (V3) hem Slayt 5 (TA Eval) hem Slayt 6 (Düzeltme) verisi çıkıyor.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 4: 8 SLAYTLIK PP2 -->
+  <section id="bolum4">
+    <div class="card warn">
+      <div>
+        <div class="eyebrow" style="color:var(--warn)">Bölüm 4 · docs/PP2_Calibrated_AI_Feedback.pptx &amp; docs/PP2_SPEECH.md</div>
+        <h2>8 Slaytlık PP2 Sunumunda Ne Hazır, Ne Boş Kaldı?</h2>
+      </div>
+      <p class="muted">Sunumu Python (<code>python-pptx</code>) ile 16:9 geniş ekran olarak doğrudan Handbook §5.2 puan ağırlıklarına göre hazırladım. Aşağıdaki tabloda her slaytta ne olduğunu ve senin Pazartesi/Salı dolduracağın <b>sadece 5 küçük yeri</b> görebilirsin:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Slayt</th><th>Konuşmacı</th><th>Handbook Puanı</th><th>İçinde Hazır Olanlar</th><th>Sizin Dolduracağınız Yer</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>1. Kapak &amp; Problem</b></td>
+              <td>P5 (30 sn)</td>
+              <td>Giriş</td>
+              <td>Araştırma sorusu, 3 koşul (A/B/C), doğrulanmış kaynaklar (Bastani '25, Prather '23, CodeHelp/CodeAid/CS50), 5 üye ismi.</td>
+              <td><span class="badge warn">Emir'in soyadını yaz</span></td>
+            </tr>
+            <tr>
+              <td><b>2. Aktif Donanım</b></td>
+              <td>P1 (50 sn)</td>
+              <td>%20 Entegrasyon</td>
+              <td>Çift yönlü mimari şeması (ESP32 ⇄ USB/Wi-Fi ⇄ Pyodide/Ollama ⇄ Log) + donanımın neden pasif olmadığı (4 madde).</td>
+              <td><span class="badge warn">CAD yerine gerçek kutu fotoğrafı koy</span></td>
+            </tr>
+            <tr>
+              <td><b>3. CANLI DEMO</b></td>
+              <td>P1 + P2 (2 dk)</td>
+              <td>%25 Prototip</td>
+              <td>5 adımlık demo akışı + jürinin canlı değişiklik isteklerine hazır yanıt kutusu + yedek plan.</td>
+              <td><span class="badge ok">Hazır (2 dk video çekilecek)</span></td>
+            </tr>
+            <tr>
+              <td><b>4. Donanım Testleri</b></td>
+              <td>P1 (45 sn)</td>
+              <td>%20 Entegrasyon</td>
+              <td>4 KPI kartı + V1–V5 tablosu: USB 14.91 ms, Wi-Fi 14.98 ms, V2 150/150, V4 9/9, V5 2.25s/0.09s.</td>
+              <td><span class="badge warn">V3 satırına Pzt algı sonucunu yaz</span></td>
+            </tr>
+            <tr>
+              <td><b>5. Uzman Değ.</b></td>
+              <td>P4 (1 dk)</td>
+              <td>%20 Değerlendirme</td>
+              <td>Nielsen 0–4 + V3 yöntem şeridi, hazır bulgu tablosu, "neden tam öğrenci çalışması henüz başlamadı? (etik onay)" kutusu.</td>
+              <td><span class="badge warn">Pzt E1–E3 bulgu &amp; alıntılarını yaz</span></td>
+            </tr>
+            <tr>
+              <td><b>6. İterasyonlar</b></td>
+              <td>P2 + P3 (1 dk)</td>
+              <td>%20 İterasyon</td>
+              <td>7 doğrulanmış iterasyonumuz (I-1 Defer toggle, I-2 görev sonu LED, I-3 titreşim bug+burst, E-1 CP210x, E-2 Brownout, E-3 echo storm).</td>
+              <td><span class="badge warn">Salı TA-1 düzeltmesini en alt satıra yaz</span></td>
+            </tr>
+            <tr>
+              <td><b>7. Ölçek &amp; İstatistik</b></td>
+              <td>P4 + P3 (50 sn)</td>
+              <td>Metodoloji</td>
+              <td>SUS, LCQ-6 (orijinal α), Raw TLX, Rubrik (κ), H1 revizyon notu, sabit test akışı (Cochran Q / RM-ANOVA / Friedman), n=30 (güç .84).</td>
+              <td><span class="badge ok">Tamamen Hazır</span></td>
+            </tr>
+            <tr>
+              <td><b>8. Plan &amp; Riskler</b></td>
+              <td>P5 (30 sn)</td>
+              <td>%15 Plan/Risk</td>
+              <td>10–14. hafta takvimi, 3 risk + önlem (Frozen Hint Ladder, etik/n=24–30, USB/video yedek), doğrulanmış kaynakça şeridi.</td>
+              <td><span class="badge ok">Tamamen Hazır</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 5: SENİN DOĞRULAMA LİSTEN -->
+  <section id="dogrula">
+    <div class="card ok">
+      <div>
+        <div class="eyebrow" style="color:var(--ok)">Bölüm 5 · Senin Kontrol &amp; Doğrulama Listen</div>
+        <h2>İnceleyip Onaylaman İçin 7 Adımlık Hızlı Kontrol</h2>
+        <p class="muted" style="margin-top:3px">Tik attıkça tarayıcıda kaydedilir. Gözüne takılan veya değiştirmek istediğin bir şey olursa söyle hemen düzenleyeyim.</p>
+      </div>
+
+      <div>
+        <div class="prog"><span id="pTxt">0 / 7 doğrulandı</span><span id="pPct">0%</span></div>
+        <div class="bar" style="margin-top:5px;"><div class="fill" id="pFill"></div></div>
+      </div>
+
+      <div style="display:grid; gap:9px;" id="chkList">
+        <label class="chk-item"><input type="checkbox" data-k="c1"><div><div class="chk-t">1. Google Scholar'dan kaynakları göz ucuyla doğrula</div><div class="muted" style="font-size:13.5px;">Yukarıdaki linklerden Black &amp; Deci (2000), Williams &amp; Deci (1996), Prather (2023) ve Bastani (2025) başlık/yazarlarına 1 dk bak.</div></div></label>
+        <label class="chk-item"><input type="checkbox" data-k="c2"><div><div class="chk-t">2. <code>docs/RUBRIC.md</code> dosyasındaki T1, T2, T3 cevap anahtarlarını oku</div><div class="muted" style="font-size:13.5px;">Eski CS201 LA gözüyle bak: 0 / 1 / 2 puan örnekleri mantıklı ve adil mi? Değiştirmek istediğin örnek var mı?</div></div></label>
+        <label class="chk-item"><input type="checkbox" data-k="c3"><div><div class="chk-t">3. <code>docs/PP2_Calibrated_AI_Feedback.pptx</code> dosyasını PowerPoint'te açıp 8 slayta tek tek bak</div><div class="muted" style="font-size:13.5px;">Yazı taşması, hizalama bozukluğu veya hoşuna gitmeyen bir cümle var mı kontrol et.</div></div></label>
+        <label class="chk-item"><input type="checkbox" data-k="c4"><div><div class="chk-t">4. Slayt 1'deki <code>Emir [Soyadı]</code> kısmını ve Slayt 2'deki gerçek kutu fotoğrafını not et</div><div class="muted" style="font-size:13.5px;">Telefonla kutulu ESP32'nin temiz 1 fotoğrafını çekip Slayt 2'deki CAD çiziminin yerine koyacaksın.</div></div></label>
+        <label class="chk-item"><input type="checkbox" data-k="c5"><div><div class="chk-t">5. <code>docs/PP2_SPEECH.md</code> içindeki kendi bölümünü ve 11 Q&amp;A sorusunu oku</div><div class="muted" style="font-size:13.5px;">Kendi anlatacağın slaytların metninde anlamadığın veya değiştirmek istediğin bir teknik ifade var mı?</div></div></label>
+        <label class="chk-item"><input type="checkbox" data-k="c6"><div><div class="chk-t">6. <code>docs/expert_eval_sheet.html</code> dosyasını açıp örnek şemayı ve canlı formu dene</div><div class="muted" style="font-size:13.5px;">Pazartesi E1–E3 karşısında rahat kullanabiliyor musun? (İstersen denemek için 1 test kaydı ekleyip sonra "Temizle"ye basabilirsin.)</div></div></label>
+        <label class="chk-item"><input type="checkbox" data-k="c7"><div><div class="chk-t">7. Hafta sonu: 2 dk yedek video + P4 etik maili + Pzt için 3 dış değerlendirici randevusu</div><div class="muted" style="font-size:13.5px;">1 IF100 TA + 2 CS201/IF100 LA/TA (veya 1 HCI TA) ayarlarsak Pazartesi akşamı sunumu %100 bitiririz.</div></div></label>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const KEY = "cs449_g18_verify_28kas";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) {}
+
+const boxes = document.querySelectorAll("#chkList input[type=checkbox]");
+function update() {
+  let done = 0;
+  boxes.forEach(b => {
+    const on = !!saved[b.dataset.k];
+    b.checked = on;
+    b.closest(".chk-item").classList.toggle("done", on);
+    if (on) done++;
+  });
+  const pct = Math.round((done / boxes.length) * 100);
+  document.getElementById("pTxt").textContent = `${done} / ${boxes.length} doğrulandı`;
+  document.getElementById("pPct").textContent = `${pct}%`;
+  document.getElementById("pFill").style.width = `${pct}%`;
+}
+boxes.forEach(b => {
+  b.addEventListener("change", () => {
+    saved[b.dataset.k] = b.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {}
+    update();
+  });
+});
+update();
+</script>
+</body>
+</html>

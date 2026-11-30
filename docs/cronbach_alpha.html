@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 449 Grup 18 · Cronbach's α &amp; Ölçek Savunma Rehberi</title>
+<style>
+:root {
+  --bg: #f5f7f8; --surface: #ffffff; --sunken: #ebf0f1; --fg: #15222a; --muted: #53646f; --line: #d4dfe1;
+  --accent: #0f7b6c; --accent-soft: #ddf2ee;
+  --ok: #0c7a43; --ok-soft: #e0f5e9;
+  --warn: #9a5b00; --warn-soft: #fdf1d8;
+  --crit: #b42318; --crit-soft: #fde7e5;
+  --blue: #1d4ed8; --blue-soft: #e4edff;
+  --purple: #6d28d9; --purple-soft: #efe7ff;
+  --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: Consolas, "Cascadia Code", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1619; --surface: #162126; --sunken: #1d2b31; --fg: #e7eff1; --muted: #9db2ba; --line: #2a3c43;
+  --accent: #49c5b0; --accent-soft: #153a35;
+  --ok: #61d499; --ok-soft: #143425;
+  --warn: #f2b75e; --warn-soft: #3a2a12;
+  --crit: #ff8c80; --crit-soft: #3e1b18;
+  --blue: #7eaaff; --blue-soft: #192b4c;
+  --purple: #c4b5fd; --purple-soft: #2e1d54;
+  color-scheme: dark;
+}}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15.5px/1.6 var(--body); }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 26px 18px 80px; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; line-height: 1.15; }
+h2 { font-size: 21px; font-weight: 700; }
+h3 { font-size: 16.5px; font-weight: 700; }
+p { margin: 0; }
+ul, ol { margin: 6px 0 0; padding-left: 20px; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: .86em; background: var(--sunken); padding: 2px 6px; border-radius: 5px; }
+a { color: var(--blue); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+.muted { color: var(--muted); }
+.eyebrow { font: 700 11.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+section { margin-top: 32px; display: grid; gap: 14px; }
+
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; }
+.card.accent { border-left: 5px solid var(--accent); }
+.card.blue { border-left: 5px solid var(--blue); }
+.card.purple { border-left: 5px solid var(--purple); }
+.card.warn { border-left: 5px solid var(--warn); }
+
+.nav { display: flex; flex-wrap: wrap; gap: 7px; position: sticky; top: 0; z-index: 15; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); padding: 10px 0; border-bottom: 1px solid var(--line); align-items: center; justify-content: space-between; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 7px; }
+.nav a { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.nav a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1.1 var(--mono); padding: 5px 10px; border-radius: 999px; background: var(--sunken); color: var(--fg); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.crit { background: var(--crit-soft); color: var(--crit); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+.badge.purple { background: var(--purple-soft); color: var(--purple); }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+/* Alpha scale bar */
+.scale-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px; }
+@media (max-width: 680px) { .scale-bar { grid-template-columns: 1fr; } }
+.sb-cell { border-radius: 10px; padding: 10px; font-size: 13px; text-align: center; }
+.sb-num { font: 800 15px var(--mono); display: block; margin-bottom: 2px; }
+
+.callout { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 10px; padding: 12px 15px; font-size: 14.5px; }
+.callout.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.callout.ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.callout.blue { background: var(--blue-soft); border-color: color-mix(in srgb, var(--blue) 35%, transparent); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--sunken); font: 700 11.5px var(--mono); text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+
+/* Q&A accordions */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; transition: border-color .15s; }
+details[open] { border-color: var(--accent); }
+summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15.5px; }
+summary::after { content: "+"; font: 700 19px var(--mono); color: var(--accent); flex-shrink: 0; }
+details[open] summary::after { content: "−"; }
+.qa-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 8px; font-size: 14.5px; }
+.en-ans { background: var(--sunken); border-left: 3px solid var(--blue); border-radius: 0 8px 8px 0; padding: 8px 11px; font-size: 13.8px; }
+.en-ans b { font-family: var(--mono); font-size: 11.5px; color: var(--blue); text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+.btn { font: 600 13px var(--body); background: var(--accent); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.btn.secondary { background: var(--surface); color: var(--fg); border: 1px solid var(--line); }
+.btn:hover { opacity: .9; }
+
+.quote-pdf { background: var(--sunken); border-left: 4px solid var(--purple); border-radius: 0 10px 10px 0; padding: 11px 14px; font-size: 14px; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">CS 449 / 549 · Grup 18 · Jüri &amp; Hoca Savunma Rehberi</div>
+    <h1>Cronbach's α, Ölçek Seçimi ve Kaynak Savunması (Tam Rehber)</h1>
+    <p class="muted">
+      Polat Hoca veya TA'lar <i>"Cronbach's alpha nedir?", "Anketi nereden aldınız?", "Niye kimya makalesi gösteriyorsunuz?", "Makalenin neresinde buldunuz?", "Kendi verinizde düşük çıkarsa ne olacak?"</i> gibi sorular sorduğunda tek tek takılmadan cevap verebilmen için tüm bilgiler tek sayfada.
+    </p>
+    <div class="badges">
+      <span class="badge ok">✓ LCQ-6 Primary PDF Doğrulandı (Black &amp; Deci 2000, s. 745)</span>
+      <span class="badge blue">✓ SUS + SUS-TR + Raw NASA-TLX + Rubrik κ</span>
+      <span class="badge purple">🎤 12 Jüri Sorusu (TR + İngilizce Hazır Cevap)</span>
+    </div>
+  </div>
+
+  <!-- STICKY NAV -->
+  <div class="nav">
+    <div class="nav-links">
+      <a href="#nedir">1. Cronbach's α Nedir?</a>
+      <a href="#secim">2. Ölçekleri Nasıl Seçtik?</a>
+      <a href="#nerede">3. Sayılar Makalelerin Neresinde?</a>
+      <a href="#sorular">4. 12 Jüri Sorusu &amp; Cevap</a>
+      <a href="#rapor">5. Kendi Verimizde Nasıl Raporlarız?</a>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn secondary" id="openAllBtn">Hepsini Aç</button>
+      <button class="btn secondary" id="closeAllBtn">Hepsini Kapat (Test Modu)</button>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 1: CRONBACH ALPHA NEDİR? -->
+  <section id="nedir">
+    <div class="card accent">
+      <div>
+        <div class="eyebrow">01 · Temel Kavram</div>
+        <h2>30 Saniyede Cronbach's α (Alfa) Nedir?</h2>
+      </div>
+
+      <p>
+        <b>Cronbach's α (Cronbach, 1951)</b>, bir ankette <b>aynı kavramı</b> ölçmek için sorulan birden fazla sorunun (örneğin LCQ-6'daki 6 özerklik sorusunun) birbiriyle ne kadar <b>tutarlı (internal consistency)</b> cevaplandığını gösteren <b>0 ile 1 arası</b> bir güvenilirlik katsayısıdır.
+      </p>
+
+      <div class="callout">
+        <b>Günlük örnek:</b> Aynı öğrenciye 6 farklı cümleyle <i>"AI tutor senin kontrolüne saygı duydu mu?"</i> diye soruyoruz.
+        Eğer öğrenci 1. soruda "7 (Kesinlikle katılıyorum)" deyip 2. soruda "1 (Hiç katılmıyorum)" diyorsa sorular tutarsızdır → <b>α düşük çıkar</b>.
+        Tersine, tüm maddeler birlikte uyumlu hareket ediyorsa → <b>α yüksek çıkar</b> (0.70–0.95).
+      </div>
+
+      <div>
+        <b>Sayılar Ne Anlama Gelir? (Nunnally, 1978 &amp; Polat Hoca'nın Eşiği):</b>
+        <div class="scale-bar">
+          <div class="sb-cell" style="background:var(--crit-soft); color:var(--crit);"><span class="sb-num">&lt; 0.60</span>Kabul edilemez (tutarsız)</div>
+          <div class="sb-cell" style="background:var(--warn-soft); color:var(--warn);"><span class="sb-num">0.60 – 0.69</span>Sınırda / Keşifsel</div>
+          <div class="sb-cell" style="background:var(--ok-soft); color:var(--ok); border:2px solid var(--ok);"><span class="sb-num">≥ 0.70</span><b>Hedef Eşik</b> (Kabul edilebilir)</div>
+          <div class="sb-cell" style="background:var(--blue-soft); color:var(--blue);"><span class="sb-num">0.80 – 0.89</span>İyi tutarlılık</div>
+          <div class="sb-cell" style="background:var(--purple-soft); color:var(--purple);"><span class="sb-num">≥ 0.90</span>Çok yüksek (SUS .91, LCQ .93)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout warn">
+          <b>⚠ Hoca Tuzak Sorusu 1: "α yüksekse anket kesin doğru şeyi ölçüyordur, değil mi?"</b><br>
+          <b>HAYIR!</b> Cronbach's α sadece <b>güvenilirliği (reliability / iç tutarlılık)</b> ölçer — <b>geçerliliği (validity)</b> tek başına kanıtlamaz. Yani yanlış kavramı tutarlı biçimde ölçen bir anketin de α'sı yüksek çıkabilir. O yüzden önce teorik olarak doğru ölçeği (LCQ-6, SUS) seçiyoruz, sonra α ile tutarlılığını kontrol ediyoruz.
+        </div>
+        <div class="callout blue">
+          <b>⚠ Hoca Tuzak Sorusu 2: "Neden 1 soruluk Confidence (1–5) için α hesaplamıyorsunuz?"</b><br>
+          Çünkü Cronbach's α <b>birden fazla madde arasındaki uyumu</b> ölçer — tek sorunun α'sı matematiksel olarak tanımsızdır. Zaten Confidence bizim için bir sonuç ölçeği değil, sadece kalibrasyon politikasına girdi (policy input).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 2: ÖLÇEKLERİ NASIL VE NEDEN SEÇTİK? -->
+  <section id="secim">
+    <div class="card blue">
+      <div>
+        <div class="eyebrow" style="color:var(--blue)">02 · Ölçek Seçim Mantığı</div>
+        <h2>Her Bir Anketi Nereden Aldık, Neden Seçtik, Neleri Eledik?</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ölçtüğümüz Kavram</th>
+              <th>Seçtiğimiz Ölçek &amp; Sorular Nereden Geldi?</th>
+              <th>Neden Bunu Seçtik?</th>
+              <th>Neleri Eledik? (Ve Neden?)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Algılanan Özerklik Desteği</b><br><span class="badge blue">H3: C vs A</span></td>
+              <td><b>LCQ-6</b> (Learning Climate Questionnaire, kısa form: 15 sorudan <b>1, 2, 4, 7, 10, 14</b>).<br>Sorular doğrudan resmi <a href="https://selfdeterminationtheory.org/wp-content/uploads/2022/02/PAS_LCQ_6and15.pdf" target="_blank">CSDT PDF'inden</a> alındı; sadece <code>my instructor → the AI tutor</code> ve <code>the course → this task</code> uyarlandı.</td>
+              <td>Doğrudan H3'ün sorduğu şeyi (<i>"öğretici öğrencinin özerkliğini destekledi mi?"</i>) ölçer. Kısa (6 soru), 1–7 Likert, akademik kullanımı serbest ve resmi PDF'te uyarlamaya açık izin var.</td>
+              <td>
+                • <b>Kendi yazdığımız 3 soru:</b> Doğrulanmamış (Hoca yasakladı → sildik).<br>
+                • <b>IMI Perceived Choice:</b> "Görevi yapmayı seçtim mi?"yi ölçer; bizde görev zorunlu, yanlış kavram.<br>
+                • <b>TENS-Interface:</b> Arayüz özerkliğini ölçer (tutor desteği değil) ve maddeler kapalı form istiyor → 2. yedek.
+              </td>
+            </tr>
+            <tr>
+              <td><b>Kullanılabilirlik</b><br><span class="badge">İkincil</span></td>
+              <td><b>SUS</b> (System Usability Scale, Brooke 1996) — 10 soru, 1–5 Likert → 0–100 puan.<br>Türkçe istenirse sadece yayınlanmış <b>SUS-TR</b> (Demirkol &amp; Şeneler 2018, Ek A2).</td>
+              <td>HCI'da en standart, kısa ve within-subjects karşılaştırmalara duyarlı kullanılabilirlik ölçeği. Türkçe doğrulanmış uyarlaması (TOAD/DergiPark) mevcut.</td>
+              <td>Kendi Türkçe çevirimizi yapmak yasak; yalnızca yayınlanmış SUS-TR kullanılır.</td>
+            </tr>
+            <tr>
+              <td><b>Zihinsel İş Yükü</b><br><span class="badge">İkincil</span></td>
+              <td><b>Raw NASA-TLX</b> (Hart &amp; Staveland 1988; ağırlıksız sürüm Hart 2006) — resmi NASA kağıt-kalem formundan 6 alt boyut (0–100).</td>
+              <td>Özellikle Hint-Only (B) koşulunun aşırı zihinsel çaba/hüsran yaratıp yaratmadığını ölçer. Raw sürüm 15 ikili ağırlık sorusunu atlayıp aynı duyarlılığı çok daha kısa sürede verir.</td>
+              <td>Ağırlıklı NASA-TLX (3 görev × 15 ikili karşılaştırma oturumu aşırı uzatır).</td>
+            </tr>
+            <tr>
+              <td><b>Hatayı Anlama</b><br><span class="badge ok">H2: C vs A</span></td>
+              <td><b>Explain-the-bug (0–2)</b> açık uçlu soru + <code>docs/RUBRIC.md</code> cevap anahtarı.</td>
+              <td>Öz-bildirim (self-report) değil, gerçek kavramsal anlama performansı ölçer.</td>
+              <td>Burada Cronbach's α değil, 2 kör değerlendirici arası <b>quadratic-weighted Cohen's κ (≥ .61)</b> hesaplanır.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 3: SAYILARI MAKALELERİN TAM NERESİNDE BULDUK? -->
+  <section id="nerede">
+    <div class="card purple">
+      <div>
+        <div class="eyebrow" style="color:var(--purple)">03 · Kanıt Haritası (Makale + Sayfa + Paragraf)</div>
+        <h2>Hangi Sayıyı Hangi Makalenin Tam Neresinde Bulduk?</h2>
+      </div>
+
+      <!-- LCQ-6 Primary PDF Quote -->
+      <div style="display:grid; gap:8px;">
+        <h3>1) LCQ-6 → Black &amp; Deci (2000) &amp; Williams &amp; Deci (1996)</h3>
+        <div class="quote-pdf">
+          <b>Black &amp; Deci (2000), <i>Science Education</i>, 84(6), pp. 744–745 · Bölüm: <code>Method → Measures</code> (Orijinal PDF'ten birebir doğrulandı):</b><br>
+          "The Learning Climate Questionnaire (LCQ) was adapted by Williams and Deci (1996) from the Health-Care Climate Questionnaire... This 15-item measure asks students questions, answered on Likert scales, about the degree to which their workshop leader supports their autonomy (e.g., 'My group leader listens to how I would like to do things'). <b>The LCQ has a single underlying factor</b> with high internal consistency (Williams &amp; Deci, 1996)... <b>In the present study, the LCQ had alphas of 0.93 and 0.94 at T1 and T2, respectively.</b>"
+        </div>
+        <ul style="font-size:14.5px;">
+          <li><b>Nasıl seçtik?</b> Resmi <a href="https://selfdeterminationtheory.org/learning-climate-questionnaire/" target="_blank">SDT LCQ sayfası</a> ve <code>PAS_LCQ_6and15.pdf</code> dosyasının kendi kaynakçasında anketin yaratıcısı Edward L. Deci doğrudan <b>Williams &amp; Deci (1996)</b> (tıp öğrencileri, 15-madde <code>α = .96</code>) ve <b>Black &amp; Deci (2000)</b> (organik kimya üniversite öğrencileri, <code>N = 289</code>, <code>α = .93 / .94</code>) makalelerini doğrulama kaynağı olarak veriyor.</li>
+          <li><b>Önemli incelik:</b> Black &amp; Deci (2000)'de <b>15 soruluk</b> tam LCQ kullanılmış; biz resmi <b>6 soruluk kısa formu (LCQ-6)</b> kullanıyoruz (kısa form literatürde genelde <code>α ≈ .75–.95</code>) ve <code>my instructor → the AI tutor</code> uyarladık. Ayrıca 2018 tarihli bir IRT çalışması (<i>Motivation and Emotion</i>) kısa formdaki <b>4. maddenin</b> zayıf olduğunu bulduğu için <code>analysis/analyze.py</code> hem 6 maddeyle hem madde 4 olmadan α raporluyor.</li>
+        </ul>
+      </div>
+
+      <!-- SUS & TLX -->
+      <div class="grid-2">
+        <div style="background:var(--sunken); border-radius:10px; padding:13px;">
+          <h3>2) SUS → Bangor et al. (2008) &amp; Demirkol &amp; Şeneler (2018)</h3>
+          <ul style="font-size:14px;">
+            <li><b>Orijinal anket:</b> Brooke (1996) — 10 madde.</li>
+            <li><b>İngilizce güvenilirlik:</b> Bangor, Kortum &amp; Miller (2008), <i>IJHCI</i> 24(6), 574–594 — 2.324 ankette <b><code>α = .91</code></b>.</li>
+            <li><b>Türkçe (SUS-TR):</b> Demirkol &amp; Şeneler (2018), <i>Uşak Üniv. SBD</i> 11(3), 237–253 (<a href="https://dergipark.org.tr/en/pub/usaksosbil/article/480920" target="_blank">DergiPark tam metin</a>) — 324 üniversite öğrencisinde <b><code>α = .84</code></b> (2 faktör: pozitif <code>.769</code>, negatif <code>.805</code>).</li>
+          </ul>
+        </div>
+        <div style="background:var(--sunken); border-radius:10px; padding:13px;">
+          <h3>3) Raw NASA-TLX → Hart &amp; Staveland (1988) &amp; Hart (2006)</h3>
+          <ul style="font-size:14px;">
+            <li><b>Orijinal geliştirme:</b> Hart &amp; Staveland (1988), <i>Human Mental Workload</i>, pp. 139–183 — 6 alt boyutun değerlendirici varyansını düşürdüğü ve görev zorluğuna duyarlı olduğu doğrulandı.</li>
+            <li><b>Raw TLX (ağırlıksız):</b> Hart (2006), <i>HFES</i>, pp. 904–908 — 20 yıllık derlemede Raw TLX'in ağırlıklı TLX ile aynı istatistiksel duyarlılığı verdiği gösterildi.</li>
+            <li><b>Test-retest:</b> İki haftalık ICC = <code>.71–.81</code> (<i>Brain Sciences</i>, 2020); ayrıca kendi verimizde 6 alt boyutun <code>α</code>'sını da raporluyoruz.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 4: 12 JÜRİ SORUSU -->
+  <section id="sorular">
+    <div>
+      <div class="eyebrow">04 · Çapraz Sorgu Simülatörü</div>
+      <h2>Hoca / Jüri Sorarsa: 12 Kritik Soru ve Tam Puanlık Cevaplar</h2>
+      <p class="muted" style="margin-top:3px">Yukarıdan <b>"Hepsini Kapat (Test Modu)"</b> diyerek kendini sınayabilir, her soruya tıklayıp hem Türkçe mantığını hem İngilizce sunum cevabını görebilirsin.</p>
+    </div>
+
+    <details open>
+      <summary>1. Cronbach's α (alfa) nedir ve neden ≥ 0.70 istiyoruz?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Aynı kavramı ölçen çok maddeli bir ankette (ör. LCQ-6'nın 6 maddesi) soruların birbiriyle ne kadar tutarlı cevaplandığını (internal consistency) gösteren 0–1 arası katsayıdır. Literatürde (Nunnally, 1978) <code>α ≥ 0.70</code> kabul edilebilir iç tutarlılık eşiğidir.</p>
+        <div class="en-ans"><b>English Defense</b>"Cronbach's alpha measures internal consistency across multiple items intended to measure the same construct. Following Nunnally (1978), α ≥ 0.70 is our threshold for acceptable reliability."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>2. Black &amp; Deci (2000) organik kimya dersi, sizin Python projenizle ne alakası var?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> O makaleyi kimya içeriği için değil, <b>LCQ özerklik desteği ölçeğinin</b> üniversite öğrencilerinde doğrulandığı orijinal psikometri kaynağı olduğu için referans veriyoruz — tıpkı NASA-TLX'in havacılıkta geliştirilip HCI'da standart olarak kullanılması gibi. Üstelik Black &amp; Deci de anketi kendi derslerine uyarlamış (<code>"My group leader..."</code>).</p>
+        <div class="en-ans"><b>English Defense</b>"We cite Black &amp; Deci (2000) as the primary university-student validation of the LCQ instrument—not for chemistry content—just as NASA-TLX originated in aviation and is now standard in HCI. Because we adapt the referent to an AI tutor, we recompute Cronbach's α on our own data."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>3. Bu ölçekleri ve kaynakları nereden, nasıl seçtiniz?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Önce her hipotezin tam olarak hangi kavramı ölçtüğünü netleştirdik (H3 = özerklik desteği, ikincil = kullanılabilirlik ve iş yükü). Kendi yazdığımız 3 özerklik sorusunu sildik; Self-Determination Theory resmi sitesinden (<code>selfdeterminationtheory.org</code>) <b>LCQ-6</b>'yı seçtik (IMI Perceived Choice görev zorunlu olduğu için, TENS-Interface ise tutor desteği yerine arayüzü ölçtüğü için elendi). Orijinal doğrulama kaynakları da resmi LCQ PDF'inin kendi referanslarından geldi.</p>
+        <div class="en-ans"><b>English Defense</b>"We matched each construct to published validated scales: SUS for usability, Raw NASA-TLX for workload, and LCQ-6 from the official Self-Determination Theory repository for perceived autonomy support (after rejecting IMI Perceived Choice as a construct mismatch and TENS-Interface as a backup)."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>4. Anket soruları Black &amp; Deci (2000) makalesinin içinden mi kopyalandı?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Hayır. Anketin 6 sorusu birebir resmi <b>Center for Self-Determination Theory</b> formundan (<code>PAS_LCQ_6and15.pdf</code>, maddeler #1, 2, 4, 7, 10, 14) alındı; sadece <code>my instructor → the AI tutor</code> ve <code>the course → this task</code> uyarlandı. Black &amp; Deci (2000) ve Williams &amp; Deci (1996) ise bu ölçeğin psikometrik doğrulama (α ve tek faktör) makaleleridir.</p>
+        <div class="en-ans"><b>English Defense</b>"The exact six items come verbatim from the official CSDT LCQ short-form PDF (items 1, 2, 4, 7, 10, and 14) with only the referent adapted, while Williams &amp; Deci (1996) and Black &amp; Deci (2000) provide the primary validation evidence."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>5. Black &amp; Deci (2000) makalesinin tam neresinde buldunuz α değerini?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> <i>Science Education</i>, Vol. 84(6), <b>sayfa 744–745, Method → Measures</b> bölümünde: LCQ'nun tek faktörlü (<i>single underlying factor</i>) olduğu ve 15 maddelik ölçeğin T1'de <b><code>α = 0.93</code></b>, T2'de <b><code>α = 0.94</code></b> verdiği doğrudan yazıyor.</p>
+        <div class="en-ans"><b>English Defense</b>"In Black &amp; Deci (2000), pages 744–745 under Method → Measures: they report a single underlying factor and Cronbach's alphas of 0.93 at T1 and 0.94 at T2 for the 15-item LCQ."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>6. Black &amp; Deci 15 soru kullanmış, siz neden 6 soruluk LCQ-6 kullanıyorsunuz?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Katılımcılarımız tek oturumda <b>3 görev</b> (A, B, C) yapıyor ve her görevden sonra 4 ölçüm dolduruyor (Explain + LCQ + SUS + TLX). 3 × 15 = 45 soru anket yorgunluğu (survey fatigue) yaratır. Resmi SDT formunun kendisi tek faktörlü bu ölçeğin <b>6 soruluk resmi kısa formunu (LCQ-6)</b> öneriyor.</p>
+        <div class="en-ans"><b>English Defense</b>"Because our within-subjects design administers the post-task battery three times per session, we use the official 6-item CSDT short form (items 1, 2, 4, 7, 10, 14) to prevent survey fatigue while preserving the single-factor construct."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>7. "My instructor" yerine "the AI tutor" yazınca ölçeğin geçerliliği bozulmaz mı?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Resmi SDT yönergesi bu ifade uyarlamasına açıkça izin veriyor (Black &amp; Deci de <code>my group leader</code> diye uyarlamış). Ama yine de insan eğitmen yerine AI tutor'a geçmek bir uyarlama olduğu için <b>orijinal α'ya körü körüne güvenmiyoruz</b>: önce 2–3 kişilik pilotta ifadelerin anlaşılırlığını kontrol edeceğiz, sonra ana verimizde koşul bazlı <b>kendi Cronbach's α'mızı</b> hesaplayacağız.</p>
+        <div class="en-ans"><b>English Defense</b>"The official LCQ guidelines explicitly permit adapting the referent, and Black &amp; Deci (2000) themselves adapted it to workshop leaders. Still, because shifting to an AI tutor is an adaptation, we pilot-check comprehension and validate internal consistency with our own per-condition α."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>8. Zaten doğrulanmış (validated) anket kullanıyorsunuz, kendi verinizde neden tekrar α hesaplıyorsunuz?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Güvenilirlik anketin sabit bir malı değil, <b>belirli bir örneklem ve bağlamda</b> elde edilen verinin özelliğidir. Başka bir ülkede / başka bir derste 0.93 çıkan bir anket, bizim IF100/CS201 öğrencilerimizde ve AI debugging görevinde aynı tutarlılığı göstermeyebilir (Polat Hoca'nın mailindeki temel kural).</p>
+        <div class="en-ans"><b>English Defense</b>"Reliability is a property of scores in a specific sample and context, not a permanent property of the instrument. Validated elsewhere does not guarantee reliability in our IF100/CS201 debugging study, so we compute and report Cronbach's α per condition."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>9. Kendi verinizde bir ölçekte α &lt; 0.70 çıkarsa ne yapacaksınız?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Gizlemeyeceğiz veya sonradan soru uydurmayacağız. <code>analysis/analyze.py</code> bunu otomatik bayraklıyor (<code>FLAG: α &lt; .70</code>): raporda şeffafça düşük iç tutarlılığı belirtip o ölçek üzerindeki karşılaştırmaları kesin kanıt yerine <b>keşifsel (exploratory)</b> olarak işaretleyeceğiz. (LCQ-6 için pilot aşamasında ciddi sorun çıkarsa yedek ölçek olan TENS-Interface'e geçme planımız da protokolde kayıtlı.)</p>
+        <div class="en-ans"><b>English Defense</b>"If any scale falls below α = .70 in our data, analyze.py flags it automatically. We report it transparently and treat comparisons on that scale as exploratory rather than confirmatory."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>10. LCQ-6'da Madde 4 (Item 4) neden özellikle ayrı kontrol ediliyor?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> 2018 tarihli bir Madde Tepki Kuramı (IRT) çalışması (<i>Motivation and Emotion</i>, 2018) LCQ-6'daki 4. maddenin (<i>"...conveyed confidence in my ability..."</i>) diğer 5 maddeye göre daha zayıf ayrım gücü gösterdiğini bulmuş. Biz resmi 6 maddeyi bozmuyoruz (hipotez testi tüm 6 maddeyle yapılır), ama duyarlılık kontrolü olarak <code>analyze.py</code> <b>madde 4 hariç α</b>'yı da ayrıca raporluyor.</p>
+        <div class="en-ans"><b>English Defense</b>"A 2018 IRT evaluation in Motivation and Emotion flagged item 4 as weaker. We keep all six official items for the primary H3 test so we don't alter the validated scale, while analyze.py also reports α without item 4 as a sensitivity check."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>11. NASA-TLX için neden orijinal α yerine "sensitivity" ve "test-retest" diyorsunuz?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> NASA-TLX tek bir boyut değil, iş yükünün <b>6 farklı alt boyutunu</b> (zihinsel, fiziksel, zamansal, performans, çaba, hüsran) ölçer. Örneğin kod yazarken fiziksel yorgunluk düşük, zihinsel yorgunluk yüksek olabilir — bu yüzden literatürde TLX esas olarak <b>görev zorluğuna duyarlılık (sensitivity)</b> ve <b>test-retest güvenilirliği</b> (ICC .71–.81) ile doğrulanır (Hart &amp; Staveland 1988; Hart 2006). Biz yine de kendi verimizde 6 alt boyut için α'yı ek kontrol olarak hesaplıyoruz.</p>
+        <div class="en-ans"><b>English Defense</b>"Because NASA-TLX spans six distinct workload dimensions (e.g., mental vs. physical demand), its primary validation relies on sensitivity to task difficulty and test-retest stability (Hart &amp; Staveland, 1988; Hart, 2006), though we still report α across the six subscales in our own data."</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>12. Peki Prather (2023) veya Bastani (2025) makalelerinde neden Cronbach's α yok?</summary>
+      <div class="qa-body">
+        <p><b>Türkçe mantık:</b> Çünkü onlar anket doğrulama makalesi değil! <b>Prather et al. (2023, ACM TOCHI)</b> yeni başlayanların Copilot ile yaşadığı zorlukları gösteren gözlemsel bir çalışma; <b>Bastani et al. (2025, PNAS)</b> ise kısıtlamasız GPT-4'ün sınav performansını düşürdüğünü gösteren saha deneyi. Bunları problem ve tasarım gerekçemiz için (C1, C2) kaynak gösteriyoruz; Cronbach's α yalnızca kullandığımız çok maddeli <b>anket ölçekleri</b> (SUS, LCQ-6, TLX) için geçerlidir.</p>
+        <div class="en-ans"><b>English Defense</b>"Prather et al. (2023) and Bastani et al. (2025) support our problem framing and design rationale rather than serving as psychometric instruments; Cronbach's α applies specifically to our multi-item measurement scales (SUS, LCQ-6, and TLX)."</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- BÖLÜM 5: KENDİ VERİMİZDE NASIL RAPORLAYACAĞIZ? -->
+  <section id="rapor">
+    <div class="card">
+      <div class="eyebrow">05 · Final Raporda &amp; Analizde Uygulama</div>
+      <h2>Kendi Verimizde Nasıl Hesaplıyoruz ve Raporluyoruz?</h2>
+      <ul>
+        <li><b>Otomatik hesaplama:</b> <code>python analysis/analyze.py LOG.json --rubric rubric.csv</code> komutu, her ölçek (SUS, LCQ-6, LCQ-6 madde-4 hariç, Raw TLX) için <b>A, B ve C koşullarında ayrı ayrı Cronbach's α</b> hesaplar ve <code>α &lt; .70</code> çıkarsa otomatik uyarır.</li>
+        <li><b>Final raporda kullanacağımız kesin cümle kalıbı (Polat Hoca'nın mailindeki formatla birebir):</b></li>
+      </ul>
+      <div class="callout ok" style="font-family:var(--mono); font-size:13.5px;">
+        "The System Usability Scale had a Cronbach's α of .91 in its original evaluation (Bangor et al., 2008) and α = .xx / .xx / .xx across conditions A / B / C in our user study, indicating [high/acceptable] internal consistency.<br><br>
+        The Learning Climate Questionnaire (15-item) showed a single-factor structure with α = .93–.94 in Black &amp; Deci (2000, p. 745) and α = .96 in Williams &amp; Deci (1996); our adapted 6-item short form (LCQ-6) achieved α = .xx / .xx / .xx across conditions A / B / C in our study."
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+document.getElementById("openAllBtn").addEventListener("click", () => {
+  document.querySelectorAll("#sorular details").forEach(d => d.open = true);
+});
+document.getElementById("closeAllBtn").addEventListener("click", () => {
+  document.querySelectorAll("#sorular details").forEach(d => d.open = false);
+});
+</script>
+</body>
+</html>

@@ -68,11 +68,13 @@ Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). 
 | 10 | My instructor listens to how I would like to do things. | The AI tutor listens to how I would like to do things. |
 | 14 | My instructor tries to understand how I see things before suggesting a new way to do things. | The AI tutor tries to understand how I see things before suggesting a new way to do things. |
 
-**Reliability evidence and what we still need**
-- Secondary summaries report α ≈ .82–.92 for the LCQ. **We have not yet read the α in the primary papers** (Williams & Deci 1996, *JPSP* 70, 767–779; Black & Deci 2000, *Science Education* 84, 740–756). P4 gets them through the SU library and writes the exact value here: α = ___ (source ___, n = ___, population ___).
+**Reliability & factor-structure evidence (primary PDF verified 28 Nov 2026)**
+- **Williams & Deci (1996)** (*JPSP*, 70(4), 767–779; medical students): adapted the 15-item LCQ from the Health-Care Climate Questionnaire; single underlying factor with high internal consistency (α = .96).
+- **Black & Deci (2000)** (*Science Education*, 84(6), 740–756, **pp. 744–745 — verified directly in primary PDF**): university organic chemistry undergraduates ($N = 289$ initial, $N = 137$ longitudinal); confirms **single underlying factor**; 15-item LCQ achieved **α = .93 at T1 and α = .94 at T2** (even adapting the referent to *"My group leader..."*, establishing referent adaptation precedent).
+- We use the official **6-item short form** (CSDT items 1, 2, 4, 7, 10, 14; published short-form studies typically report α ≈ .75–.95).
 - An item-response-theory study of the short form (*Motivation and Emotion*, 2018) found **item 4** weak. We keep the official 6 items and report α both with and without item 4 (`analysis/analyze.py` does this).
-- The wording is adapted from an instructor to an AI tutor, so **our own α decides** whether the scores can be interpreted (α ≥ .70).
-- Pilot (Week 9, 3–5 students): ask whether "the AI tutor" and each item make sense after a debugging task. Items that cannot be answered in condition A (full answer) are expected; this does not need changing, because a low score there *is* the effect we predict.
+- Because we use the 6-item short form and adapt the referent to "the AI tutor", **our own α decides** whether the scores can be interpreted (target α ≥ .70, per condition).
+- Pilot (Week 10, after written ethics approval, 2–3 students): check whether "the AI tutor" and each item make sense after a debugging task. Items that score low in condition A (full answer) are expected; this does not need changing, because a low score there *is* the effect we predict.
 
 *Status: **in the app** (`AUT_SCALE` in `demo/app.html`, id `LCQ-6-adapted`).*
 
@@ -115,7 +117,7 @@ Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). 
 | Effort | How hard did you have to work to accomplish your level of performance? | Very low | Very high |
 | Frustration | How insecure, discouraged, irritated, stressed, and annoyed were you? | Very low | Very high |
 
-**Reliability evidence:** TLX is usually validated through sensitivity and test–retest rather than α. Example: two-week test–retest ICC = .71–.81 in older adults (Brain Sciences, 2020). P4 adds the reliability evidence from Hart & Staveland (1988). We report α in our data as an internal-consistency check.
+**Reliability evidence:** Hart & Staveland (1988) validated the 6-subscale structure across multi-year workload experiments, showing reduced between-rater variability compared to unidimensional ratings and strong sensitivity to task demand manipulations. Hart (2006) reviewed 20 years of studies showing that unweighted **Raw TLX (RTLX)** achieves comparable sensitivity and convergent validity to pairwise-weighted TLX with substantially lower administration burden. Test–retest reliability in standardized tasks is strong (e.g., two-week ICC = .71–.81, Brain Sciences, 2020), and we also compute Cronbach's α across the six subscales in our own data as an internal-consistency check.
 
 *Status: **in the app** (wording aligned with the paper form on 19 Nov).*
 

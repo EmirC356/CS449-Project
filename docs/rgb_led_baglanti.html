@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGB LED Yakından Bağlantı Rehberi (BB2)</title>
+<style>
+:root{
+  --bg:#f6f5f1;--card:#ffffff;--text:#1d1d1f;--muted:#6b6b70;--line:#e3e1da;
+  --bb:#efebe2;--bbedge:#d6cfbf;--hole:#9e9684;--chan:#ddd5c4;--gnd:#222222;
+  --accent:#c2410c;--warnbg:#fff4e5;--warnline:#f3c58b;--tipbg:#e9f7ef;--tipline:#8fd1a6;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141416;--card:#1d1d20;--text:#ececef;--muted:#9a9aa2;--line:#2e2e33;
+    --bb:#2b2a26;--bbedge:#3d3b35;--hole:#6a6458;--chan:#22211e;--gnd:#e6e6e6;
+    --accent:#fb923c;--warnbg:#2a2117;--warnline:#6b4a1f;--tipbg:#17291f;--tipline:#2d6a45;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media (max-width:780px){.row{grid-template-columns:1fr}}
+.tip{background:var(--tipbg);border:1px solid var(--tipline);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.warn{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:12px 14px;margin-top:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+code,.h{font-family:ui-monospace,Consolas,monospace;font-size:.93em;background:color-mix(in srgb,var(--text) 8%,transparent);padding:1px 5px;border-radius:5px}
+svg{display:block;width:100%;height:auto}
+.dim{opacity:.14;transition:opacity .15s}
+[data-s]{transition:opacity .15s}
+ol{margin:0;padding-left:20px}
+li{margin:7px 0}
+.muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>4 Bacaklı RGB LED Nasıl Takılır? (BB2 Yakından)</h1>
+  <p class="sub">Alt breadboard'un (<b>BB2</b>) 22–29. sütunlarına çok yakından bakıyoruz. Sütun numaralarını hep <b>A satırı</b> tarafından (soldan sağa) oku.</p>
+
+  <div class="tip">
+    <b>Tek kural:</b> 4 bacak <b>yan yana 4 ayrı sütuna</b> (<code>24, 25, 26, 27</code>) girecek — kesinlikle aynı sütuna alt alta değil! Takmadan önce 4 bacağı parmağınla hafifçe yelpaze gibi aç ki her biri bir deliğe kolayca girsin.
+  </div>
+
+  <div class="row">
+    <!-- Sol kart: LED'in bacaklarını tanıma -->
+    <div class="card">
+      <h2>1. Önce bacakları tanı</h2>
+      <svg viewBox="0 0 260 220" role="img" aria-label="4 bacaklı RGB LED bacak sırası">
+        <!-- LED gövde -->
+        <path d="M75 78 a55 55 0 0 1 110 0 v32 h-110 z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="70" y="106" width="120" height="10" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- Düz kenar işareti -->
+        <line x1="70" y1="98" x2="70" y2="116" stroke="#e11d48" stroke-width="3"/>
+        <text x="64" y="103" text-anchor="end" font-size="10" fill="#e11d48" font-weight="700">düz kenar</text>
+
+        <!-- 4 bacak -->
+        <line x1="92"  y1="116" x2="92"  y2="178" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
+        <line x1="116" y1="116" x2="116" y2="202" stroke="var(--gnd)" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="142" y1="116" x2="142" y2="178" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+        <line x1="168" y1="116" x2="168" y2="178" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- Etiketler -->
+        <text x="92"  y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">R</text>
+        <text x="92"  y="207" text-anchor="middle" font-size="10" fill="var(--muted)">2h24</text>
+
+        <text x="116" y="217" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">EN UZUN (2h25)</text>
+
+        <text x="142" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">G</text>
+        <text x="142" y="207" text-anchor="middle" font-size="10" fill="var(--muted)">2h26</text>
+
+        <text x="168" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">B</text>
+        <text x="168" y="207" text-anchor="middle" font-size="10" fill="var(--muted)">2h27</text>
+
+        <text x="130" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">RGB LED</text>
+      </svg>
+      <p class="muted" style="margin:8px 0 0">LED'i elinde <b>en uzun bacak soldan 2. sırada</b> olacak şekilde tut. Bu sırada:<br>
+        • 1. bacak: <b>Kırmızı (R)</b> → <code>2h24</code><br>
+        • 2. bacak: <b>EN UZUN (GND)</b> → <code>2h25</code><br>
+        • 3. bacak: <b>Yeşil (G)</b> → <code>2h26</code><br>
+        • 4. bacak: <b>Mavi (B)</b> → <code>2h27</code>
+      </p>
+    </div>
+
+    <!-- Sağ kart: Dev yakınlaştırılmış BB2 -->
+    <div class="card">
+      <h2>2. BB2 üzerinde adım adım (yakın görünüm)</h2>
+      <div class="tabs" id="tabs">
+        <button class="on" data-id="all">Hepsi</button>
+        <button data-id="1">Adım 1: LED'i tak</button>
+        <button data-id="2">Adım 2: GND kablosu</button>
+        <button data-id="3">Adım 3: 3 Direnç</button>
+        <button data-id="4">Adım 4: 3 ESP32 kablosu</button>
+      </div>
+
+      <svg id="zoom" viewBox="0 0 600 470" role="img" aria-label="BB2 22-29. sütunlar yakın görünüm"></svg>
+
+      <div id="desc" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Neden böyle bağlanıyor? (Mantığı 10 saniyede)</h2>
+    <p style="margin:0 0 8px">Breadboard'da <b>ortadaki oluk</b> üst yarıyı (<code>a–e</code>) ve alt yarıyı (<code>f–j</code>) birbirinden ayırır. Aynı sütunda <code>f–g–h–i–j</code> kendi içinde bağlıdır; <code>a–b–c–d–e</code> de kendi içinde bağlıdır.</p>
+    <ol>
+      <li><b>Sütun 25 (En uzun bacak):</b> LED bacağı <code>2h25</code>'te, siyah kablo <code>2j25</code>'te. Aynı dikey 5'li grupta oldukları için doğrudan bağlılar → kablo bunu BB2 alt <b>mavi (−)</b> raya (GND) götürür.</li>
+      <li><b>Sütun 24, 26, 27 (Renkler):</b> LED bacağı alt yarıda (<code>2h</code>). Direnç <b>oluğun üstünden atlayıp</b> (<code>2f → 2e</code>) akımı üst yarıya (<code>2e</code>) geçirir.</li>
+      <li><b>ESP32 kabloları:</b> Üst yarıdaki <code>2e24, 2e26, 2e27</code> deliklerinden ESP32'nin <b>RX2 (16), TX2 (17), D18 (18)</b> pinlerine gider. Böylece elektrik: <code>ESP32 pini → 220 Ω direnç → LED rengi → en uzun bacak → GND</code> yolunu izler!</li>
+    </ol>
+    <div class="warn">
+      <b>En sık 3 hata:</b> (1) LED'i 90° yan çevirip 4 bacağı aynı sütuna takmak — <b>bacaklar yatayda yan yana 24–25–26–27 sütunlarında olmalı</b>. (2) Direncin iki bacağını da aynı yarıya (`f` ve `g` gibi) takmak — <b>biri `f`, biri `e` satırında olmalı (oluğun üstünden atlamalı)</b>. (3) En uzun bacağa (25. sütun) direnç koymak — <b>25'e direnç konmaz, sadece 24, 26, 27'ye konur</b>.
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+const S = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('zoom');
+function el(tag, attrs, parent, text){
+  const n = document.createElementNS(S, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  (parent || svg).appendChild(n);
+  return n;
+}
+
+// Columns 22..29
+const COLS = [22,23,24,25,26,27,28,29];
+const X0 = 90, DX = 58;
+const cx = c => X0 + (c - 22) * DX;
+const RY = {
+  a:62, b:90, c:118, d:146, e:174,
+  // oluk: 192..216
+  f:234, g:262, h:290, i:318, j:346,
+  mB:392, pB:422
+};
+
+// Board background
+el('rect', {x:32, y:36, width:540, height:412, rx:12, style:'fill:var(--bb);stroke:var(--bbedge);stroke-width:1.5'});
+// Center trough (oluk)
+el('rect', {x:32, y:194, width:540, height:20, style:'fill:var(--chan)'});
+el('text', {x:564, y:208, 'text-anchor':'end', style:'font:600 11px system-ui;fill:var(--muted)'}, null, '← BB2 ortadaki oluk');
+
+// Highlight connected 5-hole vertical strips for cols 24,25,26,27
+const strips = [
+  [24, 'top', '#e11d48'], [24, 'bot', '#e11d48'],
+  [25, 'bot', '#64748b'],
+  [26, 'top', '#16a34a'], [26, 'bot', '#16a34a'],
+  [27, 'top', '#2563eb'], [27, 'bot', '#2563eb'],
+];
+strips.forEach(([c, half, col]) => {
+  const y1 = half === 'top' ? RY.a - 12 : RY.f - 12;
+  const h  = (half === 'top' ? RY.e - RY.a : RY.j - RY.f) + 24;
+  el('rect', {x:cx(c)-14, y:y1, width:28, height:h, rx:7, fill:col, opacity:.13});
+});
+
+// Power rail stripes
+el('line', {x1:46, x2:558, y1:RY.mB, y2:RY.mB, stroke:'#2563eb', 'stroke-width':10, opacity:.18, 'stroke-linecap':'round'});
+el('line', {x1:46, x2:558, y1:RY.pB, y2:RY.pB, stroke:'#dc2626', 'stroke-width':10, opacity:.18, 'stroke-linecap':'round'});
+el('text', {x:52, y:RY.mB+4, 'text-anchor':'middle', style:'font:700 15px system-ui;fill:#2563eb'}, null, '−');
+el('text', {x:52, y:RY.pB+5, 'text-anchor':'middle', style:'font:700 15px system-ui;fill:#dc2626'}, null, '+');
+el('text', {x:556, y:RY.mB-10, 'text-anchor':'end', style:'font:600 10.5px system-ui;fill:#2563eb'}, null, 'BB2 alt mavi (−) ray (GND)');
+el('text', {x:556, y:RY.pB+18, 'text-anchor':'end', style:'font:600 10.5px system-ui;fill:#dc2626'}, null, 'BB2 alt kırmızı (+) ray (3V3)');
+
+// Row labels
+['a','b','c','d','e','f','g','h','i','j'].forEach(r => {
+  el('text', {x:52, y:RY[r]+4, 'text-anchor':'middle', style:'font:700 12px ui-monospace,monospace;fill:var(--muted)'}, null, '2'+r);
+});
+
+// Holes & column numbers
+COLS.forEach(c => {
+  el('text', {x:cx(c), y:26, 'text-anchor':'middle', style:`font:700 13px ui-monospace,monospace;fill:${(c>=24&&c<=27)?'var(--text)':'var(--muted)'}`}, null, c);
+  ['a','b','c','d','e','f','g','h','i','j','mB','pB'].forEach(r => {
+    el('rect', {x:cx(c)-4.5, y:RY[r]-4.5, width:9, height:9, rx:2, style:'fill:var(--hole)'});
+  });
+});
+
+// ---- Step 1: RGB LED (legs at 2h24, 2h25, 2h26, 2h27) ----
+const s1 = el('g', {'data-s':'1'});
+// LED dome
+el('ellipse', {cx:(cx(24)+cx(27))/2, cy:RY.h+2, rx:98, ry:22, fill:'#f8fafc', stroke:'#94a3b8', 'stroke-width':2, opacity:.88}, s1);
+const ledPins = [[24,'R','#e11d48'],[25,'UZUN','var(--gnd)'],[26,'G','#16a34a'],[27,'B','#2563eb']];
+ledPins.forEach(([c, lbl, col]) => {
+  el('circle', {cx:cx(c), cy:RY.h, r:8, fill:col, stroke:'#fff', 'stroke-width':2}, s1);
+  el('text', {x:cx(c), y:RY.h+28, 'text-anchor':'middle', style:`font:700 11px system-ui;fill:${col}`}, s1, lbl);
+});
+el('text', {x:(cx(24)+cx(27))/2, y:RY.h-26, 'text-anchor':'middle', style:'font:700 12px system-ui;fill:#475569'}, s1, 'RGB LED (bacaklar 2h24, 2h25, 2h26, 2h27)');
+
+// ---- Step 2: Common GND wire (2j25 -> mB2) ----
+const s2 = el('g', {'data-s':'2'});
+el('path', {d:`M${cx(25)} ${RY.j} L${cx(25)} ${RY.mB}`, fill:'none', stroke:'var(--gnd)', 'stroke-width':5.5, 'stroke-linecap':'round'}, s2);
+el('circle', {cx:cx(25), cy:RY.j, r:6.5, fill:'var(--gnd)', stroke:'var(--card)', 'stroke-width':2}, s2);
+el('circle', {cx:cx(25), cy:RY.mB, r:6.5, fill:'var(--gnd)', stroke:'var(--card)', 'stroke-width':2}, s2);
+el('text', {x:cx(25)+12, y:(RY.j+RY.mB)/2+4, style:'font:700 11.5px system-ui;fill:var(--text)'}, s2, '2j25 → mavi (−) ray');
+
+// ---- Step 3: 3 Resistors across trough (2f -> 2e) ----
+const s3 = el('g', {'data-s':'3'});
+[24, 26, 27].forEach(c => {
+  el('line', {x1:cx(c), x2:cx(c), y1:RY.e, y2:RY.f, stroke:'#9ca3af', 'stroke-width':3.5}, s3);
+  el('circle', {cx:cx(c), cy:RY.e, r:5.5, fill:'#a8875a', stroke:'var(--card)', 'stroke-width':1.5}, s3);
+  el('circle', {cx:cx(c), cy:RY.f, r:5.5, fill:'#a8875a', stroke:'var(--card)', 'stroke-width':1.5}, s3);
+  // resistor body
+  el('rect', {x:cx(c)-9, y:188, width:18, height:32, rx:5, fill:'#e2c290', stroke:'#a8875a', 'stroke-width':1.5}, s3);
+  el('rect', {x:cx(c)-9, y:194, width:18, height:4, fill:'#dc2626'}, s3);
+  el('rect', {x:cx(c)-9, y:201, width:18, height:4, fill:'#dc2626'}, s3);
+  el('rect', {x:cx(c)-9, y:208, width:18, height:4, fill:'#78350f'}, s3);
+});
+el('text', {x:cx(28)+12, y:208, style:'font:700 12px system-ui;fill:#a16207'}, s3, '220 Ω dirençler');
+
+// ---- Step 4: 3 wires to ESP32 (2d24->RX2, 2c26->TX2, 2b27->D18) ----
+const s4 = el('g', {'data-s':'4'});
+const espWires = [
+  [24, RY.d, '#e11d48', '← RX2 (GPIO16)'],
+  [26, RY.c, '#16a34a', '← TX2 (GPIO17)'],
+  [27, RY.b, '#2563eb', '← D18 (GPIO18)']
+];
+espWires.forEach(([c, laneY, col, txt]) => {
+  const path = `M${cx(c)} ${laneY} L14 ${laneY}`;
+  el('path', {d:path, fill:'none', stroke:col, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, s4);
+  el('circle', {cx:cx(c), cy:laneY, r:6, fill:col, stroke:'var(--card)', 'stroke-width':2}, s4);
+  el('rect', {x:38, y:laneY-12, width:112, height:20, rx:5, fill:col}, s4);
+  el('text', {x:94, y:laneY+2, 'text-anchor':'middle', style:'font:700 11px system-ui;fill:#fff'}, s4, txt);
+});
+
+const DESCS = {
+  all: '<b>Tüm bağlantılar bir arada:</b> LED bacakları <code>2h24–27</code> deliklerinde, 25. sütundan mavi (−) raya GND, 24/26/27\'de oluğun üstünden 220 Ω dirençler ve üstten ESP32\'ye 3 kablo.',
+  1: '<b>Adım 1 — LED\'i tak:</b> 4 bacağı hafifçe yan yana aç. <b>En uzun bacak 2h25\'e</b> gelecek şekilde <code>2h24, 2h25, 2h26, 2h27</code> deliklerine bastır.',
+  2: '<b>Adım 2 — Ortak bacak GND:</b> En uzun bacağın olduğu 25. sütundan <code>2j25</code> deliğine siyah kablo tak, diğer ucunu <b>BB2 alt mavi (−) raya</b> sok.',
+  3: '<b>Adım 3 — 3 adet 220 Ω direnç:</b> Dirençlerin bir bacağını <code>2f</code>, diğer bacağını <code>2e</code> satırına (oluğun üstünden atlayarak) tak: <code>2f24–2e24</code>, <code>2f26–2e26</code>, <code>2f27–2e27</code>. <b>25. sütuna direnç koyma!</b>',
+  4: '<b>Adım 4 — ESP32\'ye 3 kablo:</b> Dirençlerin üst bacaklarıyla aynı sütundaki boş deliklerden (<code>2a–2d</code> fark etmez): <code>2d24</code> → <b>RX2</b>, <code>2c26</code> → <b>TX2</b>, <code>2b27</code> → <b>D18</b> (ESP32\'nin altındaki <code>2e</code> deliklerine).'
+};
+
+const tabs = document.getElementById('tabs');
+const desc = document.getElementById('desc');
+function pick(id){
+  [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  svg.querySelectorAll('[data-s]').forEach(g => {
+    g.classList.toggle('dim', id !== 'all' && g.dataset.s !== id);
+  });
+  desc.innerHTML = DESCS[id];
+}
+tabs.addEventListener('click', e => { if (e.target.dataset.id) pick(e.target.dataset.id); });
+pick('all');
+})();
+</script>
+</body>
+</html>
