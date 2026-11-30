@@ -95,6 +95,21 @@ Our three self-written items ("I decided when and how much help I received" …)
 
 Sessions run in English (English-medium university). If a participant prefers Turkish, use **only** a published Turkish adaptation (search TOAD: <https://toad.halileksi.net/>, e.g. SUS-TR), never our own translation, and record the language in the log.
 
+*Search for Turkish adaptations (quick web search, 1 Dec; P4 to confirm in TOAD and the full texts):*
+- **SUS:** SUS-TR (Demirkol & Şeneler, 2018), checked in the full text (§3.1).
+- **LCQ:** a Turkish version of the 15-item LCQ exists (Kanadlı & Bağçeci, 2016, *Anadolu Üniversitesi Sosyal Bilimler Dergisi*, "Öğretmenlerin kişiler arası motivasyon stilleri: Öğrenme İklimi Ölçeği'nin Türkçe versiyonu"). Its sample and α are not checked yet, and it refers to a teacher, not an AI tutor, so it does not replace our own α.
+- **NASA-TLX:** no published Turkish validation study found; Turkish studies use the subscales directly. Keep TLX in English.
+
+### 3.5 Consent, privacy and ethics
+
+- **Ethics:** the course ethics form was submitted; the study (and any pilot with people outside the team) starts only after the **written** confirmation (PP2 checklist item 7).
+- **Consent:** written, before anything is recorded; the information sheet and form are in `docs/CONSENT_FORM.md` (English + Turkish). Participation is voluntary, can stop at any time without a reason, and has no effect on any grade.
+- **What is recorded:** the app log (success, time, runs, hint levels, button presses, the participant's code, questionnaire answers, the written explanation). No audio, video or screen recording; no names, student numbers or grades in the data.
+- **Pseudonymous IDs:** data is stored under P01, P02, …; the signed consent forms are kept on paper, separate from the data, so answers cannot be linked to names.
+- **No data leaves the laptop:** study sessions use the frozen, pre-written hints (§4), so no participant code is sent to any AI service, local or online.
+- **Storage:** the repository is public, so **participant logs are never committed**. Keep them in `study_data/` (git-ignored) or other private storage, and delete them at the end of the course. Only aggregated results and anonymised short quotes go into the report.
+- **Risk:** minimal (some tasks are frustrating on purpose); participants can pause or stop; the debrief explains the three conditions.
+
 ### 3.4 Reliability in our data
 
 `analysis/analyze.py` prints α per scale and per condition. Report it in this form:
@@ -107,7 +122,7 @@ If α < .70 in our data, say so and treat that scale's comparisons as explorator
 
 ## 4. Statistical analysis plan
 
-**Design.** One within-subjects factor (condition: A, B, C). Task order and the task-condition pairing are counterbalanced with the 6 orders in `ORDERS` (one complete set per 6 participants). α = .05, two-sided. Pairwise comparisons are Holm-corrected.
+**Design.** One within-subjects factor (condition: A, B, C). The tasks always run in the same order (T1 → T2 → T3); the **condition order**, and with it the task-condition pairing, is counterbalanced with the 6 orders in `ORDERS` (one complete set per 6 participants), so every condition appears equally often at every position and with every task. α = .05, two-sided. Pairwise comparisons are Holm-corrected.
 
 **Sample size.** A-priori power for a one-way repeated-measures ANOVA, 3 levels, ρ = .5 (`python analysis/analyze.py --power`, same model as G*Power 3):
 

@@ -432,7 +432,10 @@ def reliability_section(rows, out):
             if not mats:
                 continue
             a = cronbach_alpha(mats)
-            note = " ⚠ below .70" if not math.isnan(a) and round(a, 2) < 0.70 else ""
+            if len(mats) < 10:   # α from a handful of answers swings widely; do not read it either way
+                note = " (n < 10: not interpretable)"
+            else:
+                note = " ⚠ below .70" if not math.isnan(a) and round(a, 2) < 0.70 else ""
             out.append(f"| {label} | {c} | {len(mats)} | {len(mats[0])} | {a:.2f}{note} |")
     out.append("\n“all” pools the three conditions, so rows are not independent; report the per-condition values.")
 
