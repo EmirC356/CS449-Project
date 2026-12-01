@@ -5,7 +5,7 @@ A working version of the study prototype: Python runs in the browser (Pyodide), 
 1. Start a local LLM server, e.g. Ollama: `ollama serve` (tested with `gpt-oss:20b`, about 3 s per hint once loaded).
 2. `python demo/server.py`
 3. Open **http://localhost:8765/**. Do not open the file directly: Ollama rejects `file://` pages (CORS).
-4. In the start dialog, enter an anonymous ID (P01…) and pick **Study** (3 tasks, condition order from the ID) or **Free demo**. *Settings* lets you change the endpoint, model, API type (Ollama native or any OpenAI-compatible server such as LM Studio, llama.cpp, vLLM) and the hint language.
+4. In the start dialog, enter an anonymous ID (P01…) and pick **Study** (9 tasks in 3 condition blocks of easy/medium/hard, condition order from the ID) or **Free demo**. *Settings* lets you change the endpoint, model, API type (Ollama native or any OpenAI-compatible server such as LM Studio, llama.cpp, vLLM) and the hint language.
 
 | Condition | Request does |
 |---|---|
