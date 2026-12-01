@@ -495,7 +495,14 @@ const TASKS = [
       "            current = 1",
       "    return best",
     ].join("\n") + "\n",
-    tests: [{ call: "longest_rise([1, 2, 9, 4, 5])", expected: "3" }, { call: "longest_rise([5, 1, 2, 3])", expected: "3" }, { call: "longest_rise([4, 6, 8, 10])", expected: "4" }, { call: "longest_rise([])", expected: "0" }] },
+    tests: [{ call: "longest_rise([1, 2, 9, 4, 5])", expected: "3" }, { call: "longest_rise([5, 1, 2, 3])", expected: "3" }, { call: "longest_rise([4, 6, 8, 10])", expected: "4" }, { call: "longest_rise([])", expected: "0" }],
+    // Free demo only: shown when the LLM is offline or fails (never in study mode, see generateHint)
+    fallback: {
+      1: "Look at the last line of longest_rise(), the one that returns the answer after the loop.",
+      2: "When you keep a running best while scanning a list, the last group still needs one final check after the loop, because nothing after it triggers the update.",
+      3: "`best` is only updated in the `else` branch, when a run is broken. If the longest run reaches the end of the list (like 1, 2, 3 in [5, 1, 2, 3]), the loop ends before `best` sees it, so the old value is returned. Compare `current` with `best` once more before returning.",
+      4: "```python\ndef longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return max(best, current)\n```\nWith `max(best, current)` the run that is still open when the loop ends is counted too.",
+    } },
   { id: "T2", title: "Most common word", difficulty: "medium",
     desc: "most_common_word(text) should return the word that appears most often, ignoring upper/lower case and the punctuation marks . , ! ? at the end of words. If there is a tie, return the word that appears first.",
     code: [
@@ -973,21 +980,30 @@ function md(src) {
   }).join("");
 }
 
+// Pre-written help, streamed so it looks the same as live help
+async function streamText(h, text) {
+  h.thinking = false;
+  for (const chunk of (text || "").match(/[\s\S]{1,6}/g) || []) {
+    h.text += chunk; renderHint(h);
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}
+
+// Help sources: the practice task always uses its `canned` ladder; in Free demo a task's `fallback` ladder
+// stands in when the LLM is offline or fails, so a demo on a PC without Ollama still shows help. Study mode
+// never uses `fallback`, so pre-written help cannot enter study data.
 async function generateHint(level) {
-  const canned = S.task.canned;
-  if (!canned && !S.llmOk) { notice("Help is not available right now. Please tell the researcher.", "err"); log("hint_unavailable", { level }); return; }
-  const h = { id: Date.now(), level, text: "", thinking: true, status: "streaming", t0: performance.now(), conf: null, error: null };
+  const fallback = !isStudy() && S.task.fallback ? S.task.fallback : null;
+  const pre = S.task.canned ? "canned" : (fallback && !S.llmOk ? "fallback" : null);
+  if (!pre && !S.llmOk) { notice("Help is not available right now. Please tell the researcher.", "err"); log("hint_unavailable", { level }); return; }
+  const h = { id: Date.now(), level, text: "", thinking: true, status: "streaming", t0: performance.now(), conf: null, error: null, source: pre || "llm" };
   S.hints.push(h); S.generating = true;
   renderHints(); renderControls();
-  log("hint_request", { level, model: canned ? "canned" : S.settings.model });
-  if (canned) {
-    // Pre-written practice help, streamed so it looks the same as live help
-    h.thinking = false;
-    for (const chunk of (canned[level] || "").match(/[\s\S]{1,6}/g) || []) {
-      h.text += chunk; renderHint(h);
-      await new Promise((r) => setTimeout(r, 20));
-    }
-  } else {
+  log("hint_request", { level, model: pre || S.settings.model });
+  let fallbackReason = pre === "fallback" ? "llm_offline" : null, llmError = null;
+  if (pre === "canned") await streamText(h, S.task.canned[level]);
+  else if (pre === "fallback") await streamText(h, fallback[level]);
+  else {
     const messages = buildMessages(level);
     const go = () => streamChat(messages,
       (tok) => { h.thinking = false; h.text += tok; renderHint(h); },
@@ -1000,13 +1016,19 @@ async function generateHint(level) {
         try { await go(); } catch (e2) { h.error = e2.message; }
       } else { h.error = e.message; }
     }
+    if (fallback && (h.error || !h.text.trim())) {
+      llmError = h.error || "empty answer"; fallbackReason = "llm_error";
+      h.error = null; h.text = ""; h.source = "fallback";
+      await streamText(h, fallback[level]);
+    }
   }
   h.thinking = false;
   h.ms = Math.round(performance.now() - h.t0);
   if (!h.error && !h.text.trim()) h.error = "The model returned an empty answer. Try again or choose another model.";
   h.status = h.error ? "error" : "done";
   S.generating = false;
-  log("hint_shown", { level, model: canned ? "canned" : S.settings.model, ms: h.ms, text: h.text, error: h.error });
+  log("hint_shown", { level, model: h.source === "llm" ? S.settings.model : h.source, ms: h.ms, text: h.text, error: h.error,
+    ...(fallbackReason ? { fallback_reason: fallbackReason } : {}), ...(llmError ? { llm_error: llmError } : {}) });
   if (h.status === "done") {
     sendDevice({ cmd: "blink", led: "green" }); announce(`${hintLabel(h)}: ${h.text.replace(/```[a-z]*/g, "")}`);
     if (S.task.practice) {
@@ -1802,7 +1824,9 @@ function renderOffer() {
 }
 function hintHtml(h) {
   const label = hintLabel(h);
-  const meta = h.status === "streaming" ? "writing…" : (h.ms && !isStudy() ? (h.ms / 1000).toFixed(1) + " s" : "");
+  const meta = h.status === "streaming" ? "writing…"
+    : h.source === "fallback" ? "pre-written (LLM offline)"
+    : (h.ms && !isStudy() ? (h.ms / 1000).toFixed(1) + " s" : "");
   let body;
   if (h.error) body = `<div class="err">Help is not available right now. Please tell the researcher.</div><details><summary>Technical details (for the researcher)</summary><code>${esc(h.error)}</code></details>`;
   else if (!h.text && h.thinking) body = '<div class="thinking">Thinking</div>';

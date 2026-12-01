@@ -76,6 +76,15 @@ def test_reference_fix_passes_every_test(tid):
     assert all(x["passed"] for x in res["tests"]), res["tests"]
 
 
+def test_t1_fallback_full_fix_passes_every_test():
+    # Free-demo pre-written help (demo-portability design): the L4 code must really fix T1
+    l4 = TASKS["T1"]["fallback"]["4"]
+    code = l4.split("```python\n", 1)[1].split("```", 1)[0]
+    res = run_task(code, TASKS["T1"]["tests"])
+    assert res["error"] is None
+    assert all(x["passed"] for x in res["tests"]), res["tests"]
+
+
 def test_every_set_has_one_task_per_difficulty_in_order():
     assert DUMP["sets"] == [["T5", "T1", "T3"], ["T6", "T2", "T8"], ["T7", "T4", "T9"]]
     for s in DUMP["sets"]:
