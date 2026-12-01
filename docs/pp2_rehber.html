@@ -420,7 +420,8 @@ details p { margin-top: 10px; color: var(--muted); font-size: 15px; }
   <section id="demo">
     <div class="eyebrow">05 · Jüri "Şunu Değiştir" Derse Ne Yapacağız?</div>
     <h2>Canlı Demo Kopya Kâğıdı (Protokol §5.2)</h2>
-    <p class="muted">Demo öncesi açık olacak 3 şey: <code>ollama serve</code> · <code>python demo/server.py</code> · <code>python demo/serial_bridge.py COM11</code> → Tarayıcıda <code>http://localhost:8765/</code> (<b>Settings → Researcher view</b> açık olsun ki politika satırı görünsün).</p>
+    <p class="muted">Demo öncesi açık olacak 3 şey: <code>ollama serve</code> · <code>python demo/server.py</code> · <code>python demo/serial_bridge.py</code> (COM numarası gerekmez, port otomatik bulunur) → Tarayıcıda <code>http://localhost:8765/</code> (<b>Settings → Researcher view</b> açık olsun ki politika satırı görünsün).</p>
+    <p class="muted"><b>Başka bilgisayarda:</b> <code>demo/start_demo.bat</code> dosyasına çift tıkla (Python'u kontrol eder, paketleri kurar, sunucu + köprü + tarayıcıyı açar). O bilgisayarda Ollama yoksa: <b>Free demo → C · Calibrated → T1</b>, ipuçları önceden yazılmış olarak gelir (kartta <i>pre-written (LLM offline)</i> yazar).</p>
     <table>
       <thead>
         <tr><th>Jüri / Hoca İsteği</th><th>Biz Ne Yapıyoruz?</th><th>Jüri Ne Görüyor?</th></tr>
