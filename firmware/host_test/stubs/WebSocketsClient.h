@@ -1,4 +1,6 @@
 // Stand-in for "WebSockets" by Markus Sattler (same names and signatures the sketch uses).
+// Sent text is printed as "WS> ..." lines; fire() lets the harness play the relay (connect,
+// disconnect, or a command from the app). begins/disconnects are counted for the final check.
 #pragma once
 #include "Arduino.h"
 typedef enum { WStype_ERROR, WStype_DISCONNECTED, WStype_CONNECTED, WStype_TEXT, WStype_BIN } WStype_t;

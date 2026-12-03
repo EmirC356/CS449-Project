@@ -1,3 +1,5 @@
+// Host-test stub of the ESP32 WiFi library: every call does nothing. The connection itself is
+// simulated in WebSocketsClient.h (the harness fires WStype_CONNECTED when it wants).
 #pragma once
 #include "Arduino.h"
 #define WIFI_OFF 0

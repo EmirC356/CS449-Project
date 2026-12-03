@@ -70,8 +70,11 @@ def main(n=24, seed=7, rubric_path=None):
     for k in range(1, n + 1):
         pid = f"SYN{k:02d}"
         skill = rng.normal(0, 1)
+        # session_start as the app writes it: the plan (practice, then block b = task set b in condition order[b])
+        # and the frozen ladder version every hint will come from.
         order = ORDERS[(k - 1) % 6]
-        plan = [{"task": "T0", "cond": "P", "practice": True}] +                [{"task": t, "cond": order[b], "block": b + 1} for b, tasks in enumerate(SETS) for t in tasks]
+        plan = [{"task": "T0", "cond": "P", "practice": True}] + \
+               [{"task": t, "cond": order[b], "block": b + 1} for b, tasks in enumerate(SETS) for t in tasks]
         recs.append(dict(type="log", pid=pid, mode="study", task=None, cond="C", ev="session_start", plan=plan,
                          hint_source="frozen", ladders=LADDERS, ladders_unreviewed=[]))
         recs.append(dict(type="log", pid=pid, mode="study", task=None, cond="P", ev="background",
@@ -82,6 +85,7 @@ def main(n=24, seed=7, rubric_path=None):
         for block, (cond, tasks) in enumerate(zip(ORDERS[(k - 1) % 6], SETS)):
             base = dict(type="log", pid=pid, mode="study", cond=cond)
             for task, diff in zip(tasks, DIFFS):
+                # one hint_shown record per hint level used, all from the frozen ladders, before the task_end
                 t_end = make_task(rng, base, cond, task, diff, skill, block)
                 recs += [{**base, "task": task, "ev": "hint_shown", "level": lv, "source": "frozen",
                           "model": "frozen:" + LADDERS} for lv in t_end["hint_levels"]]
@@ -103,6 +107,7 @@ def main(n=24, seed=7, rubric_path=None):
                          "autonomy": aut, "sus": sus, "sus_score": sus_score, "tlx_raw": tlx,
                          "tlx_mean": round(sum(tlx.values()) / 6, 1),
                          "scales": {"autonomy": "LCQ-6-adapted", "version": "2026-12-01"}})
+    # Time stamps last: record i gets T0 + 10 s * i, so the log is in time order like a real export.
     for i, r in enumerate(recs):   # the app writes an ISO time on every record (unique, in log order)
         r["ts"] = (T0 + timedelta(seconds=10 * i)).isoformat().replace("+00:00", "Z")
     json.dump(recs, sys.stdout, indent=1)

@@ -8,6 +8,9 @@ with the checker's warnings, a checklist and a notes box. Ticks and notes stay i
 (localStorage); "Download my review" saves them as JSON to send to P3 or to copy into ladders.json.
 
 Re-run this script after every edit to ladders.json, so the sheet always shows the current text.
+
+How it works: read ladders.json and the tasks from app.html, run check_ladders.py to collect its
+warnings, then fill everything into one self-contained HTML page (CSS and JavaScript inline).
 """
 
 import html
@@ -18,12 +21,14 @@ import sys
 
 from common import HERE, LADDERS_PATH, load_content
 
+# The rule for each level, shown next to the hint so the reviewer can compare text and rule directly.
 LEVEL_RULE = {
     "1": "Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.",
     "2": "Which concept: the general rule, as it would apply to any program. No names, lines or values from the student's code, no symptom, no code. 2-3 sentences.",
     "3": "Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.",
     "4": "Full fix: the corrected function in a code block, then two sentences on why it works.",
 }
+# Checklist items per level (tick boxes); the Turkish item is only added when a Turkish text exists.
 CHECKS = {
     "1": ["Says only WHERE to look", "Does not hint at the cause", "One clear sentence"],
     "2": ["Names the RIGHT concept", "Stays general (nothing from this code)", "A novice understands it"],
@@ -33,6 +38,8 @@ CHECKS = {
 TR_CHECK = "Turkish says the same as English, natural wording"
 
 
+# Tiny Markdown-to-HTML for hint text: ```blocks``` become <pre>, `code` becomes <code>, newlines become <br>.
+# Everything is HTML-escaped first, so a "<" in a hint cannot break the page.
 def md_inline(text: str) -> str:
     out = []
     for i, part in enumerate(text.split("```")):
@@ -46,6 +53,8 @@ def md_inline(text: str) -> str:
     return "".join(out)
 
 
+# Run check_ladders.py and group its ERROR/warning lines by task, so each task section can show
+# its own problems. "not reviewed/frozen yet" is skipped: that is what this review is for.
 def checker_report() -> dict:
     """task -> list of warning/error lines from check_ladders.py."""
     r = subprocess.run([sys.executable, str(HERE / "check_ladders.py")], capture_output=True, text=True,
@@ -58,30 +67,36 @@ def checker_report() -> dict:
     return by_task
 
 
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")
-    data = json.loads(LADDERS_PATH.read_text(encoding="utf-8"))
-    tasks = {t["id"]: t for t in load_content()["tasks"]}
-    report = checker_report()
-    sections = []
-    for tid, entry in data["tasks"].items():
-        task = tasks[tid]
-        tests = "".join(f"<li><code>{html.escape(t['call'])}</code> → <code>{html.escape(t['expected'])}</code></li>" for t in task["tests"])
-        warn = "".join(f'<li class="{k.lower()}">{html.escape(w)}</li>' for k, w in report.get(tid, [])) or "<li>none</li>"
-        rows = []
-        for lv in "1234":
-            en = entry.get("English", {}).get(lv, "")
-            tr = entry.get("Turkish", {}).get(lv, "")
-            checks = CHECKS[lv] + ([TR_CHECK] if tr else [])
-            boxes = "".join(f'<label><input type="checkbox" data-k="{tid}.L{lv}.{i}"> {html.escape(c)}</label>' for i, c in enumerate(checks))
-            rows.append(f"""
+# One level of one task: the rule, English and Turkish text side by side, the tick boxes and a notes box.
+# data-k is the key under which the browser saves that box (e.g. "T1.L2.0"), see the script at the end.
+def level_section(tid: str, lv: str, entry: dict) -> str:
+    en = entry.get("English", {}).get(lv, "")
+    tr = entry.get("Turkish", {}).get(lv, "")
+    checks = CHECKS[lv] + ([TR_CHECK] if tr else [])
+    boxes = "".join(f'<label><input type="checkbox" data-k="{tid}.L{lv}.{i}"> {html.escape(c)}</label>' for i, c in enumerate(checks))
+    return f"""
       <section class="level">
         <h3>L{lv} <span>{html.escape(LEVEL_RULE[lv])}</span></h3>
         <div class="pair"><div><b>English</b><div class="hint">{md_inline(en)}</div></div>
         <div><b>Türkçe</b><div class="hint">{md_inline(tr) if tr else '<i>no Turkish text: English is shown</i>'}</div></div></div>
         <div class="checks">{boxes}</div>
         <textarea data-k="{tid}.L{lv}.note" placeholder="Notes or a better wording for L{lv}"></textarea>
-      </section>""")
+      </section>"""
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    data = json.loads(LADDERS_PATH.read_text(encoding="utf-8"))
+    version = html.escape(data.get('version', '?'))
+    tasks = {t["id"]: t for t in load_content()["tasks"]}
+    report = checker_report()
+    # One <article> per task: description, buggy code, tests, root cause, checker warnings, then L1-L4.
+    sections = []
+    for tid, entry in data["tasks"].items():
+        task = tasks[tid]
+        tests = "".join(f"<li><code>{html.escape(t['call'])}</code> → <code>{html.escape(t['expected'])}</code></li>" for t in task["tests"])
+        warn = "".join(f'<li class="{k.lower()}">{html.escape(w)}</li>' for k, w in report.get(tid, [])) or "<li>none</li>"
+        rows = [level_section(tid, lv, entry) for lv in "1234"]
         sections.append(f"""
   <article id="{tid}">
     <h2>{tid} · {html.escape(task['title'])}</h2>
@@ -93,6 +108,9 @@ def main() -> None:
     <label class="verdict"><input type="checkbox" data-k="{tid}.frozen"> <b>{tid} is ready to freeze</b> (both languages)</label>
   </article>""")
 
+    # The whole page. In an f-string, {{ and }} are literal braces (needed for CSS and JavaScript).
+    # The script at the end saves every tick/note in localStorage under a key that includes the
+    # ladder version, so a new version starts with a fresh review, and "Download my review" exports them.
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hint Ladder Review</title>
@@ -120,7 +138,7 @@ def main() -> None:
   .muted {{ color:var(--muted); }}
 </style></head><body>
 <header>
-  <h1>Hint ladder review · version {html.escape(data.get('version', '?'))}</h1>
+  <h1>Hint ladder review · version {version}</h1>
   <nav>{''.join(f'<a href="#{t}">{t}</a>' for t in data['tasks'])}</nav>
   <span id="progress" class="muted"></span>
   <button id="dl" type="button">Download my review</button>
@@ -133,7 +151,7 @@ def main() -> None:
 </header>
 {''.join(sections)}
 <script>
-  const KEY = "ladder_review_{html.escape(data.get('version', '?'))}";
+  const KEY = "ladder_review_{version}";
   let st = {{}};
   try {{ st = JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch (e) {{ st = {{}}; }}
   const save = () => {{ try {{ localStorage.setItem(KEY, JSON.stringify(st)); }} catch (e) {{}} progress(); }};
@@ -151,12 +169,13 @@ def main() -> None:
   progress();
   document.getElementById("dl").onclick = () => {{
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({{ version: "{html.escape(data.get('version', '?'))}", reviewed: new Date().toISOString(), review: st }}, null, 2)], {{ type: "application/json" }}));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({{ version: "{version}", reviewed: new Date().toISOString(), review: st }}, null, 2)], {{ type: "application/json" }}));
     a.download = "ladder_review.json"; a.click();
   }};
 </script>
 </body></html>
 """
+    # Write the finished page next to this script.
     out = HERE / "review_sheet.html"
     out.write_text(page, encoding="utf-8")
     print("wrote", out)

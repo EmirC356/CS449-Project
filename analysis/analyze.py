@@ -58,10 +58,15 @@ METRIC_FIELDS = ["first_help_s", "edited_runs_after_help", "pasted_chars", "copi
 
 
 # ----------------------------------------------------------------------------- loading
+# Turn the command-line paths into a list of log files: a folder stands for every .json / .jsonl
+# file inside it (sorted by name), a file stands for itself.
 def log_files(paths: list) -> list:
     files = []
     for p in paths:
-        files += sorted(q for q in p.iterdir() if q.suffix in (".json", ".jsonl")) if p.is_dir() else [p]
+        if p.is_dir():
+            files += sorted(q for q in p.iterdir() if q.suffix in (".json", ".jsonl"))
+        else:
+            files.append(p)
     return files
 
 
@@ -77,15 +82,24 @@ def load_records(paths: list) -> tuple:
         text = f.read_text(encoding="utf-8").strip()
         if not text:
             continue
-        raw = json.loads(text) if text.startswith("[") else [json.loads(line) for line in text.splitlines() if line.strip()]
+        # The browser export is one JSON array; the relay log (.jsonl) is one JSON record per line.
+        if text.startswith("["):
+            raw = json.loads(text)
+        else:
+            raw = [json.loads(line) for line in text.splitlines() if line.strip()]
         for r in raw:
+            # Keep only log records from study mode (records from the Free demo mode are not analysed).
             if not isinstance(r, dict) or r.get("type") != "log" or r.get("mode") != "study":
                 continue
             total += 1
+            # Fingerprint of the record without "t": the same event from the export and from the relay
+            # log gives the same fingerprint, so it is kept only the first time it is seen.
             key = json.dumps({k: v for k, v in r.items() if k != "t"}, sort_keys=True, ensure_ascii=False)
             if key not in seen:
                 seen.add(key)
                 recs.append(r)
+    # Files can be given in any order, so after merging several files put the records back in time
+    # order (only if every record has an app time "ts" to sort on).
     if len(files) > 1 and all(r.get("ts") for r in recs):
         recs.sort(key=lambda r: r["ts"])   # ISO 8601 UTC strings sort in time order; the sort is stable
     return recs, {"files": [f.name for f in files], "records": total, "duplicates": total - len(recs)}
@@ -131,6 +145,7 @@ def build_table(recs: list) -> dict:
     block_order = defaultdict(list)
     for r in recs:
         pid, cond = r.get("pid"), r.get("cond")
+        # A new session_start begins a new run for this ID, so its block positions (1st, 2nd, 3rd) restart.
         if r.get("ev") == "session_start":
             block_order[pid] = []   # a restarted session counts block positions again (flagged in section 0b)
         if cond not in CONDS:
@@ -151,6 +166,7 @@ def build_table(recs: list) -> dict:
                 tlx_mental=tlx.get("Mental demand"), tlx_effort=tlx.get("Effort"),
                 scales=r.get("scales"))
     for key, ts in tasks.items():
+        # Block position = when this condition came in the session (1, 2 or 3), used for the order effect.
         order = block_order[key[0]]   # blocks of the last session of this ID; None if that session never ran this block
         rows[key].update(block_measures(ts), position=order.index(key[1]) + 1 if key[1] in order else None)
     return rows
@@ -164,18 +180,29 @@ def hint_source_section(recs: list, out: list) -> None:
     field; their hints count as live unless the model is "canned".
     """
     out.append("\n## 0. Data check: hint source\n")
+    # Hints shown in the measured conditions A/B/C (practice hints and hint records marked with an error do not count).
     shown = [r for r in recs if r.get("ev") == "hint_shown" and r.get("cond") in CONDS and not r.get("error")]
     if not shown:
         out.append("No measured hints in the log.")
         return
+
+    def source(r):   # "frozen", "canned" or "live"; old logs have no "source" field
+        return r.get("source") or ("canned" if r.get("model") == "canned" else "live")
+
+    # Table: which participants saw hints from which source and ladder version / model.
     by_label = defaultdict(set)
     for r in shown:
-        src = r.get("source") or ("canned" if r.get("model") == "canned" else "live")
-        by_label[f"{src} · {r.get('model') or '?'}"].add(r.get("pid"))
+        by_label[f"{source(r)} · {r.get('model') or '?'}"].add(r.get("pid"))
     out.append("| Hint source · version/model | Participants | IDs |\n|---|---|---|")
     for label, pids in sorted(by_label.items()):
         out.append(f"| {label} | {len(pids)} | {', '.join(sorted(map(str, pids)))} |")
-    live = sorted({str(r.get("pid")) for r in shown if (r.get("source") or "live") == "live" and r.get("model") != "canned"})
+    # The four problems that break "everyone read the same hints":
+    #  live            = hints written by the LLM during the session (different text for every participant)
+    #  frozen_versions = more than one frozen ladder version was used across participants
+    #  unreviewed      = the session started while some ladders were not reviewed yet
+    #  failed          = the app could not show a hint at least once (hint_unavailable)
+    # (the model check also keeps a record tagged "live" whose model is "canned" out of the live list)
+    live = sorted({str(r.get("pid")) for r in shown if source(r) == "live" and r.get("model") != "canned"})
     frozen_versions = {r.get("model") for r in shown if r.get("source") == "frozen"}
     unreviewed = sorted({str(r.get("pid")) for r in recs if r.get("ev") == "session_start" and r.get("ladders_unreviewed")})
     failed = sorted({str(r.get("pid")) for r in recs if r.get("ev") == "hint_unavailable" and r.get("cond") in CONDS})
@@ -215,10 +242,14 @@ def session_section(recs: list, info: dict, excluded: list, out: list) -> None:
                f"{info['duplicates']} duplicate(s) counted once.")
     if excluded:
         out.append(f"\nExcluded with --exclude (decided before the analysis): **{', '.join(excluded)}**.")
-    per = defaultdict(lambda: {"starts": 0, "quest": defaultdict(int), "done": defaultdict(int), "run": [], "plan": None,
-                               "legacy": False})
+
+    # Pass 1: walk the log once and collect, per participant ID, how many sessions were started, how many
+    # task ends and questionnaires each condition got, the plan of the last session and what it actually ran.
+    per = defaultdict(lambda: {"records": 0, "starts": 0, "quest": defaultdict(int), "done": defaultdict(int),
+                               "run": [], "plan": None, "legacy": False})
     for r in recs:
         d, ev, cond = per[r.get("pid")], r.get("ev"), r.get("cond")
+        d["records"] += 1
         if ev == "session_start":
             d["starts"] += 1
             d["run"] = []   # task ends of the latest session of this ID, in order
@@ -233,34 +264,51 @@ def session_section(recs: list, info: dict, excluded: list, out: list) -> None:
     repeated, incomplete, off_plan, off_tasks, legacy, orders = [], [], [], [], [], defaultdict(list)
     # Before a session starts the app tags its records with the default ID and mode (P01, study):
     # an ID without a session start is not a participant.
-    stray = {str(p): sum(1 for r in recs if r.get("pid") == p) for p, d in per.items() if not d["starts"]}
+    stray = {str(p): d["records"] for p, d in per.items() if not d["starts"]}
+
+    # Pass 2: check each real participant (an ID with at least one session_start).
     for pid in sorted((p for p in per if per[p]["starts"]), key=str):
         d = per[pid]
-        expect = {c: sum(1 for _, pc in d["plan"] if pc == c) if d["plan"] else TASKS_PER_BLOCK for c in CONDS}
+        run, plan = d["run"], d["plan"]
+        # How many task ends each condition should have: counted from the session's own plan
+        # (3 per condition in Study v3, 1 in older logs); TASKS_PER_BLOCK if there is no plan.
+        planned = [c for _, c in plan] if plan else None
+        expect = {c: planned.count(c) if planned else TASKS_PER_BLOCK for c in CONDS}
         if d["legacy"]:
             legacy.append(str(pid))
+        # Repeated: the ID started more than once, or has more task ends / questionnaires than one session gives
+        # (a restart after a crash, or two people run under the same ID).
         if d["starts"] > 1 or any(d["done"][c] > expect[c] for c in CONDS) or any(d["quest"][c] > 1 for c in CONDS):
             done = ", ".join(f"{c} {d['done'][c]}" for c in CONDS)
             quest = ", ".join(f"{c} {d['quest'][c]}" for c in CONDS)
             repeated.append(f"{pid} ({d['starts']} session starts, task ends per condition {done}, questionnaires {quest})")
+        # Incomplete: a block is complete with all its planned task ends and one questionnaire.
         miss = []
         for c in CONDS:
-            parts = ([f"{d['done'][c]} of {expect[c]} task ends"] if d["done"][c] < expect[c] else []) + \
-                    (["no questionnaire"] if not d["quest"][c] else [])
+            parts = []
+            if d["done"][c] < expect[c]:
+                parts.append(f"{d['done'][c]} of {expect[c]} task ends")
+            if not d["quest"][c]:
+                parts.append("no questionnaire")
             if parts:
                 miss.append(f"{c}: {', '.join(parts)}")
         if miss:
             incomplete.append(f"{pid} ({'; '.join(miss)})")
-        run, plan = d["run"], d["plan"]
+        # Off plan: compare what the last session ran with the start of its plan. If the condition order
+        # differs it is an order problem; if only the task names differ, a block used the wrong task set.
+        ran_conds = [c for _, c in run]
         if plan and run and run != plan[:len(run)]:
-            ran_o, plan_o = _runs([c for _, c in run]), _runs([c for _, c in plan])
+            ran_o, plan_o = _runs(ran_conds), _runs(planned)
             if ran_o != plan_o[:len(ran_o)]:
                 off_plan.append(f"{pid} (planned {plan_o}, ran {ran_o})")
             else:
                 off_tasks.append(f"{pid} (planned {' '.join(t for t, _ in plan[:len(run)])}, ran {' '.join(str(t) for t, _ in run)})")
-        order = _runs([c for _, c in run])
-        if sorted(order) == CONDS and all(sum(1 for _, rc in run if rc == c) >= expect[c] for c in CONDS):
+        # Order table: only sessions that ran all three conditions with all their task ends are counted.
+        order = _runs(ran_conds)
+        if sorted(order) == CONDS and all(ran_conds.count(c) >= expect[c] for c in CONDS):
             orders[order].append(str(pid))
+
+    # Write the findings. Nothing is dropped here; the researcher decides with --exclude and re-runs.
     if legacy:
         out.append(f"\nPlan without blocks (log from before Study v3, one task per condition): {', '.join(legacy)}. "
                    "Checked against its own plan; the block measures need 3 tasks per condition, so these "
@@ -283,6 +331,8 @@ def session_section(recs: list, info: dict, excluded: list, out: list) -> None:
         out.append("\n| Condition order (block 1 2 3) | Participants | IDs |\n|---|---|---|")
         for o in sorted(orders):
             out.append(f"| {' '.join(o)} | {len(orders[o])} | {', '.join(orders[o])} |")
+        # Counterbalancing: with 6+ complete sessions every one of the 6 orders should be used and the
+        # counts may differ by at most 1 (e.g. 26 participants -> 5 or 4 each). Fewer than 6: too early to judge.
         if sum(counts) >= 6 and (len(orders) < 6 or max(counts) - min(counts) > 1):
             out.append(f"\n> ⚠ Orders are not balanced ({len(orders)} of 6 orders used, {min(counts)}–{max(counts)} "
                        "participants each). With 30 participants each order should appear 5 times.")
@@ -771,14 +821,19 @@ def main():
         return
     if not args.log:
         ap.error("give a log file, or --power")
+    # Merge all given files / folders into one list of study records (duplicates counted once).
     recs, info = load_records(args.log)
+    # --exclude: drop the listed IDs (pilots, failures; decided before the analysis) and remember any ID
+    # that is not in the log at all, which is usually a typo.
     excluded = sorted({x.strip() for x in args.exclude.split(",") if x.strip()})
-    unknown = [x for x in excluded if x not in {str(r.get("pid")) for r in recs}]
+    ids_in_log = {str(r.get("pid")) for r in recs}
+    unknown = [x for x in excluded if x not in ids_in_log]
     recs = [r for r in recs if str(r.get("pid")) not in excluded]
     rows = build_table(recs)
     if args.rubric:
         add_rubric(rows, load_rubric(args.rubric))
     pids = sorted({p for p, _ in rows})
+    # Report header: name the input files (the first 5, then how many more).
     names = info["files"]
     src = ", ".join(f"`{n}`" for n in names[:5]) + (f" (+{len(names) - 5} more)" if len(names) > 5 else "")
     out = [f"# Study analysis\n\nSource: {src} · participants with data: {len(pids)}"]
@@ -792,6 +847,7 @@ def main():
     bad = [f"{p}/{c} ({v['n_tasks']} tasks)" for (p, c), v in sorted(rows.items()) if v.get("n_tasks", TASKS_PER_BLOCK) != TASKS_PER_BLOCK]
     if bad:
         out.append(f"\n> ⚠ Blocks without exactly {TASKS_PER_BLOCK} tasks are left out of the task measures: {', '.join(bad)}")
+    # Data checks first (sections 0 and 0b): is the log fit to analyse at all?
     hint_source_section(recs, out)
     session_section(recs, info, excluded, out)
     reliability_section(rows, out)

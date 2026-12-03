@@ -29,7 +29,11 @@ SKETCH = HERE.parent / "calibrated_device" / "calibrated_device.ino"
 
 # ----------------------------------------------------------------------------- build
 def prototypes(src: str) -> str:
-    """Top-level function definitions -> prototypes (like the Arduino IDE's ctags step)."""
+    """Top-level function definitions -> prototypes (like the Arduino IDE's ctags step).
+
+    A plain C++ compiler needs a function declared before it is called; the Arduino IDE hides this
+    by adding the declarations itself. The regex finds lines like `void sendEvent(...) {` that start
+    at column 0 and turns each into `void sendEvent(...);`."""
     out = []
     for m in re.finditer(r"^(?!\s)([A-Za-z_][\w:<>]*(?:\s*[*&])?(?:\s+[*&]?[A-Za-z_]\w*)+)\s*\(([^;{}]*)\)\s*\{", src, re.M):
         head, args = m.group(1), m.group(2)
@@ -41,18 +45,22 @@ def prototypes(src: str) -> str:
 
 
 def find_vcvars():
+    """Path of Visual Studio's vcvars64.bat (sets up cl.exe), or None if Visual Studio is not installed."""
     vswhere = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft Visual Studio/Installer/vswhere.exe"
-    if vswhere.exists():
-        r = subprocess.run([str(vswhere), "-latest", "-products", "*", "-property", "installationPath"], capture_output=True, text=True)
-        p = Path(r.stdout.strip()) / "VC/Auxiliary/Build/vcvars64.bat"
-        if r.stdout.strip() and p.exists():
-            return p
-    return None
+    if not vswhere.exists():
+        return None
+    found = subprocess.run([str(vswhere), "-latest", "-products", "*", "-property", "installationPath"],
+                           capture_output=True, text=True).stdout.strip()
+    vcvars = Path(found) / "VC/Auxiliary/Build/vcvars64.bat"
+    return vcvars if found and vcvars.exists() else None
 
 
 def build(exe: Path) -> None:
+    """Compile host_main.cpp (which #includes the real sketch) into `exe`. Stops the script on a compile error."""
     (HERE / "generated_prototypes.h").write_text(prototypes(SKETCH.read_text(encoding="utf-8")), encoding="utf-8")
     src, inc = HERE / "host_main.cpp", HERE / "stubs"
+
+    # 1st choice: g++ or clang++ (Linux, macOS, MinGW on Windows)
     for cxx in ("g++", "clang++"):
         if shutil.which(cxx):
             cmd = [cxx, "-std=c++17", "-Wall", "-Wno-unused-variable", "-Wno-unused-parameter", f"-I{inc}", f"-I{HERE}", str(src), "-o", str(exe)]
@@ -61,6 +69,8 @@ def build(exe: Path) -> None:
                 sys.exit(f"COMPILE ERROR ({cxx}):\n{r.stdout}{r.stderr}")
             print(f"compiled with {cxx}")
             return
+
+    # 2nd choice: Visual Studio's cl.exe, which only works after vcvars64.bat has set up the environment
     vcvars = find_vcvars()
     if not vcvars:
         sys.exit("No C++ compiler found (g++, clang++ or Visual Studio C++).")
@@ -68,14 +78,18 @@ def build(exe: Path) -> None:
     r = subprocess.run(f'"{vcvars}" >nul && {cl}', shell=True, capture_output=True, text=True, errors="replace", cwd=exe.parent)
     if r.returncode:
         sys.exit(f"COMPILE ERROR (cl.exe):\n{r.stdout}{r.stderr}")
-    warn = [l for l in r.stdout.splitlines() if "warning" in l]
-    print("compiled with Visual Studio cl.exe" + (f" ({len(warn)} warnings)" if warn else ""))
-    for w in warn:
+    warnings = [line for line in r.stdout.splitlines() if "warning" in line]
+    print("compiled with Visual Studio cl.exe" + (f" ({len(warnings)} warnings)" if warnings else ""))
+    for w in warnings:
         print("  " + w.strip())
 
 
 # ----------------------------------------------------------------------------- run + parse
 def run(exe: Path) -> dict:
+    """Run the test program and split its output into steps (see the line format in host_main.cpp).
+
+    Returns {step name: {"msgs": [(transport, json text)], "info": [...], "vib": n, "led": (r, g, b),
+    "modes": [(a, b, c)], "raw": [every line]}}."""
     r = subprocess.run([str(exe)], capture_output=True, text=True, errors="replace", timeout=60)
     out = r.stdout
     if r.returncode:   # a harness crash must not look like "missing steps"
@@ -83,15 +97,15 @@ def run(exe: Path) -> dict:
         sys.exit(f"HOST TEST CRASHED (exit code {r.returncode}) after:\n{tail}\n{r.stderr}")
     steps, cur = {}, None
     for line in out.splitlines():
-        if line.startswith("## "):
+        if line.startswith("## "):                    # a new step begins
             cur = steps.setdefault(line[3:], {"msgs": [], "info": [], "vib": None, "led": None, "modes": [], "raw": []})
             continue
         if cur is None:
             continue
         cur["raw"].append(line)
-        if line.startswith("WS> "):
+        if line.startswith("WS> "):                   # device -> app over Wi-Fi
             cur["msgs"].append(("ws", line[4:]))
-        elif line.startswith("{"):
+        elif line.startswith("{"):                    # device -> app over USB serial
             cur["msgs"].append(("serial", line))
         elif line.startswith("VIB "):
             cur["vib"] = int(line[4:])
@@ -99,13 +113,14 @@ def run(exe: Path) -> dict:
             cur["led"] = tuple(int(x) for x in line[4:].split())
         elif line.startswith("MODES "):
             cur["modes"].append(tuple(int(x) for x in line[6:].split()))
-        elif line.startswith("# ") and not line.startswith("# out "):
+        elif line.startswith("# ") and not line.startswith("# out "):   # the sketch's console text
             cur["info"].append(line[2:])
     return steps
 
 
 # ----------------------------------------------------------------------------- checks
 class Checker:
+    """Counts passed checks and collects the message of every failed one."""
     def __init__(self):
         self.fails, self.passes = [], 0
 
@@ -124,7 +139,8 @@ def main() -> int:
         steps = run(exe)
     c = Checker()
 
-    # every device message: valid JSON, source esp32, event, increasing seq
+    # Every device message, in every step: valid JSON, "source":"esp32", has event and ms, and a
+    # seq that keeps increasing (the device numbers every message; the app logs seq with each button press).
     events, last_seq = {}, 0
     for name, st in steps.items():
         parsed = []
@@ -141,16 +157,24 @@ def main() -> int:
             parsed.append((via, m))
         events[name] = parsed
 
+    # Small check helpers, one per kind of expectation. `name` is always a step name from host_main.cpp.
     def ev(name, event, **want):
+        """The step sent `event` with these field values (returns the first match, or {})."""
         hits = [m for _, m in events.get(name, []) if m.get("event") == event and all(m.get(k) == v for k, v in want.items())]
         c.ok(bool(hits), f"{name}: expected {event} {want or ''}, got {[m.get('event') for _, m in events.get(name, [])]}")
         return hits[0] if hits else {}
 
+    def cfg_value(name, by, key):
+        """The step sent a config event (changed by app / serial / device); returns cfg[key] from it."""
+        return ev(name, "config", by=by).get("cfg", {}).get(key)
+
     def none(name, *names):
+        """The step sent none of these events."""
         got = [m.get("event") for _, m in events.get(name, []) if m.get("event") in names]
         c.ok(not got, f"{name}: unexpected {got}")
 
     def via(name, event, transport):
+        """Every `event` of the step went over `transport` ("ws" or "serial")."""
         hits = [v for v, m in events.get(name, []) if m.get("event") == event]
         c.ok(hits and all(v == transport for v in hits), f"{name}: {event} should go over {transport}, went over {hits}")
 
@@ -164,82 +188,143 @@ def main() -> int:
         got = [m.get("event") for _, m in events.get(name, [])].count(event)
         c.ok(got == n, f"{name}: expected {n} {event} event(s), got {got}")
 
+    def modes(name, want, what):
+        """pinMode of the three buttons, as printed once in the step (9 = INPUT_PULLDOWN, 5 = INPUT_PULLUP)."""
+        c.ok(steps[name]["modes"] == [want], f"{name}: {what}: {steps[name]['modes']}")
+
+    def said(name, text):
+        """The sketch printed a console line containing `text` in this step."""
+        return any(text in i for i in steps[name]["info"])
+
+    # --- Boot over USB serial, then switch to Wi-Fi and connect ---
     # firmware defaults: USB serial transport, active-HIGH buttons, "burst" haptics, 600 ms base unit
     default_cfg = {"vib_ms": 600, "vib_strength": 255, "pattern": "burst", "defer_s": 120, "brightness": 255,
                    "dial": 1, "btn_high": 1}
-    h = ev("boot", "hello", fw="2.0", silenced=False, defer_left_s=0); via("boot", "hello", "serial")
+    h = ev("boot", "hello", fw="2.0", silenced=False, defer_left_s=0)
+    via("boot", "hello", "serial")
     c.ok(h.get("cfg") == {**default_cfg, "transport": "serial"}, f"boot: hello has the default cfg: {h.get('cfg')}")
     none("boot", "request", "defer", "silence")               # idle active-HIGH buttons are not presses
     led("boot", (0, 0, 0))
     # Current firmware: in serial mode the link is up at boot, so the RESTING dial position is sent as a
     # normal confidence event (~0.6 s after power-on); over Wi-Fi it is dropped until the dial moves.
     # Open question for P1 (see README). If that behaviour is changed on purpose, update these checks.
-    ev("serial_idle", "confidence", value=3); via("serial_idle", "confidence", "serial")
+    ev("serial_idle", "confidence", value=3)
+    via("serial_idle", "confidence", "serial")
     none("serial_idle", "hello", "request", "defer", "silence")
-    c.ok(ev("wifi_start", "config", by="serial").get("cfg", {}).get("transport") == "serial",
+    c.ok(cfg_value("wifi_start", "serial", "transport") == "serial",
          "wifi_start: config should be reported on the old (serial) transport")
-    via("wifi_start", "config", "serial"); none("wifi_start", "hello", "confidence"); vib("wifi_start", 0)
+    via("wifi_start", "config", "serial")
+    none("wifi_start", "hello", "confidence")
+    vib("wifi_start", 0)
     c.ok(any('"event":"confidence"' in l and '"value":4' in l for l in steps["wifi_start"]["raw"]),
          "wifi_start: the dial moved to 4, but the device did not even try to send it (# out line)")
-    h = ev("connect", "hello", fw="2.0", silenced=False, defer_left_s=0); via("connect", "hello", "ws")
+    h = ev("connect", "hello", fw="2.0", silenced=False, defer_left_s=0)
+    via("connect", "hello", "ws")
     c.ok(h.get("cfg") == {**default_cfg, "transport": "ws"}, f"connect: hello has the default cfg: {h.get('cfg')}")
     none("connect", "confidence")
-    ev("request", "request"); count("request", "request", 1)
+
+    # --- Request, offer, Defer, Silence ---
+    # The device owns the Defer/Silence state: an offer that arrives while the learner deferred or
+    # silenced help is refused by the device (offer_blocked + the reason) and must not vibrate.
+    ev("request", "request")
+    count("request", "request", 1)
     # "burst" (default) is 4 long pulses whatever the level; the level tacton is checked in offer_pulses_l3
-    ev("offer_l3", "ack", id=1, cmd="offer"); vib("offer_l3", 4); none("offer_l3", "offer_blocked")
-    ev("request_clears_offer", "request"); led("request_clears_offer", (0, 0, 0))
-    ev("defer", "defer", defer_s=120); led("defer", (0, 60, 0))
-    ev("offer_while_deferred", "offer_blocked", level=2, reason="deferred"); vib("offer_while_deferred", 0)
+    ev("offer_l3", "ack", id=1, cmd="offer")
+    vib("offer_l3", 4)
+    none("offer_l3", "offer_blocked")
+    ev("request_clears_offer", "request")
+    led("request_clears_offer", (0, 0, 0))
+    ev("defer", "defer", defer_s=120)
+    led("defer", (0, 60, 0))
+    ev("offer_while_deferred", "offer_blocked", level=2, reason="deferred")
+    vib("offer_while_deferred", 0)
     ev("defer_expires", "state", defer="ended")
-    ev("silence_on", "silence", silenced=True); led("silence_on", (0, 0, 255))
-    ev("offer_while_silenced", "offer_blocked", level=1, reason="silenced"); vib("offer_while_silenced", 0)
+    ev("silence_on", "silence", silenced=True)
+    led("silence_on", (0, 0, 255))
+    ev("offer_while_silenced", "offer_blocked", level=1, reason="silenced")
+    vib("offer_while_silenced", 0)
     ev("silence_off", "silence", silenced=False)
+
+    # --- Live config from the app, and the device really uses it ---
     cfg = ev("config_from_app", "config", by="app").get("cfg", {})
     c.ok(cfg == {"vib_ms": 500, "vib_strength": 200, "pattern": "single", "defer_s": 30, "brightness": 128, "dial": 1, "btn_high": 1,
                  "transport": "ws"},
          f"config_from_app: cfg not applied: {cfg}")
-    ev("config_from_app", "ack", id=4); vib("config_from_app", 1)
+    ev("config_from_app", "ack", id=4)
+    vib("config_from_app", 1)
     ev("defer_after_config", "defer", defer_s=30)
-    ev("offer_single_pattern", "state", defer="ended"); vib("offer_single_pattern", 1)
-    ev("led_off", "ack", id=6); led("led_off", (0, 0, 0))
-    ev("defer_again", "defer", defer_s=30); led("defer_again", (0, 30, 0))   # dim green at brightness 128
-    ev("defer_cancel", "defer", defer_s=0); led("defer_cancel", (0, 0, 0)); none("defer_cancel", "state")
-    ev("offer_after_cancel", "ack", id=15); none("offer_after_cancel", "offer_blocked", "state"); vib("offer_after_cancel", 1)
-    c.ok(ev("serial_console_set", "config", by="serial").get("cfg", {}).get("defer_s") == 45, "serial_console_set: defer_s 45 not applied")
+    ev("offer_single_pattern", "state", defer="ended")
+    vib("offer_single_pattern", 1)
+    ev("led_off", "ack", id=6)
+    led("led_off", (0, 0, 0))
+    ev("defer_again", "defer", defer_s=30)
+    led("defer_again", (0, 30, 0))                           # dim green at brightness 128
+    # DEFER is a toggle: the second press cancels it (defer_s 0), and an offer gets through again
+    ev("defer_cancel", "defer", defer_s=0)
+    led("defer_cancel", (0, 0, 0))
+    none("defer_cancel", "state")
+    ev("offer_after_cancel", "ack", id=15)
+    none("offer_after_cancel", "offer_blocked", "state")
+    vib("offer_after_cancel", 1)
+
+    # --- Serial console: a valid set, a broken one, the pins report ---
+    c.ok(cfg_value("serial_console_set", "serial", "defer_s") == 45, "serial_console_set: defer_s 45 not applied")
     none("serial_console_bad", "config")
-    c.ok(any("usage" in i for i in steps["serial_console_bad"]["info"]) and any("unknown" in i for i in steps["serial_console_bad"]["info"]),
+    c.ok(said("serial_console_bad", "usage") and said("serial_console_bad", "unknown"),
          "serial_console_bad: no usage/unknown message")
-    c.ok(any("pins(btn_high=1)" in i for i in steps["serial_pins"]["info"]), "serial_pins: no pins report")
-    c.ok(steps["serial_pins"]["modes"] == [(9, 9, 9)], f"serial_pins: buttons not back in INPUT_PULLDOWN: {steps['serial_pins']['modes']}")
-    count("serial_pins", "request", 1); none("serial_pins", "defer", "silence", "config")
-    c.ok(ev("btn_active_low", "config", by="serial").get("cfg", {}).get("btn_high") == 0, "btn_active_low: btn_high 0 not applied")
-    c.ok(steps["btn_active_low"]["modes"] == [(5, 5, 5)], f"btn_active_low: buttons not in INPUT_PULLUP: {steps['btn_active_low']['modes']}")
-    count("btn_active_low", "request", 1); none("btn_active_low", "defer", "silence")
-    c.ok(ev("btn_active_high", "config", by="app").get("cfg", {}).get("btn_high") == 1, "btn_active_high: btn_high 1 not applied")
-    c.ok(steps["btn_active_high"]["modes"] == [(9, 9, 9)], f"btn_active_high: buttons not in INPUT_PULLDOWN: {steps['btn_active_high']['modes']}")
-    ev("btn_active_high", "ack", id=16); count("btn_active_high", "request", 1); none("btn_active_high", "defer", "silence")
-    c.ok(ev("combo_hold", "config", by="device").get("cfg", {}).get("pattern") == "pulses", "combo_hold: pattern did not go single -> pulses")
-    none("combo_hold", "defer", "silence"); vib("combo_hold", 2)
+    c.ok(said("serial_pins", "pins(btn_high=1)"), "serial_pins: no pins report")
+    modes("serial_pins", (9, 9, 9), "buttons not back in INPUT_PULLDOWN")
+    count("serial_pins", "request", 1)
+    none("serial_pins", "defer", "silence", "config")
+
+    # --- Button wiring: active-LOW and back; one press must still be exactly one request ---
+    c.ok(cfg_value("btn_active_low", "serial", "btn_high") == 0, "btn_active_low: btn_high 0 not applied")
+    modes("btn_active_low", (5, 5, 5), "buttons not in INPUT_PULLUP")
+    count("btn_active_low", "request", 1)
+    none("btn_active_low", "defer", "silence")
+    c.ok(cfg_value("btn_active_high", "app", "btn_high") == 1, "btn_active_high: btn_high 1 not applied")
+    modes("btn_active_high", (9, 9, 9), "buttons not in INPUT_PULLDOWN")
+    ev("btn_active_high", "ack", id=16)
+    count("btn_active_high", "request", 1)
+    none("btn_active_high", "defer", "silence")
+
+    # --- DEFER+SILENCE hold changes the haptic pattern (and is neither a defer nor a silence); sync ---
+    c.ok(cfg_value("combo_hold", "device", "pattern") == "pulses", "combo_hold: pattern did not go single -> pulses")
+    none("combo_hold", "defer", "silence")
+    vib("combo_hold", 2)
     ev("sync_silenced", "ack", id=7)
     ev("offer_after_sync", "offer_blocked", reason="silenced")
     ev("sync_clear", "ack", id=9)
-    ev("offer_pulses_l3", "ack", id=17); none("offer_pulses_l3", "offer_blocked"); vib("offer_pulses_l3", 3)   # L3 = 3 pulses
-    c.ok(ev("combo_to_burst", "config", by="device").get("cfg", {}).get("pattern") == "burst", "combo_to_burst: pattern did not go pulses -> burst")
-    none("combo_to_burst", "defer", "silence"); vib("combo_to_burst", 4)
-    ev("blink", "ack", id=10); led("blink", (0, 128, 0))
+    ev("offer_pulses_l3", "ack", id=17)
+    none("offer_pulses_l3", "offer_blocked")
+    vib("offer_pulses_l3", 3)                                 # L3 = 3 pulses
+    c.ok(cfg_value("combo_to_burst", "device", "pattern") == "burst", "combo_to_burst: pattern did not go pulses -> burst")
+    none("combo_to_burst", "defer", "silence")
+    vib("combo_to_burst", 4)
+
+    # --- Small commands: every command is acknowledged with its id, even an unknown one ---
+    ev("blink", "ack", id=10)
+    led("blink", (0, 128, 0))
     ev("ping", "ack", id=11, cmd="ping")
     ev("unknown_cmd", "ack", id=12, cmd="dance")
-    via("to_serial", "config", "ws"); via("to_serial", "hello", "serial"); via("to_serial", "ack", "serial")
+
+    # --- Transport switch: the config answer goes over the OLD link, everything after over the NEW one ---
+    via("to_serial", "config", "ws")
+    via("to_serial", "hello", "serial")
+    via("to_serial", "ack", "serial")
     vib("to_serial", 0)                                       # a transport switch does not vibrate
-    via("serial_json_cmd", "ack", "serial"); ev("serial_json_cmd", "ack", id=14)
+    via("serial_json_cmd", "ack", "serial")
+    ev("serial_json_cmd", "ack", id=14)
     via("serial_request", "request", "serial")
-    via("to_ws", "config", "serial"); via("to_ws", "hello", "ws"); vib("to_ws", 0)
+    via("to_ws", "config", "serial")
+    via("to_ws", "hello", "ws")
+    vib("to_ws", 0)
     ev("dial_high", "confidence", value=5)
     none("disconnect", "hello")
     end = " ".join(steps["end"]["raw"])
     c.ok("WS_BEGINS 2" in end and "WS_DISCONNECTS 1" in end, f"end: Wi-Fi/serial switch: {end}")
 
-    # the app must handle every event the device can send
+    # --- The app must handle every event the device can send ---
     app = (HERE.parent.parent / "demo" / "app.html").read_text(encoding="utf-8")
     sent = {m.get("event") for ms in events.values() for _, m in ms}
     for e in sorted(sent):

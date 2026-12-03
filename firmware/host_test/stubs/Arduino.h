@@ -21,6 +21,7 @@ using std::min;
 #define INPUT_PULLDOWN 0x09
 #define constrain(amt, low, high) ((amt) < (low) ? (low) : ((amt) > (high) ? (high) : (amt)))
 
+// Arduino's String, rebuilt on std::string: only the methods the sketch calls.
 class String {
  public:
   std::string s;
@@ -62,6 +63,7 @@ inline String operator+(const String& a, long b) { return String(a.s + std::to_s
 inline String operator+(const String& a, unsigned long b) { return String(a.s + std::to_string(b)); }
 
 // ---- hardware, driven by the test harness ----
+// The sketch reads pins and time from these arrays/variables; host_main.cpp defines and sets them.
 extern unsigned long g_now;
 extern int g_pin[64];      // digitalRead / analogRead values
 extern int g_pwm[64];      // last analogWrite value per pin
@@ -76,6 +78,7 @@ inline void analogWrite(int p, int v) { g_pwm[p] = v; }
 inline bool isDigit(int c) { return std::isdigit(c) != 0; }
 inline bool setCpuFrequencyMhz(unsigned int) { return true; }   // ESP32 core; nothing to do on the host
 
+// USB serial: what the sketch prints goes to stdout (run_host_test.py reads it); `in` is the keyboard.
 struct SerialStub {
   std::string in;   // bytes "typed" by the harness
   void begin(unsigned long) {}

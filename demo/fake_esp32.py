@@ -22,6 +22,7 @@ import time
 from websockets.asyncio.client import connect
 
 HOST = sys.argv[1] if len(sys.argv) > 1 else "localhost"
+# "host:port" is used as given (e2e_smoke.py passes localhost:8799); a bare host gets the default port 8765
 URL = f"ws://{HOST}" if ":" in HOST else f"ws://{HOST}:8765"
 PATTERNS = ["off", "single", "pulses", "burst"]
 

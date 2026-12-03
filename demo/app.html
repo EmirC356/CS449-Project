@@ -995,9 +995,16 @@ function md(src) {
 // Reviewed L1-L4 text per task (demo/hints/ladders.json, checked with demo/hints/check_ladders.py).
 // Study sessions use these, so every participant in a condition reads the same hint at the same level.
 // Live generation is for the free demo only. A missing ladder is an error, never a silent switch to live.
+
+// true unless Settings -> Hint source was switched to "Live LLM"
 const useFrozen = () => S.settings.hintSource !== "live";
-const draftLadders = () => S.ladders ? STUDY_TASKS.filter((id) => !(S.ladders.tasks[id] && S.ladders.tasks[id].review && S.ladders.tasks[id].review.frozen)) : [];
+// Study tasks whose ladder is still a draft (P5 has not set review.frozen = true yet); [] if nothing is loaded
+const draftLadders = () => S.ladders ? STUDY_TASKS.filter((id) => !S.ladders.tasks[id]?.review?.frozen) : [];
+// The "model" name written to the log for a frozen hint, e.g. "frozen:2026-12-03-d2"
 const laddersLabel = () => "frozen:" + (S.ladders ? S.ladders.version || "?" : "missing");
+
+// Fetch ladders.json from the relay (demo/server.py) once at start-up. On failure S.ladders stays null and
+// S.laddersErr says why, so the session dialog and the settings can show it.
 async function loadLadders() {
   try {
     const r = await fetch(LADDERS_URL, { cache: "no-store" });
@@ -1012,18 +1019,21 @@ async function loadLadders() {
   renderHintSource();
   return S.ladders;
 }
-// -> { text, lang } in the hint language, falling back to English; null if the ladder has no such level
+// One hint from the ladder -> { text, lang } in the chosen hint language, falling back to English;
+// null if the task or that level is missing.
 function frozenHint(taskId, level) {
-  const e = S.ladders && S.ladders.tasks[taskId];
+  const e = S.ladders?.tasks[taskId];
   if (!e) return null;
-  const lang = e[S.settings.lang] && e[S.settings.lang][level] ? S.settings.lang : "English";
-  const text = e[lang] && e[lang][level];
+  const lang = e[S.settings.lang]?.[level] ? S.settings.lang : "English";
+  const text = e[lang]?.[level];
   return text ? { text, lang } : null;
 }
+// The "Hints" chip in the top bar: live / missing (red) / draft (amber) / reviewed (green)
 function renderHintSource() {
+  const draft = draftLadders().length > 0;
   if (!useFrozen()) setChip("chipHints", "Hints: live LLM", "wait");
   else if (!S.ladders) setChip("chipHints", "Hints missing", "err");
-  else setChip("chipHints", `Hints ✓ ${S.ladders.version}${draftLadders().length ? " (draft)" : ""}`, draftLadders().length ? "wait" : "ok");
+  else setChip("chipHints", `Hints ✓ ${S.ladders.version}${draft ? " (draft)" : ""}`, draft ? "wait" : "ok");
   renderSessLLM();
 }
 
@@ -1044,31 +1054,37 @@ async function streamText(h, text) {
 //    through to the next source and logs `frozen_missing`;
 //  - otherwise the live LLM; in Free demo a task's `fallback` ladder stands in when the LLM is offline or
 //    fails. Study mode never uses `fallback`, so unreviewed help cannot enter study data.
+const NO_HELP = "Help is not available right now. Please tell the researcher.";
+// What the log's "model" field says for each help source: the LLM's name, the ladder version, or the source
+const modelFor = (source) => source === "live" ? S.settings.model : source === "frozen" ? laddersLabel() : source;
 async function generateHint(level) {
+  // 1. Pick the source: canned (practice) > frozen ladder > fallback (free demo, LLM offline) > live LLM
   const canned = S.task.canned;
   const frozen = !canned && useFrozen() ? frozenHint(S.task.id, level) : null;
   if (!canned && useFrozen() && !frozen) {
     const reason = S.laddersErr || `no frozen L${level} hint for ${S.task.id}`;
-    if (isStudy()) {
-      notice("Help is not available right now. Please tell the researcher.", "err");
+    if (isStudy()) {   // a study never switches to unreviewed help: stop and tell the researcher
+      notice(NO_HELP, "err");
       log("hint_unavailable", { level, source: "frozen", reason });
       return;
     }
     log("frozen_missing", { level, reason });   // Free demo: carry on with live / fallback help
   }
   const fallback = !isStudy() && !canned && !frozen && S.task.fallback ? S.task.fallback : null;
-  const pre = canned ? "canned" : frozen ? "frozen" : (fallback && !S.llmOk ? "fallback" : null);
-  if (!pre && !S.llmOk) { notice("Help is not available right now. Please tell the researcher.", "err"); log("hint_unavailable", { level, source: "live" }); return; }
+  const pre = canned ? "canned" : frozen ? "frozen" : (fallback && !S.llmOk ? "fallback" : null);   // pre-written text, or null = ask the LLM
+  if (!pre && !S.llmOk) { notice(NO_HELP, "err"); log("hint_unavailable", { level, source: "live" }); return; }
   const source = pre || "live";
-  const model = pre === "frozen" ? laddersLabel() : pre || S.settings.model;
+
+  // 2. Add an empty hint card, then fill it (pre-written text is "typed out" so it looks like live help)
   const h = { id: Date.now(), level, text: "", thinking: true, status: "streaming", t0: performance.now(), conf: null, error: null, source: pre || "llm" };
   S.hints.push(h); S.generating = true;
   renderHints(); renderControls();
-  log("hint_request", { level, source, model });
+  log("hint_request", { level, source, model: modelFor(source) });
   let fallbackReason = pre === "fallback" ? "llm_offline" : null, llmError = null;
   if (pre === "canned") await streamText(h, canned[level]);
   else if (pre === "frozen") await streamText(h, frozen.text);
   else if (pre === "fallback") await streamText(h, fallback[level]);
+  // otherwise: live LLM (Bekir's code); in free demo a failed answer is replaced by the fallback text
   else {
     const messages = buildMessages(level);
     const go = () => streamChat(messages,
@@ -1088,13 +1104,14 @@ async function generateHint(level) {
       await streamText(h, fallback[level]);
     }
   }
+  // 3. Finish the card and log exactly what the participant saw, with its source (the analysis checks this)
   h.thinking = false;
   h.ms = Math.round(performance.now() - h.t0);
   if (!h.error && !h.text.trim()) h.error = "The model returned an empty answer. Try again or choose another model.";
   h.status = h.error ? "error" : "done";
   S.generating = false;
-  const hs = h.source === "llm" ? "live" : h.source;
-  log("hint_shown", { level, source: hs, model: hs === "live" ? S.settings.model : hs === "frozen" ? laddersLabel() : hs,
+  const hs = h.source === "llm" ? "live" : h.source;   // the source actually used (fallback may replace live)
+  log("hint_shown", { level, source: hs, model: modelFor(hs),
     lang: hs === "frozen" ? frozen.lang : S.settings.lang, ms: h.ms, text: h.text, error: h.error,
     ...(fallbackReason ? { fallback_reason: fallbackReason } : {}), ...(llmError ? { llm_error: llmError } : {}) });
   if (h.status === "done") {
@@ -1811,6 +1828,7 @@ function renderPlanPreview() {
     ? "Researcher view, do not show to the participant.<br>Plan: " + planFor(pid).map((p, i) => p.practice ? "0) practice" : `${i}) B${p.block} ${p.task} (${taskById(p.task).difficulty}) · ${p.cond} ${CONDS[p.cond].name}`).join("<br>")
     : "Free demo: choose any task and condition from the top bar. No questionnaires.";
 }
+// The status line in the "New session" dialog: why a study cannot start, or which hints will be used
 function renderSessLLM() {
   const el = $("sessLLM"); if (!el) return;
   const col = (c, t) => `<span style="color:var(--${c})">${t}</span>`;
@@ -1818,7 +1836,7 @@ function renderSessLLM() {
   const blocked = studyPicked ? studyBlocker() : null;
   if (blocked) { el.innerHTML = col("red", `A study session will not start: ${esc(blocked)}`); return; }
   if (useFrozen()) {
-    if (!S.ladders) { el.innerHTML = col("red", `Frozen hints not loaded (${esc(S.laddersErr || "loading…")}). Tasks T1–T4 cannot give help.`); return; }
+    if (!S.ladders) { el.innerHTML = col("red", `Frozen hints not loaded (${esc(S.laddersErr || "loading…")}). Measured tasks cannot give help.`); return; }
     const draft = draftLadders();
     el.innerHTML = draft.length
       ? col("amber", `Hints: frozen ladders ${esc(S.ladders.version)}, but ${draft.join(", ")} not reviewed yet (review.frozen = false). Fine for pilots, not for real sessions.`)
@@ -1840,7 +1858,7 @@ function studyBlocker() {
 async function startSession() {
   const pid = ($("inPid").value.trim() || "P01").replace(/[^A-Za-z0-9_-]/g, "");
   const mode = document.querySelector('input[name=mode]:checked').value;
-  if (mode === "study") {
+  if (mode === "study") {   // guard: wait for ladders.json, then refuse to start on live or incomplete hints
     await S.laddersLoad;
     const blocked = studyBlocker();
     if (blocked) {
@@ -1851,6 +1869,7 @@ async function startSession() {
   }
   S.session = { pid, mode, plan: mode === "study" ? planFor(pid) : [], step: 0 };
   $("dlgSession").close();
+  // Record the hint setup in the log, so the analysis can prove which hints every session used
   await Promise.all([S.llmCheck, S.laddersLoad]); // log what will actually be used, not an empty value
   log("session_start", { plan: S.session.plan, hint_source: useFrozen() ? "frozen" : "live", ladders: S.ladders ? S.ladders.version : null,
     ladders_unreviewed: draftLadders(), model: S.settings.model, api: S.settings.apiType, llm_ok: S.llmOk, lang: S.settings.lang });
@@ -2078,9 +2097,11 @@ function fillModelSelect(models, current) {
 }
 function openSettings() {
   const st = S.settings;
+  // Hints fieldset: the source switch and what ladders.json contains
   $("stSource").value = st.hintSource;
+  const draft = draftLadders();
   $("laddersInfo").textContent = S.ladders
-    ? `Loaded ${LADDERS_URL} · version ${S.ladders.version} · tasks ${Object.keys(S.ladders.tasks).join(", ")}` + (draftLadders().length ? ` · not reviewed yet: ${draftLadders().join(", ")}` : " · all study tasks reviewed")
+    ? `Loaded ${LADDERS_URL} · version ${S.ladders.version} · tasks ${Object.keys(S.ladders.tasks).join(", ")}` + (draft.length ? ` · not reviewed yet: ${draft.join(", ")}` : " · all study tasks reviewed")
     : `Not loaded: ${S.laddersErr || "loading…"}`;
   $("stApi").value = st.apiType; $("stEndpoint").value = st.endpoint; $("stKey").value = st.apiKey;
   $("stReason").value = st.reasoning; $("stTemp").value = st.temperature; $("stLang").value = st.lang;
@@ -2118,7 +2139,7 @@ async function saveSettings() {
   S.settings = { ...S.settings, ...readSettingsForm() }; S.noThink = false;
   store.set("cdt_settings", S.settings);
   $("dlgSettings").close();
-  if (S.settings.hintSource !== prevSource) log("settings_hint_source", { from: prevSource, to: S.settings.hintSource });
+  if (S.settings.hintSource !== prevSource) log("settings_hint_source", { from: prevSource, to: S.settings.hintSource });   // switching source is logged
   if (S.settings.relay !== prevRelay) connectRelay();
   renderHintSource();
   await checkLLM();
@@ -2188,7 +2209,7 @@ document.addEventListener("keydown", (e) => {
 
 startWorker();
 connectRelay();
-S.laddersLoad = loadLadders();
+S.laddersLoad = loadLadders();   // a promise: startSession() waits for it before checking a study
 checkLLM();
 renderPlanPreview();
 renderAll();

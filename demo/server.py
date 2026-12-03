@@ -30,6 +30,7 @@ from websockets.http11 import Response
 PORT = 8765
 HERE = Path(__file__).parent
 LOG_PATH = HERE / "events.jsonl"
+# URL path -> file under demo/ (only these are served) and the Content-Type for each file extension.
 ROUTES = {"/": "app.html", "/app": "app.html", "/demo": "index.html",
           "/hints/ladders.json": "hints/ladders.json"}  # frozen hint ladders for study sessions
 TYPES = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8"}
@@ -61,6 +62,7 @@ def process_request(connection, request):
     name = ROUTES.get(path)
     if name is None:
         return connection.respond(404, "Not found\n")
+    # a known route whose file is missing (e.g. no hints/ladders.json yet) answers 404 instead of crashing
     try:
         body = (HERE / name).read_bytes()
     except FileNotFoundError:
@@ -95,6 +97,8 @@ async def handler(ws):
 
 
 async def main() -> None:
+    # --port and --log let demo/e2e_smoke.py run its own relay on another port with a temporary log,
+    # so test records never end up in demo/events.jsonl. Without them nothing changes (8765, events.jsonl).
     global PORT, LOG_PATH
     ap = argparse.ArgumentParser(description="Relay + static server for the study app.")
     ap.add_argument("--port", type=int, default=PORT, help="default 8765 (the ESP32 sketch uses 8765)")
