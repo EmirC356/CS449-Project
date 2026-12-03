@@ -73,7 +73,7 @@ Live end-to-end task with real boxed hardware (live config + Wi-Fi↔USB failove
 - [ ] **Person 3 + Person 5 (before study starts):** Generate, manually review, and freeze **L1–L4 hint ladders** for T1–T3 as JSON + add **Frozen Ladder mode** to `demo/app.html` (keep live Ollama mode for demos). Add B1–B4 background items if moving from paper to app.
 - [ ] **Person 4 (Week 10, only after written ethics approval):** Run a 2–3 person **pilot** to verify wording, full 50-min timing, and V3 tacton clarity.
 - [ ] **Person 4 + Person 5:** Recruit and run **30** participants (minimum 24; multiple of 6 for counterbalancing). Power for a medium effect: .84 with 30, .74 with 24 (`python analysis/analyze.py --power`).
-- [ ] **Person 3:** Export logs → `python analysis/analyze.py LOG.json --rubric rubric.csv`: α per scale (ours vs original), pre-registered tests, effect sizes, two-rater weighted κ. Non-significant = "no evidence of a difference".
+- [ ] **Person 3:** Export logs → `python analysis/analyze.py LOGS_FOLDER --rubric rubric.csv [--exclude ID,ID]` (check §0 and §0b first): α per scale (ours vs original), pre-registered tests, effect sizes, two-rater weighted κ. Non-significant = "no evidence of a difference".
 - [ ] **Person 1 + Person 2:** Stability fixes during data collection and finalize backup demo video if updated.
 
 ## Phase 4: Ship (Week 13–14)

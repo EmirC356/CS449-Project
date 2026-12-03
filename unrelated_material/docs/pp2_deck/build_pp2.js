@@ -235,14 +235,15 @@ pres.addSection({ title: "Prototype & Hardware" });
 
   const panels = [
     ["IMPLEMENTED", "6EE7B7", "123A33", [
-      "3 conditions in the browser IDE",
+      "3 conditions × 3 tasks (easy / medium / hard)",
       "Live L1–L4 hints (local LLM)",
       "Device: USB + Wi-Fi, live settings",
-      "Questionnaires + event log in the app",
+      "Questionnaires + behaviour metrics in the log",
     ]],
     ["STILL IN DEVELOPMENT", "FCD34D", "3A2E12", [
       "Reviewed, frozen hints for the study",
       "Enclosure v2 for stronger vibration",
+      "Pilot check of the task difficulty labels",
     ]],
   ];
   const pw = [4.45, 4.4];
@@ -302,7 +303,7 @@ Say once: the three conditions, live hints and the device are implemented; froze
 pres.addSection({ title: "Evaluation" });
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Evaluation" });
-  head(s, "STUDY PROTOCOL", "Study Protocol: 3 Conditions in One 50-min Session", "P4", false);
+  head(s, "STUDY PROTOCOL", "Study Protocol: 3 Conditions × 3 Tasks, ≈ 55 min", "P4", false);
   const cards = [
     ["Participants & recruitment", P.teal, [
       ["n = 30 ", "(at least 24) first-year IF100 / CS201 students"],
@@ -310,8 +311,8 @@ pres.addSection({ title: "Evaluation" });
     ]],
     ["Conditions & tasks", P.blue, [
       ["Everyone uses A, B and C ", "(within-subjects)"],
-      ["3 buggy Python programs ", "+ 1 practice task"],
-      ["Latin square ", "balances the order"],
+      ["3 tasks per condition: ", "1\u00A0easy, 1\u00A0medium, 1\u00A0hard"],
+      ["Latin square ", "balances the condition order"],
     ]],
     ["Consent, privacy & ethics", P.amber, [
       ["Written consent; ", "can stop at any time"],
@@ -327,11 +328,11 @@ pres.addSection({ title: "Evaluation" });
     txt(s, paras(c[2], { bullet: true, gap: 6 }), x + 0.16, 1.66, w - 0.3, 1.62, { fontSize: 10.5, color: P.txtL });
   });
 
-  txt(s, "ONE SESSION, STEP BY STEP (≈ 50 MIN)", 0.5, 3.5, 6, 0.2, { fontFace: MONO, fontSize: 8.5, bold: true, color: P.teal });
+  txt(s, "ONE SESSION, STEP BY STEP (≈ 55 MIN, AT MOST ≈ 90)", 0.5, 3.5, 6, 0.2, { fontFace: MONO, fontSize: 8.5, bold: true, color: P.teal });
   const flow = [
     ["Consent +\nbackground", "5 min", 1.5, "E4EAEC", P.txtL],
     ["Practice with\nthe device", "5 min · not measured", 1.65, "E4EAEC", P.txtL],
-    ["× 3 tasks:  confidence 1–5  →  debug (≤ 10 min)  →\nexplain the bug  →  LCQ-6 · SUS · Raw TLX", "≈ 13 min each, one per condition", 4.6, P.teal, "FFFFFF"],
+    ["× 3 blocks:  easy ≤ 5  →  medium ≤ 7  →  hard ≤ 10 min\nexplain each bug  →  LCQ-6 · SUS · Raw TLX  →  break", "≈ 15 min per block, one condition each", 4.6, P.teal, "FFFFFF"],
     ["Debrief", "2 min", 1.49, "E4EAEC", P.txtL],
   ];
   let fx = 0.5;
@@ -344,10 +345,10 @@ pres.addSection({ title: "Evaluation" });
   });
   box(s, 0.5, 4.72, 9.0, 0.42, { fill: P.tealT, line: P.tealT });
   txt(s, [{ text: "Logged automatically: ", options: { bold: true, color: P.teal } },
-    { text: "success, time, runs, hint levels, offers and every button press." }],
+    { text: "success, time, hint levels, offers, every button press, and behaviour metrics M1–M5 (next slide)." }],
     0.68, 4.72, 8.7, 0.42, { fontSize: 10.5, valign: "middle" });
 
-  s.addNotes(`(~40 s). Our study: 30 first-year IF100 and CS201 students, at least 24, recruited through TAs, voluntary, with no effect on grades. Everyone uses all three conditions on three buggy programs, and a Latin square balances the order. One session takes about 50 minutes: consent, a practice task, then for each task a confidence rating, up to 10 minutes of debugging, explaining the bug, and three questionnaires. Data is anonymous, with no recordings. Our ethics form is submitted; until confirmation arrives we test no students.`);
+  s.addNotes(`(~45 s). Our study: 30 first-year IF100 and CS201 students, at least 24, recruited through TAs, voluntary, with no effect on grades. Everyone uses all three conditions. Following our instructor's advice, each condition is a block of three tasks: one easy, one medium and one hard, so task difficulty can no longer favour one condition. A Latin square balances the condition order. A session takes about 55 minutes: consent and background questions, a practice task, then three blocks. Each task has a limit of 5, 7 or 10 minutes and is followed by explaining the bug; the three questionnaires come once per block, then a short break. Data is anonymous, with no recordings. Our ethics form is submitted; until confirmation arrives we test no students.`);
 }
 
 // =====================================================================
@@ -355,47 +356,46 @@ pres.addSection({ title: "Evaluation" });
 // =====================================================================
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Evaluation" });
-  head(s, "MEASURES & ANALYSIS", "Validated Scales and a Pre-Registered Test Plan", null, false);
+  head(s, "MEASURES & ANALYSIS", "Every Hypothesis Has a Scale and an App Metric", null, false);
+  const am = (t) => ({ text: t, options: { color: P.teal, bold: true } });
+  const none = { text: "already a log measure", options: { color: P.mutedL, italic: true } };
   table(s, [
-    ["Hypothesis (H₀: no difference)", "Measure", "Published reliability"],
-    [B("H1 · success differs"), "Tests pass in 10 min (log)", "objective"],
-    [B("H2 · C > A, understanding"), "Explain-the-bug, 2 blind raters", "target κ ≥ .61"],
-    [B("H3 · C > A, autonomy"), "LCQ-6 (Williams & Deci, 1996)", "α = .93–.96"],
-    [B("H4 · C faster than B"), "Time to fix (log)", "objective"],
-    [B("Secondary"), "SUS · Raw NASA-TLX", "SUS α = .91 (Bangor, 2008)"],
-  ], 0.5, 1.2, 5.75, [2.05, 2.2, 1.5], { fs: 9.5, hfs: 9, rowH: [0.32, 0.38, 0.38, 0.38, 0.38, 0.38] });
-  txt(s, [{ text: "In our data: ", options: { bold: true, color: P.teal } }, { text: "Cronbach's α per condition; below .70 → treated as exploratory." }],
-    0.5, 3.6, 5.75, 0.26, { fontSize: 9.5 });
+    ["Hypothesis (H₀: no difference)", "Primary measure", "App metric (supporting)", "Published reliability"],
+    [B("H1 · success differs"), "Share of 3 tasks solved (log)", none, "objective"],
+    [B("H2 · C > A, understanding"), "Explain-the-bug, 2 blind raters", am("Edits after help (C\u00A0>\u00A0A)\npasted help text (A\u00A0>\u00A0C)"), "target κ ≥ .61"],
+    [B("H3 · C > A, autonomy"), "LCQ-6 (Williams & Deci, 1996)", am("Time before the first help (C > A)"), "α = .93–.96"],
+    [B("H4 · C faster than B"), "Time to fix, 3 tasks (log)", none, "objective"],
+    [B("Secondary"), "SUS · Raw NASA-TLX", am("Pauses, deletions (B highest) · refused actions"), "SUS α = .91 (Bangor, 2008)"],
+  ], 0.5, 1.18, 9.0, [1.95, 2.3, 2.9, 1.85], { fs: 9, hfs: 9, rowH: [0.3, 0.3, 0.42, 0.3, 0.3, 0.32] });
+  txt(s, [{ text: "In our data: ", options: { bold: true, color: P.teal } }, { text: "Cronbach's α per condition; below .70 → treated as exploratory.", options: { breakLine: true } },
+    { text: "App metrics: ", options: { bold: true, color: P.teal } }, { text: "one Holm family, linked to the scales by repeated-measures correlation (Bakdash & Marusich, 2017)." }],
+    0.5, 3.26, 9.0, 0.44, { fontSize: 9.5 });
 
-  box(s, 6.45, 1.2, 3.05, 2.72, { shadow: true });
-  txt(s, "Test selection (α = .05, Holm)", 6.6, 1.28, 2.8, 0.26, { fontSize: 11, bold: true });
-  const flow = [
-    ["Success (yes / no)", "Cochran's Q → McNemar", P.tealT, P.teal],
-    ["Scores and time", "Shapiro-Wilk decides:", P.blueT, P.blue],
-    ["Normal", "RM-ANOVA → paired t", "E7F6EC", P.pGreen],
-    ["Not normal", "Friedman → Wilcoxon", P.amberT, P.amber],
-  ];
-  flow.forEach((f, i) => {
-    const y = 1.6 + i * 0.57;
-    box(s, 6.6, y, 2.75, 0.5, { fill: f[2], line: f[2], r: 0.05 });
-    txt(s, f[0], 6.7, y + 0.04, 2.6, 0.2, { fontSize: 9, bold: true, color: f[3] });
-    txt(s, f[1], 6.7, y + 0.24, 2.6, 0.22, { fontSize: 9, color: P.txtL });
+  box(s, 0.5, 3.86, 3.45, 1.28, { shadow: true });
+  txt(s, "Test selection (α = .05, Holm)", 0.66, 3.93, 3.2, 0.24, { fontSize: 10.5, bold: true });
+  txt(s, "Shapiro-Wilk in each condition decides:", 0.66, 4.18, 3.2, 0.2, { fontSize: 9, color: P.mutedL });
+  [["Normal", "RM-ANOVA → paired t", "E7F6EC", P.pGreen], ["Not normal", "Friedman → Wilcoxon (time: log first)", P.amberT, P.amber]].forEach((f, i) => {
+    const y = 4.42 + i * 0.35;
+    box(s, 0.66, y, 3.14, 0.3, { fill: f[2], line: f[2], r: 0.05 });
+    txt(s, [{ text: f[0] + "  ", options: { bold: true, color: f[3] } }, { text: f[1] }], 0.76, y, 3.0, 0.3, { fontSize: 9, valign: "middle" });
   });
 
-  box(s, 0.5, 4.08, 5.75, 1.06, { fill: P.blueT, line: P.blueT });
-  txt(s, "CHANGED AFTER PP1", 0.66, 4.15, 5.4, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.blue });
+  box(s, 4.1, 3.86, 3.3, 1.28, { fill: P.blueT, line: P.blueT });
+  txt(s, "CHANGED AFTER PP1", 4.26, 3.93, 3.0, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.blue });
   txt(s, paras([
-    "Our PP1 claim \"C ≥ A\" is now a two-sided test (H1)",
-    "Non-significant = \"no evidence of a difference\", never \"as good as\"",
-  ], { bullet: true, gap: 4 }), 0.66, 4.42, 5.45, 0.66, { fontSize: 10 });
+    "\"C ≥ A\" is now a two-sided test (H1)",
+    "Non-significant = \"no evidence of a difference\"",
+    "Instructor: an app metric per hypothesis",
+  ], { bullet: true, gap: 3 }), 4.26, 4.17, 3.05, 0.95, { fontSize: 9.5 });
 
-  box(s, 6.45, 4.08, 3.05, 1.06, { fill: P.tealT, line: P.tealT });
-  txt(s, "SAMPLE SIZE", 6.6, 4.15, 2.8, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.teal });
-  txt(s, [{ text: "n = 30 → power .84", options: { bold: true, breakLine: true } },
-    { text: "for a medium effect; n = 24 → .74", options: { color: P.mutedL } }],
-    6.6, 4.42, 2.8, 0.66, { fontSize: 10 });
+  box(s, 7.55, 3.86, 1.95, 1.28, { fill: P.tealT, line: P.tealT });
+  txt(s, "SAMPLE SIZE", 7.7, 3.93, 1.7, 0.2, { fontFace: MONO, fontSize: 8, bold: true, color: P.teal });
+  txt(s, [{ text: "n\u00A0=\u00A030 → power\u00A0.84", options: { bold: true, breakLine: true } },
+    { text: "n\u00A0=\u00A024 → power\u00A0.74", options: { breakLine: true } },
+    { text: "medium effect, α\u00A0=\u00A0.05", options: { color: P.mutedL } }],
+    7.7, 4.2, 1.72, 0.86, { fontSize: 10, paraSpaceAfter: 2 });
 
-  s.addNotes(`(~40 s). Every hypothesis has a null hypothesis and a test fixed in advance. We use only validated scales: LCQ-6 for autonomy support, SUS and NASA-TLX, each with its published reliability, and we compute Cronbach's alpha in our own data, because published reliability is not automatically ours. Bug understanding is scored by two blind raters with weighted kappa. A non-significant result means no evidence of a difference, never 'as good as', which is why we rewrote H1 after PP1. 30 participants give .84 power for a medium effect.`);
+  s.addNotes(`(~45 s). Every hypothesis has a null hypothesis and a test fixed in advance. After our instructor's feedback, every hypothesis now has two kinds of evidence: a validated questionnaire as the primary measure, and a behaviour metric that the app logs by itself. For autonomy: LCQ-6, plus how long learners work before they ask for help. For understanding: the rubric, plus whether they keep editing after a hint or paste the help text. We link the two with repeated-measures correlation. We compute Cronbach's alpha in our own data, and, as in the course, Shapiro-Wilk in each condition decides between RM-ANOVA and Friedman. A non-significant result means no evidence of a difference, never 'as good as'. 30 participants give .84 power for a medium effect.`);
 }
 
 // =====================================================================
@@ -466,7 +466,7 @@ pres.addSection({ title: "Iteration & Plan" });
 {
   const s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Iteration & Plan" });
   head(s, "DESIGN ITERATION", "What Changed Since PP1, and the Evidence Behind It", null, false);
-  const since = [["Breadboard", "3D-printed box"], ["Wireframes", "working IDE"], ["Own items", "LCQ-6 scale"], ["\"C ≥ A\" claim", "two-sided H1"]];
+  const since = [["Breadboard", "3D-printed box"], ["Wireframes", "working IDE"], ["Own items", "LCQ-6 scale"], ["Surveys only", "+ app metrics"]];
   since.forEach((c, i) => {
     const w = 2.13, x = 0.5 + i * (w + 0.16);
     box(s, x, 1.16, w, 0.44, { fill: P.tealT, line: P.tealT, r: 0.06 });
@@ -475,23 +475,26 @@ pres.addSection({ title: "Iteration & Plan" });
   });
   const sev = (n, t) => ({ text: t, options: { bold: true, color: [P.sev1, P.sev1, P.sev2, P.sev3, P.sev4][n], fill: { color: [P.sev1T, P.sev1T, P.sev2T, P.sev3T, P.sev4T][n] } } });
   table(s, [
-    ["Finding", "Problem", "Evidence", "Change (re-checked ✓)"],
-    [sev(4, "HE-1 · Sev 4"), "Screen colours ≠ buttons (E1)", "Teal / grey on screen, green / red / black on box", "Colours matched ✓"],
+    ["Finding", "Problem", "Evidence", "Change (✓ = re-checked)"],
+    [sev(4, "HE-1 · Sev 4"), "Screen colours ≠ buttons (E1)", "Screen teal / grey, box green / red / black", "Colours matched ✓"],
     [sev(3, "HE-2 · Sev 3"), "\"Continue\" hard to find (E1)", "58 s searching", "Button moved into results ✓"],
     [sev(2, "HE-3 · Sev 2"), "Unclear start (E1)", "2 min 17 s to first input", "3-step onboarding → 62 s ✓"],
     [sev(2, "HE-4 / 10 · Sev 2"), "No offers at confidence 4–5 while stuck (E1, E3)", "11 offers suppressed in 36 failed runs", "Help after 6 failed edits ✓"],
     [sev(2, "HE-9 · Sev 2"), "Clicking Run escalated help (E3)", "38 of 39 runs: unchanged code", "Only edited runs count ✓"],
     [sev(2, "HE-7 · Sev 2"), "Dial turned the wrong way (E2)", "Counter-clockwise raised it", "Reversed in firmware ✓"],
     [sev(2, "HE-5 / 8 · Sev 2"), "Vibration weak through case (E1, E2)", "2 of 2 evaluators", "Longer burst; E3 felt it ✓"],
-  ], 0.5, 1.74, 9.0, [1.35, 2.75, 2.75, 2.15], { fs: 9, hfs: 9, rowH: [0.28, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33] });
+    [{ text: "Instructor · Dec", options: { bold: true, color: P.blue, fill: { color: P.blueT } } }, "Task difficulty mixed with condition",
+      "T3: 3 / 3 experts needed L4 or failed", "Easy, medium, hard per condition"],
+  ], 0.5, 1.74, 9.0, [1.35, 2.75, 2.75, 2.15], { fs: 9, hfs: 9, rowH: [0.28, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3] });
   box(s, 0.5, 4.62, 9.0, 0.5, { fill: "E4EAEC", line: "E4EAEC" });
   txt(s, [
     { text: "16 logged iterations: ", options: { bold: true, color: P.teal } },
-    { text: "these 7, larger text (HE-6), and 7 more from our own hardware tests (docs/VERIFICATION_RESULTS.md)." },
+    { text: "the 7 expert rows, larger text (HE-6) and 7 from our hardware tests (docs/VERIFICATION_RESULTS.md). The instructor change is checked in the pilot." },
   ], 0.68, 4.62, 8.7, 0.5, { fontSize: 10, valign: "middle" });
 
   s.addNotes(`(~60 s, can be split in two) Since PP1 the breadboard became a boxed device, the wireframes a working IDE, and our own autonomy items were replaced by LCQ-6. Every change follows the same rule: problem, log evidence, change, re-check. E1 needed 58 seconds to find Continue, so the button now sits where the eyes already are, and onboarding dropped from 2 minutes 17 seconds to about one minute.
-E3 pressed Run 38 times without changing the code, and each run still counted toward help, so you could get help just by clicking. Now only edited runs count. Offers also stayed silent at confidence 5 although E3 failed 36 times; now, after 6 failed attempts, help comes anyway, but Silence and Defer are always respected. We verified this by replaying E3's real log.`);
+E3 pressed Run 38 times without changing the code, and each run still counted toward help, so you could get help just by clicking. Now only edited runs count. Offers also stayed silent at confidence 5 although E3 failed 36 times; now, after 6 failed attempts, help comes anyway, but Silence and Defer are always respected. We verified this by replaying E3's real log.
+The last row came from our instructor this week: with one task per condition, task difficulty was mixed up with the condition, and T3 was far harder for all three experts. Now every condition gets one easy, one medium and one hard task.`);
 }
 
 // =====================================================================
@@ -520,12 +523,12 @@ E3 pressed Run 38 times without changing the code, and each run still counted to
     [rk("Technical"), "Live hints may give away the answer", "Reviewed, frozen hints in the study"],
     [rk("Usability"), "Vibration can still be missed", "Light + screen as backup; re-test in the pilot"],
     [rk("Evaluation"), "Ethics delay → fewer participants", "Minimum n = 24 (power .74)"],
-    ...(E3 ? [[rk("Study design"), "T3 is hard on purpose (forces help)", "Latin square balances it; results per task"]] : []),
+    ...(E3 ? [[rk("Study design"), "9 tasks: fatigue; difficulty labels are our estimate", "Caps 5 / 7 / 10 min, breaks; the pilot checks solve rates"]] : []),
   ].map((r, ri) => ri === 0 ? r : r.map((c) => typeof c === "string" ? { text: c, options: dk } : { text: c.text, options: Object.assign({}, dk, c.options) }));
   table(s, rows, 0.5, 2.34, 9.0, [1.4, 3.6, 4.0], { fs: 10, rowH: [0.28, 0.34, 0.34, 0.34, 0.34], hdrFill: "0A1418", border: P.lineD });
 
   const plan = [
-    ["WEEK 10 · NOW", E3 ? "Ethics confirmation · freeze hints · 2–3 student pilot" : "E3 fixes · written ethics confirmation · freeze hint ladders · 2–3 student pilot"],
+    ["WEEK 10 · NOW", E3 ? "Ethics confirmation · freeze hints · 2–3 student pilot (difficulty, caps)" : "E3 fixes · written ethics confirmation · freeze hint ladders · 2–3 student pilot"],
     ["WEEKS 11–12", "Study with 24–30 students · blind scoring"],
     ["WEEKS 13–14", "Analysis · final demo · report"],
   ];
@@ -538,7 +541,7 @@ E3 pressed Run 38 times without changing the code, and each run still counted to
     if (i < 2) s.addShape(pres.shapes.LINE, { x: x + w + 0.02, y: py + 0.45, w: 0.14, h: 0, line: { color: P.tealBr, width: 1.25, endArrowType: "triangle" } });
   });
 
-  s.addNotes(`(~40 s). What we know: the hardware works in real time, and iteration removed the serious usability problems. What we do not know yet is whether calibrated feedback improves learning; that is what the study will test. Risks: live hints can leak the answer, so the study uses frozen, reviewed hints. T3 is hard on purpose, because it forces learners to ask for help, which is exactly what we want to observe. Next: ethics confirmation, a pilot, then the study in weeks 11 and 12. Thank you. We are happy to take questions, or to change the hardware live.`);
+  s.addNotes(`(~40 s). What we know: the hardware works in real time, and iteration removed the serious usability problems. What we do not know yet is whether calibrated feedback improves learning; that is what the study will test. Risks: live hints can leak the answer, so the study uses frozen, reviewed hints. Nine tasks can tire participants, so the tasks have time limits and there is a break after each block; and our easy, medium and hard labels are still our own estimate, so the pilot checks the solve rates first. Next: ethics confirmation, a pilot, then the study in weeks 11 and 12. Thank you. We are happy to take questions, or to change the hardware live.`);
 }
 
 // =====================================================================
@@ -550,6 +553,7 @@ pres.addSection({ title: "Backup" });
   head(s, "BACKUP · FOR Q&A", "References", null, false);
   const refs = [
     "Adamczyk, P. D., & Bailey, B. P. (2004). If not now, when? Effects of interruption at different moments within task execution. CHI 2004.",
+    "Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures correlation. Frontiers in Psychology, 8, 456.",
     "Baker, R. S., Corbett, A. T., Koedinger, K. R., & Wagner, A. Z. (2004). Off-task behavior in the cognitive tutor classroom: When students \"game the system\". CHI 2004.",
     "Bangor, A., Kortum, P. T., & Miller, J. T. (2008). An empirical evaluation of the System Usability Scale. IJHCI, 24(6).",
     "Bastani, H., et al. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. PNAS.",
