@@ -29,7 +29,7 @@ Needs Python 3.9+ and Node.js (the tools read the tasks straight from `app.html`
 1. Read each task in `ladders.json` next to the level rules (`LEVEL_RULES` in `app.html`, repeated in the file's `"rules"` field). Edit the text directly.
 2. Run `python demo/hints/check_ladders.py`. Fix every **ERROR**; look at every warning and either fix it or write in `review.notes` why it is fine.
 3. When a task is final in **both** languages, fill in `review` (it covers English and Turkish together): `"reviewer": "<initials>"`, `"date": "YYYY-MM-DD"`, `"frozen": true`.
-4. When T1–T3 are frozen, change `"version"` (for example `2026-11-28-v1`). Then run `python demo/hints/check_ladders.py --study`, which must report no errors before the first real session.
+4. When all nine study tasks (T1–T9) are frozen, change `"version"` (for example `2026-12-10-v1`). Then run `python demo/hints/check_ladders.py --study`, which must report no errors before the first real session.
 5. **After the first real session, do not edit the file again.** If something must change, make a new version and report which participants had which version (the analysis report lists them).
 
 What the checker catches automatically: missing levels, line numbers in L1–L3 (they go stale once the student edits the code), an L4 fix that does not pass the task tests **and** the hidden `extra_tests` (edge cases), an L4 that is the unchanged buggy code, any code block below L4, a fixed line from L4 appearing in L1–L3, too many sentences, L2 naming things from the student's code, L1 using words from the root-cause note. It cannot judge whether an explanation is *correct* or *too revealing*; that is the human review.

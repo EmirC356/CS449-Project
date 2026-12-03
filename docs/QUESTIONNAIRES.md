@@ -5,7 +5,11 @@
 > Measured questions = validated scales (LCQ-6, SUS, NASA-TLX) + one performance item (explain the bug).
 > Nothing here may be changed during data collection. If wording changes, the version and date change too.
 
-**Order in one session (~50 min):** consent → background (B) → practice task (not measured) → for each of the 3 measured tasks: confidence (P) → task (10 min) → post-task questionnaire: explanation (E), autonomy support (LCQ-6), usability (SUS), workload (TLX) → debrief.
+**Order in one session (since 1 Dec 2026; typical ~55 min, at most ~90 min):** consent → background (B, in the app) → practice task (not measured) → **3 blocks**, one per condition. In each block: easy task (max 5 min) → medium (max 7 min) → hard (max 10 min); before each task: confidence (P); after each task: explanation (E); after the block's third task: autonomy support (LCQ-6), usability (SUS), workload (TLX) about the **three tasks of that block** → short break → next block. After the last block: one optional open question (debrief) → end.
+
+**Why per block (Week 8, procedure slide):** the questionnaires measure the help condition, and the course procedure gives them once per condition. Nine LCQ+SUS+TLX rounds would also tire participants (Week 8 p.43, fatigue).
+
+**Sources on screen:** each questionnaire shows its source and links under its heading (new tab): LCQ official form + Williams & Deci (1996) DOI; SUS Brooke (1996) + Bangor et al. (2008) DOIs; TLX NASA NTRS record of the paper-and-pencil form + Hart & Staveland (1988) and Hart (2006) DOIs. Links checked 1 Dec 2026.
 
 ---
 
@@ -20,7 +24,7 @@ Used **only to describe the sample** in the report ("participants had taken on a
 | B3 | How often do you use AI assistants (ChatGPT, Copilot, …) when your code does not work? | never · rarely · sometimes · often · almost always |
 | B4 | Which language do you prefer for questionnaires? | English · Türkçe (see §T) |
 
-*Status: on paper or in the consent form for now; not yet in the app.*
+*Status: **in the app** since 1 Dec 2026 (`BG_ITEMS`, logged as `background`), plus **age** as a number (optional, "prefer not to say" = empty), as the Week 8 demographics slide asks for age as a number. B4 stays on paper (the app runs in English). Gender is not asked (not needed for any analysis; ethics).*
 
 ---
 
@@ -33,7 +37,7 @@ A single item that feeds the calibration policy (also adjustable with the dial o
 
 ---
 
-## E. After each task: explain the bug (performance measure)
+## E. After each task: explain the bug (performance measure, 9 per participant)
 
 > In your own words: what was wrong in the code, and why did it give the wrong result?
 
@@ -49,21 +53,21 @@ Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). 
 
 ---
 
-## LCQ-6. After each task: perceived autonomy support from the AI tutor
+## LCQ-6. After each block (3 tasks): perceived autonomy support from the AI tutor
 
 **Source:** Learning Climate Questionnaire, short form, Williams & Deci (1996). Official form: Center for Self-Determination Theory. The short form is items 1, 2, 4, 7, 10 and 14 of the 15-item LCQ.
 **Why this one:** our hypothesis H3 is about whether the help *respects and supports the learner's autonomy*, which is exactly what the LCQ measures ("perceived autonomy support"). The official form explicitly allows adapting the wording to "the particular situation being studied".
 **Scale:** 7 points, 1 = strongly disagree, 4 = neutral, 7 = strongly agree. **Score:** the mean of the 6 items (no reverse items in the short form). Higher = more perceived autonomy support.
 
-**Our adaptation** (only "my instructor" → "the AI tutor" and "the course" → "this task"):
+**Our adaptation** (only "my instructor" → "the AI tutor" and "the course" → "these tasks"; until 30 Nov "this task", changed with the block design, version `2026-12-01`):
 
-> These questions are about your experience with the AI tutor (the help you could get) in the task you just finished. Your responses are confidential. Please be honest and candid.
+> These questions are about your experience with the AI tutor (the help you could get) in the three tasks of this part. Your responses are confidential. Please be honest and candid.
 
 | # (LCQ) | Original item (official form, verbatim) | Our wording |
 |---|---|---|
 | 1 | I feel that my instructor provides me choices and options. | I feel that the AI tutor provides me choices and options. |
 | 2 | I feel understood by my instructor. | I feel understood by the AI tutor. |
-| 4 | My instructor conveyed confidence in my ability to do well in the course. | The AI tutor conveyed confidence in my ability to do well in this task. |
+| 4 | My instructor conveyed confidence in my ability to do well in the course. | The AI tutor conveyed confidence in my ability to do well in these tasks. |
 | 7 | My instructor encouraged me to ask questions. | The AI tutor encouraged me to ask questions. |
 | 10 | My instructor listens to how I would like to do things. | The AI tutor listens to how I would like to do things. |
 | 14 | My instructor tries to understand how I see things before suggesting a new way to do things. | The AI tutor tries to understand how I see things before suggesting a new way to do things. |
@@ -80,12 +84,12 @@ Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). 
 
 ---
 
-## SUS. After each task: usability (System Usability Scale)
+## SUS. After each block: usability (System Usability Scale)
 
 **Source:** Brooke (1996). **Reliability:** α = .91 over 2,324 surveys (Bangor, Kortum & Miller, 2008). Turkish SUS-TR: α = .84, n = 324 undergraduates at a Turkish university, two-factor structure (positive items α = .769, negative items α = .805) (Demirkol & Şeneler, 2018).
 **Scale:** 1 = strongly disagree … 5 = strongly agree. **Score:** odd items x − 1, even items 5 − x, sum × 2.5 → 0–100.
 
-> "The system" = the help you used in this task: the device and the help panel.
+> "The system" = the help you used in this part: the device and the help panel.
 
 | # | Item (Brooke 1996) |
 |---|---|
@@ -104,7 +108,9 @@ Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). 
 
 ---
 
-## TLX. After each task: workload (Raw NASA-TLX)
+## TLX. After each block: workload (Raw NASA-TLX)
+
+Instruction line above the items: *"The task" = the three tasks of this part.* The six items themselves are unchanged.
 
 **Source:** Hart & Staveland (1988); the unweighted ("raw") version: Hart (2006). Wording from the NASA TLX paper-and-pencil form. **Scale:** 0–100 in steps of 5 (21 marks). **Score:** the mean of the six subscales (performance is rated *perfect → failure*, so higher = worse on all six).
 

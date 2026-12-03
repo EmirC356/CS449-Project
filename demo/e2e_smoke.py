@@ -11,7 +11,7 @@ Edge, connects the simulated device and checks the whole loop:
   dial -> confidence; live config from the app -> device confirms; latency pings answered;
   every app log record also reaches the relay's log file.
   Then, with NO LLM reachable: a study session on live hints is refused; a full study session
-  (practice, 3 tasks, questionnaires) runs on frozen hints; its log goes through analysis/analyze.py.
+  (practice, 9 tasks in 3 blocks, questionnaires) runs on frozen hints; its log goes through analysis/analyze.py.
 
 With the real board instead: run `python demo/server.py`, connect the ESP32 and use the V1-V5
 procedure in docs/EVALUATION_PROTOCOL.md section 5.3. This script only proves that the software
@@ -153,7 +153,7 @@ async def scenario(page, device, results):
 
 
 async def study_scenario(page, results, tmp: Path):
-    """A whole study session (practice + 3 measured tasks + questionnaires) with NO LLM reachable,
+    """A whole study session (practice + 9 measured tasks in 3 blocks + questionnaires) with NO LLM reachable,
     then the exported log goes through analysis/analyze.py."""
     def check(ok, what):
         results.append((bool(ok), what))
@@ -174,6 +174,9 @@ async def study_scenario(page, results, tmp: Path):
     await page.js("await startSession(); return 1;")
     check(await page.js("return $('dlgWelcome').open;"), "study session starts with frozen hints")
     await page.js("$('btnWelcomeGo').click(); return 1;")
+    await page.until("$('dlgBackground').open", 5, "background questions")
+    await page.js("""document.querySelector('input[name=bg_courses][value=IF100]').click(); $('bg_python_months').value = '6';
+        document.querySelector('input[name=bg_ai_use][value=sometimes]').click(); $('btnBgGo').click(); return 1;""")
     await page.until("$('dlgTask').open", 5, "practice pre-task dialog")
     await page.js("$('preConf').children[2].click(); $('btnPreStart').click(); return 1;")
     await page.js("act('request', 'screen'); return 1;")
@@ -181,7 +184,7 @@ async def study_scenario(page, results, tmp: Path):
     await page.js("finishTask('solved'); return 1;")
     await page.until("$('dlgTransition').open", 5, "transition dialog")
     await page.js("$('btnTransGo').click(); return 1;")
-    for n in range(3):
+    for n in range(9):          # Study v3: 3 blocks of 3 tasks, one condition per block
         await page.until("$('dlgTask').open", 5, f"pre-task dialog of task {n + 1}")
         await page.js("$('preConf').children[2].click(); $('btnPreStart').click(); return 1;")
         await page.js("act('request', 'screen'); return 1;")
@@ -190,18 +193,26 @@ async def study_scenario(page, results, tmp: Path):
                            "return h.status === 'done' && h.level === want && h.text === S.ladders.tasks[S.task.id].English[want];")
         cond = await page.js("return S.task.id + ' ' + S.cond;")
         check(ok, f"task {n + 1} ({cond}): frozen hint at the right level without an LLM")
-        if n < 2:   # solve the first two with the reviewed fix, let the third one be given up
+        if n % 3 != 2:   # solve two tasks per block with the reviewed fix, give the third one up
             await page.js("editor.setValue(S.ladders.tasks[S.task.id].English[4].split('```')[1].replace(/^python\\n/, '')); await runCode(); return 1;")
+            check(await page.js("return S.log.some(r => r.ev === 'task_end' && r.task === S.task.id && r.outcome === 'solved');"),
+                  f"task {n + 1}: the frozen L4 fix passes the task's tests")
         else:
             await page.js("finishTask('ended'); return 1;")
-        await page.until("$('dlgPost').open", 10, f"questionnaire after task {n + 1}")
-        await page.js("""$('postExplain').value = 'test answer';
-            AUT_ITEMS.forEach((_, i) => $('aut' + i).children[4].click());
-            SUS_ITEMS.forEach((_, i) => $('sus' + i).children[i % 2 ? 1 : 3].click());
-            TLX_ITEMS.forEach((_, i) => { const s = $('tlx' + i); s.value = 40; s.dispatchEvent(new Event('input')); });
-            $('btnPostSubmit').click(); return 1;""")
+        await page.until("$('dlgPost').open", 10, f"post-task dialog after task {n + 1}")
+        if n % 3 == 2:   # end of a block: the questionnaires
+            await page.js("""document.querySelectorAll('#postAut .scale').forEach((s) => s.children[4].click());
+                document.querySelectorAll('#postSus .scale').forEach((s) => s.children[2].click());
+                document.querySelectorAll('#postTlx input[type=range]').forEach((r) => { r.value = 40; r.dispatchEvent(new Event('input')); });
+                return 1;""")
+        await page.js("$('postExplain').value = 'test answer'; $('btnPostSubmit').click(); return 1;")
+        if n % 3 == 2 and n < 8:
+            await page.until("$('dlgBreak').open", 5, f"break after block {n // 3 + 1}")
+            await page.js("$('btnBreakGo').click(); return 1;")
+    await page.until("$('dlgDebrief').open", 5, "debrief dialog")
+    await page.js("$('debriefText').value = 'fine'; $('btnDebriefGo').click(); return 1;")
     await page.until("$('dlgDone').open", 5, "session complete dialog")
-    check(True, "full study session ran to the end (practice, 3 tasks, 3 questionnaires)")
+    check(True, "full study session ran to the end (practice, 9 tasks in 3 blocks, 3 questionnaires, debrief)")
 
     log = await page.js("return JSON.stringify(S.log);")
     path = tmp / "study_log.json"

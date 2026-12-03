@@ -84,7 +84,7 @@ def main() -> None:
       </section>""")
         sections.append(f"""
   <article id="{tid}">
-    <h2>{tid} · {html.escape(task['title'])}{' <small>(spare)</small>' if tid not in ('T1', 'T2', 'T3') else ''}</h2>
+    <h2>{tid} · {html.escape(task['title'])}</h2>
     <p>{html.escape(task['desc'])}</p>
     <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>{html.escape(task['code'].rstrip())}</pre></div>
     <div><b>Tests</b><ul>{tests}</ul><b>Root cause</b><p>{html.escape(entry.get('cause', ''))}</p>

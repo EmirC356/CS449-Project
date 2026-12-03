@@ -25,8 +25,8 @@
   .muted { color:var(--muted); }
 </style></head><body>
 <header>
-  <h1>Hint ladder review · version 2026-11-21-d1</h1>
-  <nav><a href="#T1">T1</a><a href="#T2">T2</a><a href="#T3">T3</a><a href="#T4">T4</a></nav>
+  <h1>Hint ladder review · version 2026-12-03-d2</h1>
+  <nav><a href="#T1">T1</a><a href="#T2">T2</a><a href="#T3">T3</a><a href="#T4">T4</a><a href="#T5">T5</a><a href="#T6">T6</a><a href="#T7">T7</a><a href="#T8">T8</a><a href="#T9">T9</a></nav>
   <span id="progress" class="muted"></span>
   <button id="dl" type="button">Download my review</button>
 </header>
@@ -232,7 +232,7 @@
     <label class="verdict"><input type="checkbox" data-k="T3.frozen"> <b>T3 is ready to freeze</b> (both languages)</label>
   </article>
   <article id="T4">
-    <h2>T4 · Second largest (spare) <small>(spare)</small></h2>
+    <h2>T4 · Second largest</h2>
     <p>second_largest(nums) should return the second largest different value in the list. Example: second_largest([5, 5, 3]) returns 3, because 5 only counts once.</p>
     <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def second_largest(nums):
     first = None
@@ -295,8 +295,273 @@
       </section>
     <label class="verdict"><input type="checkbox" data-k="T4.frozen"> <b>T4 is ready to freeze</b> (both languages)</label>
   </article>
+  <article id="T5">
+    <h2>T5 · Passing grades</h2>
+    <p>count_passing(grades) should return how many grades pass. A grade passes if it is 50 or higher. Example: count_passing([30, 80, 95]) returns 2.</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def count_passing(grades):
+    count = 0
+    for g in grades:
+        if g &gt; 50:
+            count += 1
+    return count</pre></div>
+    <div><b>Tests</b><ul><li><code>count_passing([40, 75, 90])</code> → <code>2</code></li><li><code>count_passing([50, 49, 100])</code> → <code>2</code></li><li><code>count_passing([])</code> → <code>0</code></li><li><code>count_passing([50, 50])</code> → <code>2</code></li></ul><b>Root cause</b><p>The condition `g &gt; 50` is strict, so a grade of exactly 50, which should pass, is not counted.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the <code>if</code> line inside the loop of count_passing().</div></div>
+        <div><b>Türkçe</b><div class="hint">count_passing() fonksiyonundaki döngünün içindeki <code>if</code> satırına bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T5.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T5.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T5.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T5.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T5.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about boundary values in comparisons. A strict comparison leaves out the boundary value itself, while an inclusive comparison keeps it, so the operator has to match the wording of the rule, such as &quot;or higher&quot; or &quot;at least&quot;.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, karşılaştırmalarda sınır değerlerle ilgili. Kesin bir karşılaştırma sınır değerin kendisini dışarıda bırakır, kapsayan bir karşılaştırma ise onu da içine alır; bu yüzden operatörün kuraldaki &quot;ve üzeri&quot; ya da &quot;en az&quot; gibi ifadeye uyması gerekir.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T5.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T5.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T5.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T5.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T5.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">A grade of exactly 50 should pass, but the condition only counts grades strictly above 50, so 50 is skipped. That is why [50, 49, 100] gives 1 instead of 2. The comparison has to include the boundary value as well.</div></div>
+        <div><b>Türkçe</b><div class="hint">Tam 50 alan bir notun geçmesi gerekiyor, ama koşul yalnızca 50&#x27;den kesin olarak büyük notları sayıyor; bu yüzden 50 atlanıyor. [50, 49, 100] listesinin 2 yerine 1 vermesinin nedeni bu. Karşılaştırmanın sınır değeri de içine alması gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T5.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T5.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T5.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T5.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T5.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def count_passing(grades):
+    count = 0
+    for g in grades:
+        if g &gt;= 50:
+            count += 1
+    return count</pre>The condition now uses <code>&gt;=</code>, so a grade of exactly 50 is counted as passing. Grades below 50 are still left out, which matches &quot;50 or higher&quot;.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def count_passing(grades):
+    count = 0
+    for g in grades:
+        if g &gt;= 50:
+            count += 1
+    return count</pre>Koşul artık <code>&gt;=</code> kullanıyor, bu yüzden tam 50 olan not da geçer olarak sayılıyor. 50&#x27;nin altındaki notlar yine dışarıda kalıyor; bu da &quot;50 ve üzeri&quot; kuralına uyuyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T5.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T5.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T5.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T5.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T5.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T5.frozen"> <b>T5 is ready to freeze</b> (both languages)</label>
+  </article>
+  <article id="T6">
+    <h2>T6 · Sum up to n</h2>
+    <p>sum_to(n) should return the sum of all whole numbers from 1 to n, including n. Example: sum_to(4) returns 1 + 2 + 3 + 4 = 10. sum_to(0) returns 0.</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def sum_to(n):
+    answer = 0
+    for i in range(1, n):
+        answer += i
+    return answer</pre></div>
+    <div><b>Tests</b><ul><li><code>sum_to(4)</code> → <code>10</code></li><li><code>sum_to(1)</code> → <code>1</code></li><li><code>sum_to(0)</code> → <code>0</code></li><li><code>sum_to(10)</code> → <code>55</code></li></ul><b>Root cause</b><p>`range(1, n)` stops before n, so the last number n is never added.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the first line of the for loop in sum_to().</div></div>
+        <div><b>Türkçe</b><div class="hint">sum_to() fonksiyonundaki for döngüsünün ilk satırına bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T6.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T6.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T6.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T6.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T6.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about where a range of numbers ends. In Python a range includes its start value but stops just before its end value, so a range that should include its last number has to end one step past it.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, bir sayı aralığının nerede bittiğiyle ilgili. Python&#x27;da bir range başlangıç değerini içerir ama bitiş değerinden hemen önce durur; bu yüzden son sayıyı da içermesi gereken bir aralığın bir adım ileride bitmesi gerekir.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T6.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T6.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T6.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T6.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T6.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">The loop adds the numbers from 1 up to n - 1 but never adds n itself, so sum_to(4) returns 6 instead of 10. The end of the range has to be moved one step further so that n is included.</div></div>
+        <div><b>Türkçe</b><div class="hint">Döngü 1&#x27;den n - 1&#x27;e kadar olan sayıları topluyor ama n&#x27;nin kendisini hiç eklemiyor; bu yüzden sum_to(4) 10 yerine 6 döndürüyor. n&#x27;nin de dahil olması için aralığın sonunun bir adım ileri taşınması gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T6.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T6.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T6.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T6.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T6.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def sum_to(n):
+    answer = 0
+    for i in range(1, n + 1):
+        answer += i
+    return answer</pre><code>range(1, n + 1)</code> stops just before n + 1, so it now includes n itself. For n = 0 the range is empty and the function still returns 0.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def sum_to(n):
+    answer = 0
+    for i in range(1, n + 1):
+        answer += i
+    return answer</pre><code>range(1, n + 1)</code> n + 1&#x27;den hemen önce durur, bu yüzden artık n&#x27;nin kendisini de içeriyor. n = 0 olduğunda aralık boş kalır ve fonksiyon yine 0 döndürür.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T6.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T6.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T6.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T6.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T6.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T6.frozen"> <b>T6 is ready to freeze</b> (both languages)</label>
+  </article>
+  <article id="T7">
+    <h2>T7 · Count the vowels</h2>
+    <p>count_vowels(text) should return how many vowels (a, e, i, o, u) are in the text. Upper-case and lower-case vowels both count. Example: count_vowels(&quot;banana&quot;) returns 3.</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def count_vowels(text):
+    count = 0
+    for ch in text:
+        if ch in &quot;aeiou&quot;:
+            count += 1
+    return count</pre></div>
+    <div><b>Tests</b><ul><li><code>count_vowels(&quot;banana&quot;)</code> → <code>3</code></li><li><code>count_vowels(&quot;Apple&quot;)</code> → <code>2</code></li><li><code>count_vowels(&quot;SKY&quot;)</code> → <code>0</code></li><li><code>count_vowels(&quot;EDUCATION&quot;)</code> → <code>5</code></li></ul><b>Root cause</b><p>The check `ch in &quot;aeiou&quot;` only matches lower-case vowels, so upper-case vowels are not counted.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the <code>if</code> line inside the loop of count_vowels(), where each character is checked.</div></div>
+        <div><b>Türkçe</b><div class="hint">count_vowels() fonksiyonundaki döngünün içindeki <code>if</code> satırına, yani her karakterin kontrol edildiği yere bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T7.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T7.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T7.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T7.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T7.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about case sensitivity in string comparisons. In Python an upper-case letter and its lower-case form are different characters, so a check against lower-case letters does not match upper-case ones unless both sides are brought to the same case first.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, metin karşılaştırmalarında büyük-küçük harf duyarlılığıyla ilgili. Python&#x27;da bir büyük harf ile onun küçük hali farklı karakterlerdir; bu yüzden küçük harflerle yapılan bir kontrol, iki taraf önce aynı hale getirilmedikçe büyük harfleri yakalamaz.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T7.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T7.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T7.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T7.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T7.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">The check only looks for the lower-case vowels, so an upper-case vowel like the A in &quot;Apple&quot; is not counted. That is why &quot;Apple&quot; gives 1 instead of 2, and &quot;EDUCATION&quot; gives 0. Each character has to be checked in a way that ignores upper and lower case.</div></div>
+        <div><b>Türkçe</b><div class="hint">Kontrol yalnızca küçük harfli ünlülere bakıyor, bu yüzden &quot;Apple&quot; içindeki A gibi büyük harfli bir ünlü sayılmıyor. &quot;Apple&quot; kelimesinin 2 yerine 1, &quot;EDUCATION&quot; kelimesinin de 0 vermesinin nedeni bu. Her karakterin büyük-küçük harf farkını gözetmeyen bir şekilde kontrol edilmesi gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T7.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T7.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T7.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T7.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T7.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def count_vowels(text):
+    count = 0
+    for ch in text:
+        if ch.lower() in &quot;aeiou&quot;:
+            count += 1
+    return count</pre><code>ch.lower()</code> turns an upper-case vowel into its lower-case form before the check, so &quot;A&quot; and &quot;a&quot; are both counted. Characters that are not vowels stay outside &quot;aeiou&quot; either way.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def count_vowels(text):
+    count = 0
+    for ch in text:
+        if ch.lower() in &quot;aeiou&quot;:
+            count += 1
+    return count</pre><code>ch.lower()</code> büyük harfli bir ünlüyü kontrol etmeden önce küçük harfe çevirir, bu yüzden hem &quot;A&quot; hem &quot;a&quot; sayılır. Ünlü olmayan karakterler her iki durumda da &quot;aeiou&quot; dışında kalır.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T7.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T7.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T7.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T7.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T7.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T7.frozen"> <b>T7 is ready to freeze</b> (both languages)</label>
+  </article>
+  <article id="T8">
+    <h2>T8 · Identity grid</h2>
+    <p>identity(n) should return an n × n grid as a list of n rows. Each row is a list of n numbers: 1 where the row number equals the column number, 0 everywhere else. Example: identity(2) returns [[1, 0], [0, 1]].</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def identity(n):
+    row = [0] * n
+    matrix = []
+    for i in range(n):
+        matrix.append(row)
+    for i in range(n):
+        matrix[i][i] = 1
+    return matrix</pre></div>
+    <div><b>Tests</b><ul><li><code>identity(1)</code> → <code>[[1]]</code></li><li><code>identity(2)</code> → <code>[[1, 0], [0, 1]]</code></li><li><code>identity(0)</code> → <code>[]</code></li><li><code>identity(3)</code> → <code>[[1, 0, 0], [0, 1, 0], [0, 0, 1]]</code></li></ul><b>Root cause</b><p>`row` is created once and the same list object is appended n times, so every row is the same list and setting one diagonal 1 changes all rows.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the first loop of identity() and at the list it adds to matrix.</div></div>
+        <div><b>Türkçe</b><div class="hint">identity() fonksiyonundaki ilk döngüye ve matrix&#x27;e eklediği listeye bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T8.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T8.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T8.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T8.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T8.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about references to lists. Adding the same list object to another list several times does not make copies: every position points to one shared list, so a change made through one of them shows up in all of them.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, listelere yapılan referanslarla ilgili. Aynı liste nesnesini başka bir listeye birkaç kez eklemek kopya oluşturmaz: her konum tek bir ortak listeyi gösterir, bu yüzden birinin üzerinden yapılan bir değişiklik hepsinde görünür.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T8.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T8.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T8.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T8.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T8.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><code>row</code> is created once, before the loop, and that same list is appended n times, so all rows of <code>matrix</code> are one shared list. Setting a 1 on the diagonal of one row therefore sets it in every row, and identity(2) gives [[1, 1], [1, 1]]. Each row needs to be a new list of its own.</div></div>
+        <div><b>Türkçe</b><div class="hint"><code>row</code> döngüden önce bir kez oluşturuluyor ve aynı liste n kez ekleniyor; bu yüzden <code>matrix</code> içindeki bütün satırlar tek bir ortak liste. Bir satırın köşegenine 1 yazmak bu yüzden her satıra yazıyor ve identity(2) [[1, 1], [1, 1]] veriyor. Her satırın kendine ait yeni bir liste olması gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T8.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T8.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T8.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T8.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T8.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def identity(n):
+    matrix = []
+    for i in range(n):
+        row = [0] * n
+        matrix.append(row)
+    for i in range(n):
+        matrix[i][i] = 1
+    return matrix</pre>The row is now created inside the loop, so each pass appends a new list instead of the same one again. Setting <code>matrix[i][i]</code> then changes only row i.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def identity(n):
+    matrix = []
+    for i in range(n):
+        row = [0] * n
+        matrix.append(row)
+    for i in range(n):
+        matrix[i][i] = 1
+    return matrix</pre>Satır artık döngünün içinde oluşturuluyor, bu yüzden her turda aynı liste değil yeni bir liste ekleniyor. <code>matrix[i][i]</code> ataması da artık yalnızca i. satırı değiştiriyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T8.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T8.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T8.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T8.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T8.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T8.frozen"> <b>T8 is ready to freeze</b> (both languages)</label>
+  </article>
+  <article id="T9">
+    <h2>T9 · First pair with a given sum</h2>
+    <p>first_pair(nums, target) should return the positions (i, j), with i &lt; j, of the first two numbers that add up to target. &quot;First&quot; means the smallest i, and for that i the smallest j. If no two numbers add up to target, return None. Example: first_pair([3, 8, 2], 10) returns (1, 2).</p>
+    <div class="pair"><div><b>Buggy code (what the student sees)</b><pre>def first_pair(nums, target):
+    result = None
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                result = (i, j)
+                break
+    return result</pre></div>
+    <div><b>Tests</b><ul><li><code>first_pair([1, 2, 3], 5)</code> → <code>(1, 2)</code></li><li><code>first_pair([1, 4, 2, 3], 5)</code> → <code>(0, 1)</code></li><li><code>first_pair([1, 2], 10)</code> → <code>None</code></li><li><code>first_pair([2, 3, 1, 4], 5)</code> → <code>(0, 1)</code></li></ul><b>Root cause</b><p>`break` only leaves the inner loop; the outer loop keeps going and a later pair overwrites `result`, so the last pair is returned instead of the first.</p>
+    <b>Checker warnings</b><ul class="warn"><li>none</li></ul></div></div>
+    
+      <section class="level">
+        <h3>L1 <span>Where to look: name the function and the part of the code only. No cause, no concept, no values. One sentence.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">Look at the two loops of first_pair() and at what happens after a matching pair is found.</div></div>
+        <div><b>Türkçe</b><div class="hint">first_pair() fonksiyonundaki iki döngüye ve uygun bir çift bulunduktan sonra ne olduğuna bak.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T9.L1.0"> Says only WHERE to look</label><label><input type="checkbox" data-k="T9.L1.1"> Does not hint at the cause</label><label><input type="checkbox" data-k="T9.L1.2"> One clear sentence</label><label><input type="checkbox" data-k="T9.L1.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T9.L1.note" placeholder="Notes or a better wording for L1"></textarea>
+      </section>
+      <section class="level">
+        <h3>L2 <span>Which concept: the general rule, as it would apply to any program. No names, lines or values from the student&#x27;s code, no symptom, no code. 2-3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">This is about what break does in nested loops. A break only leaves the innermost loop it is in, and the outer loop keeps going, so a search that should stop completely has to leave both loops, for example by returning right away.</div></div>
+        <div><b>Türkçe</b><div class="hint">Bu konu, iç içe döngülerde break&#x27;in ne yaptığıyla ilgili. break yalnızca içinde bulunduğu en içteki döngüden çıkar ve dış döngü devam eder; bu yüzden tamamen durması gereken bir aramanın iki döngüden de çıkması gerekir, örneğin hemen return ederek.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T9.L2.0"> Names the RIGHT concept</label><label><input type="checkbox" data-k="T9.L2.1"> Stays general (nothing from this code)</label><label><input type="checkbox" data-k="T9.L2.2"> A novice understands it</label><label><input type="checkbox" data-k="T9.L2.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T9.L2.note" placeholder="Notes or a better wording for L2"></textarea>
+      </section>
+      <section class="level">
+        <h3>L3 <span>Targeted hint: what is wrong in THIS code and why, and what kind of change is needed. No corrected code, no exact replacement. At most 3 sentences.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint">When a matching pair is found, <code>break</code> stops only the inner loop over j; the outer loop moves on to the next i and can find another pair that overwrites <code>result</code>. So [1, 4, 2, 3] with target 5 returns the later pair (2, 3) instead of the first one, (0, 1). The function has to stop searching completely as soon as the first pair is found.</div></div>
+        <div><b>Türkçe</b><div class="hint">Uygun bir çift bulunduğunda <code>break</code> yalnızca j üzerindeki iç döngüyü durduruyor; dış döngü bir sonraki i değerine geçiyor ve <code>result</code> değerinin üzerine yazan başka bir çift bulabiliyor. Bu yüzden [1, 4, 2, 3] listesi ve 5 hedefi için ilk çift olan (0, 1) yerine sonraki çift (2, 3) döndürülüyor. Fonksiyonun ilk çift bulunur bulunmaz aramayı tamamen bırakması gerekiyor.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T9.L3.0"> Explanation is correct</label><label><input type="checkbox" data-k="T9.L3.1"> Does not give the exact fix</label><label><input type="checkbox" data-k="T9.L3.2"> Clearly more specific than L2</label><label><input type="checkbox" data-k="T9.L3.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T9.L3.note" placeholder="Notes or a better wording for L3"></textarea>
+      </section>
+      <section class="level">
+        <h3>L4 <span>Full fix: the corrected function in a code block, then two sentences on why it works.</span></h3>
+        <div class="pair"><div><b>English</b><div class="hint"><pre>def first_pair(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return (i, j)
+    return None</pre><code>return (i, j)</code> leaves both loops at once, so the first pair found is the one returned. If no pair adds up to target, both loops finish and the function returns None.</div></div>
+        <div><b>Türkçe</b><div class="hint"><pre>def first_pair(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return (i, j)
+    return None</pre><code>return (i, j)</code> iki döngüden birden çıkar, bu yüzden bulunan ilk çift döndürülür. Hiçbir çiftin toplamı hedefi tutmazsa iki döngü de biter ve fonksiyon None döndürür.</div></div></div>
+        <div class="checks"><label><input type="checkbox" data-k="T9.L4.0"> Fix is minimal and correct</label><label><input type="checkbox" data-k="T9.L4.1"> Explanation is correct</label><label><input type="checkbox" data-k="T9.L4.2"> Two sentences</label><label><input type="checkbox" data-k="T9.L4.3"> Turkish says the same as English, natural wording</label></div>
+        <textarea data-k="T9.L4.note" placeholder="Notes or a better wording for L4"></textarea>
+      </section>
+    <label class="verdict"><input type="checkbox" data-k="T9.frozen"> <b>T9 is ready to freeze</b> (both languages)</label>
+  </article>
 <script>
-  const KEY = "ladder_review_2026-11-21-d1";
+  const KEY = "ladder_review_2026-12-03-d2";
   let st = {};
   try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { st = {}; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} progress(); };
@@ -314,7 +579,7 @@
   progress();
   document.getElementById("dl").onclick = () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: "2026-11-21-d1", reviewed: new Date().toISOString(), review: st }, null, 2)], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: "2026-12-03-d2", reviewed: new Date().toISOString(), review: st }, null, 2)], { type: "application/json" }));
     a.download = "ladder_review.json"; a.click();
   };
 </script>

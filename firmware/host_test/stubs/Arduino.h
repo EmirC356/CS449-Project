@@ -74,6 +74,7 @@ inline int digitalRead(int p) { return g_pin[p]; }
 inline int analogRead(int p) { return g_pin[p]; }
 inline void analogWrite(int p, int v) { g_pwm[p] = v; }
 inline bool isDigit(int c) { return std::isdigit(c) != 0; }
+inline bool setCpuFrequencyMhz(unsigned int) { return true; }   // ESP32 core; nothing to do on the host
 
 struct SerialStub {
   std::string in;   // bytes "typed" by the harness

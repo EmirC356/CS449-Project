@@ -1,6 +1,7 @@
-# Evaluation Protocol v2: Calibrated AI Feedback
+# Evaluation Protocol v3: Calibrated AI Feedback
 
-> Updated 19 Nov 2026 after the instructor's announcements (`teacher_notes.txt`).
+> **v3, 1 Dec 2026 (fixed before data collection):** (1) each condition is now a block of **3 tasks: one easy, one medium, one hard** (instructor's suggestion, removes the task-difficulty confound); (2) every hypothesis gets an **app-logged behavioural metric** next to its questionnaire (instructor: "the app must also collect metrics"; details in `docs/APP_METRICS_PLAN.md`); (3) procedure, logging and statistics aligned with the Week 7, Week 8 and "How to Evaluate Results" slides. Design note: `docs/superpowers/specs/2026-12-01-difficulty-blocks-app-metrics-design.md`.
+> v2, 19 Nov 2026: updated after the instructor's announcements (`teacher_notes.txt`).
 > Replaces section 6 of `PP1_SPRINT.md` and the measures line in `PLAN.md`.
 > **Rule from now on:** every claim on a slide points to a row in §1, every measure to a row in §3, and every test to a rule in §4.
 
@@ -17,6 +18,9 @@
 | **Failing to reject H0 does not show H0 is true** | Our PP1 hypothesis "calibrated ≥ full answer on success" is a *no-difference* claim, and a non-significant test cannot support it | H1 reworded; non-significant results are written up as "no evidence of a difference" (§2) | §2 |
 | Every observation and claim needs **sources, evidence or a V&V method** | Several PP1 statements had no source | Claim → evidence table; claims without evidence are dropped or become hypotheses (§1) | §1 |
 | Be able to **defend everything** on the slides | Every member must be able to answer method questions | Q&A preparation list (§6) | §6 |
+| *(Dec)* **The app itself must collect metrics** that support each hypothesis, not only questionnaires | H3 (LCQ-6), workload (TLX) and usability (SUS) were questionnaire-only; H2 was rater-scored only | M1–M5 logged per task (time to first help, edited runs after help, pasted / copied help text, pauses and deletions, refused actions); one supporting Holm family; rmcorr links them to the questionnaires | §2, §3.1, §4, `demo/app.html`, `analysis/` |
+| *(Dec)* **One easy, one medium and one hard task per condition** reduces bias | With one task per condition, a hard task (T3) in one condition and an easy one in another adds noise to every comparison | 9 measured tasks in 3 condition blocks; each block = one set (easy → medium → hard); caps 5 / 7 / 10 min | §4 Design, `docs/RUBRIC.md` |
+| *(Course slides)* Week 8: questionnaires once per condition, demographics, pilot participants excluded, numeric time stamps; Evaluate Results: Shapiro-Wilk **per condition**, log-transform for skew, Cohen's d and stars | Our procedure asked every questionnaire after every task; normality was checked on residuals | LCQ-6/SUS/TLX after each block; background items + age in the app; `t_ms` on every log record; per-condition Shapiro-Wilk, log time, d + d_z + stars in the report | §3, §4 |
 | **Hardware must play an active, real-time role**; the jury may ask us to change the interaction or the signal behaviour / protocol live | In the old design the device was mostly a remote control | Firmware v2: the device owns the help state, refuses offers, encodes the level in vibration, can be reconfigured live (3 ways), can switch transport live, and acknowledges every command so we can measure latency (§5) | `firmware/calibrated_device/`, `demo/` |
 
 ---
@@ -47,13 +51,15 @@ Status: **S** = supported by a source · **O** = needs our own data (interviews 
 
 **RQ.** For first-year students debugging short Python programs, how does **calibrated** AI feedback (help depth adapts to stated confidence and recent actions, controlled through a physical Request / Defer / Silence device) compare with **full-answer** (A) and **hint-only** (B) feedback, in terms of debugging success, understanding of the bug, perceived autonomy, time, usability and workload?
 
-| | Hypothesis (H₁) | H₀ | Measure | Test (§4) |
-|---|---|---|---|---|
-| **H1** | Success rates differ between conditions | No difference in success rate | Tests pass within 10 min (0/1) | Cochran's Q → exact McNemar |
-| **H2** | C yields better bug explanations than A | No difference between C and A | Explain-the-bug rubric 0–2, two raters | Friedman/RM-ANOVA path → C vs A |
-| **H3** | C yields higher perceived autonomy (support) than A | No difference between C and A | Validated scale (§3.2) | RM-ANOVA or Friedman → C vs A |
-| **H4** | C is faster than B | No difference between C and B | Time to fix (s), unsolved = 600 | RM-ANOVA or Friedman → C vs B |
-| Secondary | Usability and workload differ between conditions (two-sided, exploratory) | No difference | SUS; Raw TLX | same path |
+| | Hypothesis (H₁) | H₀ | Measure (primary) | App metric (supporting, expected direction) | Test (§4) |
+|---|---|---|---|---|---|
+| **H1** | Success rates differ between conditions | No difference in success rate | Share of the block's 3 tasks solved within their caps (0, ⅓, ⅔, 1) | (the measure itself is app-logged) | course path: RM-ANOVA or Friedman; exploratory Cochran's Q per difficulty |
+| **H2** | C yields better bug explanations than A | No difference between C and A | Explain-the-bug rubric 0–2, two raters, mean of the block's 3 tasks | M2 edited runs after help (C > A); M3 pasted / copied help characters (A > C) | course path → C vs A |
+| **H3** | C yields higher perceived autonomy (support) than A | No difference between C and A | LCQ-6 (§3.2), once per block | M1 time to first help (C > A); M2 edited runs after help (C > A) | course path → C vs A |
+| **H4** | C is faster than B | No difference between C and B | Time to fix (s), sum of the block's 3 tasks, unsolved = that task's cap | (the measure itself is app-logged) | course path (log-transform allowed) → C vs B |
+| Secondary | Usability and workload differ between conditions (two-sided, exploratory) | No difference | SUS; Raw TLX, once per block | M4 pause ratio and deletion ratio (B highest); M5 refused actions | same path |
+
+**Primary vs supporting.** The questionnaire (or rubric) is the primary measure of each hypothesis. The app metric is supporting evidence: it can strengthen a primary result ("participants reported more autonomy support in C, and behaved accordingly: …"), but a supporting result alone never confirms a hypothesis. M3 is partly high in A **by design** (A shows the full fix), so it is reported as evidence for the mechanism ("why understanding drops in A"), not as a separate finding.
 
 **Why H1 changed.** In PP1 we wrote "calibrated ≥ full answer on success". That is a claim of *no worse*, and a non-significant test cannot support it: it only shows we lacked the evidence to find a difference. A real non-inferiority test (TOST, Lakens 2017) needs a margin chosen in advance and far more than 24 participants. So we test H1 two-sided, report the 95% CI of the C−A difference, and say "C was not shown to be worse/better", never "C is as good as A".
 
@@ -67,11 +73,18 @@ Status: **S** = supported by a source · **O** = needs our own data (interviews 
 
 | Construct | Instrument | Source | Items / scale | Scoring | Reliability in the source | Why this one | Status |
 |---|---|---|---|---|---|---|---|
-| Usability of the help (device + panel) | **System Usability Scale (SUS)** | Brooke (1996) | 10 items, 1–5 | Odd: x−1, even: 5−x, sum × 2.5 → 0–100 | α = .91 (Bangor, Kortum & Miller, 2008; large multi-study sample). Turkish SUS-TR: α = .84, n = 324 undergraduates, two factors (positive .769, negative .805) (Demirkol & Şeneler, 2018; checked in the full text) | Most-used standardized usability scale, short, sensitive in within-subjects comparisons | **In the app** (after each task) |
-| Workload | **Raw NASA-TLX** | Hart & Staveland (1988); raw (unweighted) version: Hart (2006) | 6 subscales, 0–100 | Mean of the six | Reduced between-rater variance & high task-demand sensitivity (Hart & Staveland, 1988); RTLX matches weighted sensitivity (Hart, 2006); test–retest ICC .71–.81 (Brain Sciences, 2020) | Standard workload measure; tells us whether hint-only costs more effort | **In the app**, wording from the NASA paper-and-pencil form |
+| Usability of the help (device + panel) | **System Usability Scale (SUS)** | Brooke (1996) | 10 items, 1–5 | Odd: x−1, even: 5−x, sum × 2.5 → 0–100 | α = .91 (Bangor, Kortum & Miller, 2008; large multi-study sample). Turkish SUS-TR: α = .84, n = 324 undergraduates, two factors (positive .769, negative .805) (Demirkol & Şeneler, 2018; checked in the full text) | Most-used standardized usability scale, short, sensitive in within-subjects comparisons | **In the app** (after each block of 3 tasks) |
+| Workload | **Raw NASA-TLX** | Hart & Staveland (1988); raw (unweighted) version: Hart (2006) | 6 subscales, 0–100 | Mean of the six | Reduced between-rater variance & high task-demand sensitivity (Hart & Staveland, 1988); RTLX matches weighted sensitivity (Hart, 2006); test–retest ICC .71–.81 (Brain Sciences, 2020) | Standard workload measure; tells us whether hint-only costs more effort | **In the app** (after each block), wording from the NASA paper-and-pencil form |
 | Perceived autonomy support from the tutor | **LCQ-6** (Learning Climate Questionnaire, short form), adapted "my instructor" → "the AI tutor" | Williams & Deci (1996); Black & Deci (2000, pp. 744–745); official CSDT form | 6 items (LCQ 1, 2, 4, 7, 10, 14), 1–7 (4 = neutral) | Mean of the 6 | Single factor; 15-item LCQ α = .93 (T1) & .94 (T2) in Black & Deci (2000, p. 745, verified in primary PDF); α = .96 in Williams & Deci (1996); 6-item short form α ≈ .75–.95 | Measures exactly what H3 is about; short; referent adaptation has direct precedent (*"My group leader..."*) | **In the app** (`LCQ-6-adapted`) |
-| Understanding of the bug | Explain-the-bug answer, rubric 0 = wrong/none, 1 = partly right, 2 = right cause + why | Our rubric, so its reliability comes from **inter-rater agreement**, not from a paper | 1 open answer per task | Two raters blind to condition; quadratic-weighted Cohen's κ; disagreements resolved by discussion | Target κ ≥ .61 (substantial, Landis & Koch 1977) | A performance measure, not a self-report | **Rubric written (`docs/RUBRIC.md`)** |
+| Understanding of the bug | Explain-the-bug answer, rubric 0 = wrong/none, 1 = partly right, 2 = right cause + why | Our rubric, so its reliability comes from **inter-rater agreement**, not from a paper | 1 open answer per task (9 per participant); H2 uses the block mean | Two raters blind to condition; quadratic-weighted Cohen's κ; disagreements resolved by discussion | Target κ ≥ .61 (substantial, Landis & Koch 1977) | A performance measure, not a self-report | **Rubric written (`docs/RUBRIC.md`)** |
 | Behaviour | App log | — | Success, time, hint levels, requests, defers, silences, offers accepted / blocked | Automatic | — | Objective; no self-report bias | **In the app** |
+| M1 Independent effort before help | `first_help_s`, `first_help_source` per task | Help-seeking research uses the time before asking for help as a sign of independent effort (Aleven et al., 2003, 2016) | Seconds from task start to the first help request; no help = the task's cap; C also records whether it came from an offer | Block value = mean of 3 tasks | — | Behavioural side of H3 | **In the app** |
+| M2 Working with the help | `edited_runs_after_help` | "Gaming the system" (Baker et al., 2004); our HE-9 | Runs after the first shown hint whose code differs from the previous run | Sum over the block | — | Did the learner keep working with the hint, or take the answer and stop? (H2, H3) | **In the app** |
+| M3 Taking over help text | `pasted_chars`, `copied_from_help_chars` | E3: *"I did not check the error. I just past the answer."* | Characters pasted (or dropped) into the editor; characters copied out of the help panel | Sum over the block | — | Mechanism for H2 (A > C by design) | **In the app** |
+| M4 Indirect load | `pause_s`, `typed_chars`, `deleted_chars` | Swipe example: error rate as an objective DV (Week 7 p.17); Skulmowski & Rey (2020) on unreliable subjective load surveys | pause ratio = gaps ≥ 10 s / time on task; deletion ratio = deleted / (typed + pasted) | Ratios of block sums | — | Behavioural side of TLX | **In the app** |
+| M5 Interaction friction | `invalid_actions` | — | Actions the interface refused during a task (help still being written, L4 locked, no more help, Defer/Silence not used) | Sum over the block | — | Exploratory, next to SUS | **In the app** |
+
+Only counts are logged for M3/M4, never what the participant types (the code itself is already in the run records). Every log record also carries a numeric time stamp `t_ms` (Week 8: "a number, not a date").
 | Confidence (policy input) | Single item, 1–5 | — | 1 item | — | Not a scale; **not an outcome**, never tested | Feeds the calibration policy | In the app |
 
 ### 3.2 Autonomy: why LCQ-6 (decided 19 Nov; full wording in `docs/QUESTIONNAIRES.md`)
@@ -122,7 +135,17 @@ If α < .70 in our data, say so and treat that scale's comparisons as explorator
 
 ## 4. Statistical analysis plan
 
-**Design.** One within-subjects factor (condition: A, B, C). The tasks always run in the same order (T1 → T2 → T3); the **condition order**, and with it the task-condition pairing, is counterbalanced with the 6 orders in `ORDERS` (one complete set per 6 participants), so every condition appears equally often at every position and with every task. α = .05, two-sided. Pairwise comparisons are Holm-corrected.
+**Design.** One within-subjects factor (condition: A, B, C), run in **blocks**: practice → block 1 → block 2 → block 3, one condition per block. Each block is one task set, always in the order easy (cap 5 min) → medium (7 min) → hard (10 min):
+
+| Set | Easy | Medium | Hard |
+|---|---|---|---|
+| S1 (always block 1) | T5 passing grades | T1 longest rising run | T3 average of valid scores |
+| S2 (always block 2) | T6 sum up to n | T2 most common word | T8 identity grid |
+| S3 (always block 3) | T7 count the vowels | T4 second largest | T9 first pair with a given sum |
+
+The condition order comes from the 6 orders in `ORDERS` (participant n uses order (n − 1) mod 6), so in every group of 6 participants each condition appears in each block position, and meets each task set, exactly twice. Difficulty is a **control factor**, not a hypothesis: every condition gets the same easy/medium/hard mix, so difficulty can no longer favour one condition. The easy → medium → hard order is the same in every block and every condition, so it cannot bias the condition comparison. Task set and block position coincide by design (as tasks and positions did in v2); counterbalancing spreads both evenly over the conditions. A short break is offered between blocks (Week 8: fatigue). α = .05, two-sided. Pairwise comparisons are Holm-corrected.
+
+**Session length.** Measured tasks at most 3 × 22 = 66 min; typical session about 55 min including practice and questionnaires, at most about 90 min.
 
 **Sample size.** A-priori power for a one-way repeated-measures ANOVA, 3 levels, ρ = .5 (`python analysis/analyze.py --power`, same model as G*Power 3):
 
@@ -132,26 +155,38 @@ If α < .70 in our data, say so and treat that scale's comparisons as explorator
 | 28 | .81 | 1.00 |
 | 30 | .84 | 1.00 |
 
-→ **Target 30 participants** (a multiple of 6, power ≥ .80 for a medium effect). 24 is the minimum. If we only reach 24, report that the study had .74 power for a medium effect.
+→ **Target 30 participants** (a multiple of 6, power ≥ .80 for a medium effect). 24 is the minimum. If we only reach 24, report that the study had .74 power for a medium effect. These numbers are conservative for v3: each condition score is now the mean or sum of 3 tasks, which makes it more reliable than a single task.
+
+**Pilot (after ethics approval, 2–3 students from the target group, Week 8 p.7).** Run the full session. Check: (1) every v3 log field is filled and plausible (pauses not all zero, pastes visible in A, …); (2) the difficulty labels hold (solve rate easy > medium > hard; if a task clearly breaks the order, swap it **before** the main study and document the change); (3) the caps are long enough. Pilot participants do **not** take part in the main study, and pilot data are never used to estimate effect sizes.
 
 **Decision rules** (check them against the instructor's flowchart PDF before data collection; P4 signs off):
 
 ```
-Outcome type?
-├── binary (task success) ── Cochran's Q ──(p < .05)──> pairwise exact McNemar, Holm
-└── continuous / scale score (time, SUS, TLX, autonomy, rubric)
-      Shapiro-Wilk on the model residuals (+ Q-Q plot)
-      ├── normal ───> one-way RM-ANOVA
-      │                Mauchly p < .05 → Greenhouse-Geisser correction
-      │                (p < .05) → paired t-tests, Holm, Cohen's dz; report partial η²
-      └── not normal ─> Friedman ──(p < .05)──> Wilcoxon signed-rank, Holm, rank-biserial r; report Kendall's W
+One value per participant and condition (block score)
+  success (share solved), time (sum), rubric (mean), LCQ-6, SUS, TLX, M1–M5
+      Shapiro-Wilk in EACH condition (course: "normality test for each condition")
+      ├── all p ≥ .05 ──> one-way RM-ANOVA
+      │                    Mauchly p < .05 → Greenhouse-Geisser correction
+      │                    (p < .05) → paired t-tests, Holm, Cohen's d (course formula) and d_z; report partial η²
+      ├── time measures (H4 time, M1) failing: log-transform, test again (course: skewed → log)
+      │                    all p ≥ .05 on log values → RM-ANOVA on log values
+      └── otherwise ─────> Friedman ──(p < .05)──> Wilcoxon signed-rank, Holm, rank-biserial r; report Kendall's W
+Exploratory: success on the easy / medium / hard task alone (binary) → Cochran's Q → exact McNemar, Holm
 ```
 
+**Families.** Primary measures (H1–H4, SUS, TLX) are tested one by one as in v2. The supporting metrics M1–M5 form **one Holm family** over their omnibus p values, so adding them does not weaken the primary tests; pairwise tests for a metric only if its family-adjusted p < .05.
+
+**Questionnaire ↔ behaviour.** Repeated-measures correlation (rmcorr; Bakdash & Marusich, 2017): each participant's values are centred on their own mean, r is computed on the centred values, df = N(k − 1) − 1. Pairs, fixed now: M1 ↔ LCQ-6; M2 ↔ LCQ-6 and rubric; M3 ↔ LCQ-6 and rubric; M4 (pause ratio, deletion ratio) ↔ TLX mental demand and effort. Holm over these 9 pairs.
+
+**Reporting (course format).** For each test: M and SD per condition, the test statistic with df, p, the effect size, and stars (*** < .001, ** < .01, * < .05, ns), e.g. *"Time was lower in C (M = …, SD = …) than in B (M = …, SD = …), t(23) = …, p = …, d = …"*.
+
 **Other fixed choices**
-- *Unsolved tasks:* time = 600 s (censored). Say this in the report.
+- *Unsolved tasks:* time = that task's cap (300 / 420 / 600 s, censored). M1 for a task without any help = that task's cap too. Say this in the report.
+- *Thresholds fixed now:* pause = a gap of ≥ 10 s without any action. Not changed after seeing data.
+- *Incomplete block:* a block with fewer than 3 finished tasks (technical failure) is left out of the task-based measures of that participant; questionnaire measures are kept.
 - *Missing data:* a participant missing a condition is excluded from that measure (listwise); report how many.
 - *Exclusions, decided now:* only technical failures (device or app down > 30 s, crash) or withdrawal. No outlier removal based on the results.
-- *Order effect check:* Friedman on time by position (1st/2nd/3rd). Tasks always run T1 → T2 → T3, so position and task coincide: a significant result can come from task difficulty or from practice, and only the condition order is counterbalanced.
+- *Order effect check:* Friedman on block time by block position (1st/2nd/3rd). Position and task set coincide, so report it as "practice/fatigue plus set difficulty".
 - *Session check (added 28 Nov):* before any test, §0b of the analysis output lists repeated sessions (a restart, or two people on one ID), unfinished sessions, sessions that ran off their plan, and how many participants had each condition order. Exclusions are applied with `--exclude` and listed in the report.
 - *Hint source (added 27 Nov):* every measured task shows the reviewed, frozen hint ladders (`demo/hints/ladders.json`); the app refuses to start a study session on live LLM hints. All participants must have the same ladder version. Report §0 of the analysis output (hint source per participant). A session with live hints, or with a failed hint (`hint_unavailable`), counts as a technical failure under the exclusion rule above.
 - *Rubric:* weighted κ on all answers before the scores are analysed.
@@ -214,7 +249,10 @@ Each member should be able to answer these without notes:
 9. What happens if Wi-Fi drops mid-task? (Device keeps state → reconnect → app adopts it; serial fallback.)
 10. Why 30 participants? What power do we have with 24?
 11. Why was H1 rewritten?
-12. Why frozen hints instead of live LLM hints? (Comparability: every participant in a condition reads the same text. In our draft run, 6 of 16 live-generated levels were wrong or revealed too much, e.g. a "full fix" that was the unchanged buggy code; see `docs/DESIGN_ITERATIONS.md`.)
+12. Why three tasks (easy, medium, hard) per condition, and why in blocks? (Difficulty would otherwise favour whichever condition got the easy task; blocks let the questionnaires refer to one condition and keep carry-over to two block borders.)
+13. What does each app metric add to its questionnaire, and why is it "supporting", not primary? Why is M3 high in A by design?
+14. What is rmcorr, and why not an ordinary correlation over all 3N rows? (The rows of one person are not independent.)
+15. Why frozen hints instead of live LLM hints? (Comparability: every participant in a condition reads the same text. In our draft run, 6 of 16 live-generated levels were wrong or revealed too much, e.g. a "full fix" that was the unchanged buggy code; see `docs/DESIGN_ITERATIONS.md`.)
 
 ---
 
@@ -223,7 +261,9 @@ Each member should be able to answer these without notes:
 - Adamczyk, P. D., & Bailey, B. P. (2004). If not now, when? The effects of interruption at different moments within task execution. *CHI 2004*.
 - Aleven, V., Stahl, E., Schworm, S., Fischer, F., & Wallace, R. (2003). Help seeking and help design in interactive learning environments. *Review of Educational Research, 73*(3).
 - Aleven, V., Roll, I., McLaren, B. M., & Koedinger, K. R. (2016). Help helps, but only so much: Research on help seeking with intelligent tutoring systems. *IJAIED, 26*.
-- Bangor, A., Kortum, P. T., & Miller, J. T. (2008). An empirical evaluation of the System Usability Scale. *IJHCI, 24*(6), 574–594.
+- Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures correlation. *Frontiers in Psychology, 8*, 456.
+- Baker, R. S., Corbett, A. T., Koedinger, K. R., & Wagner, A. Z. (2004). Off-task behavior in the cognitive tutor classroom: When students "game the system". *CHI 2004*.
+- Bangor, A., Kortum, P. T., & Miller, J. T. (2008). An empirical evaluation of the System Usability Scale. *IJHCI, 24*(6), 574–594. doi:10.1080/10447310802205776
 - Black, A. E., & Deci, E. L. (2000). The effects of instructors' autonomy support and students' autonomous motivation on learning organic chemistry: A self-determination theory perspective. *Science Education, 84*, 740–756.
 - Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. *PNAS*.
 - Brewster, S., & Brown, L. M. (2004). Tactons: Structured tactile messages for non-visual information display. *AUIC 2004*.
@@ -234,7 +274,8 @@ Each member should be able to answer these without notes:
 - Demirkol, D., & Şeneler, Ç. (2018). A Turkish translation of the System Usability Scale: The SUS-TR. *Uşak Üniversitesi Sosyal Bilimler Dergisi, 11*(3), 237–253. doi:10.29217/uujss.495
 - Faul, F., Erdfelder, E., Lang, A.-G., & Buchner, A. (2007). G*Power 3. *Behavior Research Methods, 39*.
 - Hart, S. G., & Staveland, L. E. (1988). Development of NASA-TLX. In *Human Mental Workload*.
-- Hart, S. G. (2006). NASA-Task Load Index (NASA-TLX); 20 years later. *HFES Annual Meeting*.
+- Hart, S. G. (1986). *NASA Task Load Index (TLX): Paper and pencil package, version 1.0*. NASA Ames Research Center. https://ntrs.nasa.gov/citations/20000021488
+- Hart, S. G. (2006). NASA-Task Load Index (NASA-TLX); 20 years later. *HFES Annual Meeting*. doi:10.1177/154193120605000909
 - Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics, 6*.
 - Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. *Educational Psychologist, 38*(1).
 - Kazemitabaar, M., et al. (2023). Studying the effect of AI code generators on supporting novice learners in introductory programming. *CHI 2023*.
@@ -249,6 +290,7 @@ Each member should be able to answer these without notes:
 - Nielsen, J. (1993). *Usability Engineering*, ch. 5 (response times).
 - Nunnally, J. C. (1978). *Psychometric Theory* (2nd ed.).
 - Peters, D., Calvo, R. A., & Ryan, R. M. (2018). Designing for motivation, engagement and wellbeing in digital experience. *Frontiers in Psychology, 9*.
+- Skulmowski, A., & Rey, G. D. (2020). Subjective cognitive load surveys lead to divergent results for interactive learning media. *Human Behavior and Emerging Technologies, 2*(2), 149–157. doi:10.1002/hbe2.184
 - Prather, J., Reeves, B. N., Denny, P., Becker, B. A., Leinonen, J., Luxton-Reilly, A., Powell, G., Finnie-Ansley, J., & Santos, E. A. (2023). "It's weird that it knows what I want": Usability and interactions with Copilot for novice programmers. *ACM Transactions on Computer-Human Interaction (TOCHI)*.
 - Williams, G. C., & Deci, E. L. (1996). Internalization of biopsychosocial values by medical students. *Journal of Personality and Social Psychology, 70*, 767–779.
 - Wood, D., Bruner, J. S., & Ross, G. (1976). The role of tutoring in problem solving. *Journal of Child Psychology and Psychiatry, 17*.

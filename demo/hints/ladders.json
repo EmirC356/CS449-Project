@@ -1,8 +1,8 @@
 {
-  "version": "2026-11-21-d1",
-  "status": "draft: drafted on 21 Nov from the raw LLM drafts (see provenance); no team member has read or reviewed the text yet. Set review.frozen = true per task only after a person has reviewed BOTH languages of that task. The Turkish text is a draft translation of the English one; a native speaker should check it in the review.",
+  "version": "2026-12-03-d2",
+  "status": "draft: T1-T4 drafted on 21 Nov from the raw LLM drafts (see provenance), T5-T9 written by hand on 3 Dec for Study v3 (9 measured tasks). No team member has reviewed the text yet. Set review.frozen = true per task only after a person has reviewed BOTH languages of that task. The Turkish text is a draft translation of the English one; a native speaker should check it in the review.",
   "rules": "Level rules = LEVEL_RULES in app.html. L1 where to look (one sentence, no cause), L2 general concept (no names/values from the code, no symptom, no code), L3 what is wrong and why + kind of change (no exact replacement, max 3 sentences), L4 corrected function + two sentences. Refer to code structure (\"the first loop\", \"the return line\"), not line numbers: line numbers change as soon as the student edits the code.",
-  "provenance": "Raw drafts: drafts/2026-11-21_huihui_ai-qwen3-abliterated-14b_English.json (same prompts as the live app). Every level was redrafted, not copied, because the raw drafts named the wrong concept (T2 L2), explained the bug wrongly (T2 L3, T2 L4, T4 L3), returned unchanged buggy code as the fix (T4 L4) or leaked the cause at L1 (T4 L1). See README.md.",
+  "provenance": "Raw drafts: drafts/2026-11-21_huihui_ai-qwen3-abliterated-14b_English.json (same prompts as the live app). Every level was redrafted, not copied, because the raw drafts named the wrong concept (T2 L2), explained the bug wrongly (T2 L3, T2 L4, T4 L3), returned unchanged buggy code as the fix (T4 L4) or leaked the cause at L1 (T4 L1). See README.md. T5-T9 have no LLM draft: they were written directly against the task code and tests.",
   "extra_tests_note": "extra_tests are only used by check_ladders.py to make sure each L4 fix is correct beyond the visible tests; participants never see them.",
   "tasks": {
     "T1": {
@@ -138,7 +138,7 @@
         "reviewer": null,
         "date": null,
         "frozen": false,
-        "notes": "Spare task: only used if T1-T3 must be replaced."
+        "notes": "Measured task since Study v3 (block 3, medium); not reviewed yet."
       },
       "English": {
         "1": "Look at the loop in second_largest(), especially the `if` and `elif` lines and what each of them lets through.",
@@ -151,6 +151,173 @@
         "2": "Bu konu, bir if/elif zincirinde eşit değerlere ne olduğuyla ilgili. İlk koşul `>` gibi kesin bir karşılaştırma kullanıyorsa, ona eşit bir değer orada yakalanmaz ve bir sonraki dala düşer; bu yüzden sonraki dalın böyle bir değeri kabul edip etmeyeceğine kendisinin karar vermesi gerekir.",
         "3": "`first` ile aynı olan bir sayı tekrar geldiğinde, örneğin [5, 5, 3] listesindeki ikinci 5, `n > first` yanlış olur; bu yüzden `elif` çalışır ve sayıyı `second` olarak kaydeder. Böylece en büyük değer iki değişkende birden durur ve ikinci en büyük olarak döndürülür. `elif` dalının `first` ile aynı olan bir sayıyı reddetmesi gerekiyor.",
         "4": "```python\ndef second_largest(nums):\n    first = None\n    second = None\n    for n in nums:\n        if first is None or n > first:\n            second = first\n            first = n\n        elif n != first and (second is None or n > second):\n            second = n\n    return second\n```\nEklenen `n != first` kontrolü, en büyük değerin tekrarının `second` olmasını engeller. Artık yalnızca `first` değerinden gerçekten farklı bir sayı ikinci en büyük olabilir."
+      }
+    },
+    "T5": {
+      "cause": "The condition `g > 50` is strict, so a grade of exactly 50, which should pass, is not counted.",
+      "extra_tests": [
+        {
+          "call": "count_passing([49, 50, 51])",
+          "expected": "2"
+        },
+        {
+          "call": "count_passing([0, 49])",
+          "expected": "0"
+        },
+        {
+          "call": "count_passing([100])",
+          "expected": "1"
+        }
+      ],
+      "review": {
+        "reviewer": null,
+        "date": null,
+        "frozen": false,
+        "notes": "Written 3 Dec for Study v3, not reviewed yet."
+      },
+      "English": {
+        "1": "Look at the `if` line inside the loop of count_passing().",
+        "2": "This is about boundary values in comparisons. A strict comparison leaves out the boundary value itself, while an inclusive comparison keeps it, so the operator has to match the wording of the rule, such as \"or higher\" or \"at least\".",
+        "3": "A grade of exactly 50 should pass, but the condition only counts grades strictly above 50, so 50 is skipped. That is why [50, 49, 100] gives 1 instead of 2. The comparison has to include the boundary value as well.",
+        "4": "```python\ndef count_passing(grades):\n    count = 0\n    for g in grades:\n        if g >= 50:\n            count += 1\n    return count\n```\nThe condition now uses `>=`, so a grade of exactly 50 is counted as passing. Grades below 50 are still left out, which matches \"50 or higher\"."
+      },
+      "Turkish": {
+        "1": "count_passing() fonksiyonundaki döngünün içindeki `if` satırına bak.",
+        "2": "Bu konu, karşılaştırmalarda sınır değerlerle ilgili. Kesin bir karşılaştırma sınır değerin kendisini dışarıda bırakır, kapsayan bir karşılaştırma ise onu da içine alır; bu yüzden operatörün kuraldaki \"ve üzeri\" ya da \"en az\" gibi ifadeye uyması gerekir.",
+        "3": "Tam 50 alan bir notun geçmesi gerekiyor, ama koşul yalnızca 50'den kesin olarak büyük notları sayıyor; bu yüzden 50 atlanıyor. [50, 49, 100] listesinin 2 yerine 1 vermesinin nedeni bu. Karşılaştırmanın sınır değeri de içine alması gerekiyor.",
+        "4": "```python\ndef count_passing(grades):\n    count = 0\n    for g in grades:\n        if g >= 50:\n            count += 1\n    return count\n```\nKoşul artık `>=` kullanıyor, bu yüzden tam 50 olan not da geçer olarak sayılıyor. 50'nin altındaki notlar yine dışarıda kalıyor; bu da \"50 ve üzeri\" kuralına uyuyor."
+      }
+    },
+    "T6": {
+      "cause": "`range(1, n)` stops before n, so the last number n is never added.",
+      "extra_tests": [
+        {
+          "call": "sum_to(2)",
+          "expected": "3"
+        },
+        {
+          "call": "sum_to(100)",
+          "expected": "5050"
+        }
+      ],
+      "review": {
+        "reviewer": null,
+        "date": null,
+        "frozen": false,
+        "notes": "Written 3 Dec for Study v3, not reviewed yet."
+      },
+      "English": {
+        "1": "Look at the first line of the for loop in sum_to().",
+        "2": "This is about where a range of numbers ends. In Python a range includes its start value but stops just before its end value, so a range that should include its last number has to end one step past it.",
+        "3": "The loop adds the numbers from 1 up to n - 1 but never adds n itself, so sum_to(4) returns 6 instead of 10. The end of the range has to be moved one step further so that n is included.",
+        "4": "```python\ndef sum_to(n):\n    answer = 0\n    for i in range(1, n + 1):\n        answer += i\n    return answer\n```\n`range(1, n + 1)` stops just before n + 1, so it now includes n itself. For n = 0 the range is empty and the function still returns 0."
+      },
+      "Turkish": {
+        "1": "sum_to() fonksiyonundaki for döngüsünün ilk satırına bak.",
+        "2": "Bu konu, bir sayı aralığının nerede bittiğiyle ilgili. Python'da bir range başlangıç değerini içerir ama bitiş değerinden hemen önce durur; bu yüzden son sayıyı da içermesi gereken bir aralığın bir adım ileride bitmesi gerekir.",
+        "3": "Döngü 1'den n - 1'e kadar olan sayıları topluyor ama n'nin kendisini hiç eklemiyor; bu yüzden sum_to(4) 10 yerine 6 döndürüyor. n'nin de dahil olması için aralığın sonunun bir adım ileri taşınması gerekiyor.",
+        "4": "```python\ndef sum_to(n):\n    answer = 0\n    for i in range(1, n + 1):\n        answer += i\n    return answer\n```\n`range(1, n + 1)` n + 1'den hemen önce durur, bu yüzden artık n'nin kendisini de içeriyor. n = 0 olduğunda aralık boş kalır ve fonksiyon yine 0 döndürür."
+      }
+    },
+    "T7": {
+      "cause": "The check `ch in \"aeiou\"` only matches lower-case vowels, so upper-case vowels are not counted.",
+      "extra_tests": [
+        {
+          "call": "count_vowels(\"AEIOUaeiou\")",
+          "expected": "10"
+        },
+        {
+          "call": "count_vowels(\"\")",
+          "expected": "0"
+        },
+        {
+          "call": "count_vowels(\"xyz\")",
+          "expected": "0"
+        }
+      ],
+      "review": {
+        "reviewer": null,
+        "date": null,
+        "frozen": false,
+        "notes": "Written 3 Dec for Study v3, not reviewed yet."
+      },
+      "English": {
+        "1": "Look at the `if` line inside the loop of count_vowels(), where each character is checked.",
+        "2": "This is about case sensitivity in string comparisons. In Python an upper-case letter and its lower-case form are different characters, so a check against lower-case letters does not match upper-case ones unless both sides are brought to the same case first.",
+        "3": "The check only looks for the lower-case vowels, so an upper-case vowel like the A in \"Apple\" is not counted. That is why \"Apple\" gives 1 instead of 2, and \"EDUCATION\" gives 0. Each character has to be checked in a way that ignores upper and lower case.",
+        "4": "```python\ndef count_vowels(text):\n    count = 0\n    for ch in text:\n        if ch.lower() in \"aeiou\":\n            count += 1\n    return count\n```\n`ch.lower()` turns an upper-case vowel into its lower-case form before the check, so \"A\" and \"a\" are both counted. Characters that are not vowels stay outside \"aeiou\" either way."
+      },
+      "Turkish": {
+        "1": "count_vowels() fonksiyonundaki döngünün içindeki `if` satırına, yani her karakterin kontrol edildiği yere bak.",
+        "2": "Bu konu, metin karşılaştırmalarında büyük-küçük harf duyarlılığıyla ilgili. Python'da bir büyük harf ile onun küçük hali farklı karakterlerdir; bu yüzden küçük harflerle yapılan bir kontrol, iki taraf önce aynı hale getirilmedikçe büyük harfleri yakalamaz.",
+        "3": "Kontrol yalnızca küçük harfli ünlülere bakıyor, bu yüzden \"Apple\" içindeki A gibi büyük harfli bir ünlü sayılmıyor. \"Apple\" kelimesinin 2 yerine 1, \"EDUCATION\" kelimesinin de 0 vermesinin nedeni bu. Her karakterin büyük-küçük harf farkını gözetmeyen bir şekilde kontrol edilmesi gerekiyor.",
+        "4": "```python\ndef count_vowels(text):\n    count = 0\n    for ch in text:\n        if ch.lower() in \"aeiou\":\n            count += 1\n    return count\n```\n`ch.lower()` büyük harfli bir ünlüyü kontrol etmeden önce küçük harfe çevirir, bu yüzden hem \"A\" hem \"a\" sayılır. Ünlü olmayan karakterler her iki durumda da \"aeiou\" dışında kalır."
+      }
+    },
+    "T8": {
+      "cause": "`row` is created once and the same list object is appended n times, so every row is the same list and setting one diagonal 1 changes all rows.",
+      "extra_tests": [
+        {
+          "call": "identity(4)",
+          "expected": "[[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]"
+        },
+        {
+          "call": "(lambda m: m[0] is m[1])(identity(2))",
+          "expected": "False"
+        }
+      ],
+      "review": {
+        "reviewer": null,
+        "date": null,
+        "frozen": false,
+        "notes": "Written 3 Dec for Study v3, not reviewed yet."
+      },
+      "English": {
+        "1": "Look at the first loop of identity() and at the list it adds to matrix.",
+        "2": "This is about references to lists. Adding the same list object to another list several times does not make copies: every position points to one shared list, so a change made through one of them shows up in all of them.",
+        "3": "`row` is created once, before the loop, and that same list is appended n times, so all rows of `matrix` are one shared list. Setting a 1 on the diagonal of one row therefore sets it in every row, and identity(2) gives [[1, 1], [1, 1]]. Each row needs to be a new list of its own.",
+        "4": "```python\ndef identity(n):\n    matrix = []\n    for i in range(n):\n        row = [0] * n\n        matrix.append(row)\n    for i in range(n):\n        matrix[i][i] = 1\n    return matrix\n```\nThe row is now created inside the loop, so each pass appends a new list instead of the same one again. Setting `matrix[i][i]` then changes only row i."
+      },
+      "Turkish": {
+        "1": "identity() fonksiyonundaki ilk döngüye ve matrix'e eklediği listeye bak.",
+        "2": "Bu konu, listelere yapılan referanslarla ilgili. Aynı liste nesnesini başka bir listeye birkaç kez eklemek kopya oluşturmaz: her konum tek bir ortak listeyi gösterir, bu yüzden birinin üzerinden yapılan bir değişiklik hepsinde görünür.",
+        "3": "`row` döngüden önce bir kez oluşturuluyor ve aynı liste n kez ekleniyor; bu yüzden `matrix` içindeki bütün satırlar tek bir ortak liste. Bir satırın köşegenine 1 yazmak bu yüzden her satıra yazıyor ve identity(2) [[1, 1], [1, 1]] veriyor. Her satırın kendine ait yeni bir liste olması gerekiyor.",
+        "4": "```python\ndef identity(n):\n    matrix = []\n    for i in range(n):\n        row = [0] * n\n        matrix.append(row)\n    for i in range(n):\n        matrix[i][i] = 1\n    return matrix\n```\nSatır artık döngünün içinde oluşturuluyor, bu yüzden her turda aynı liste değil yeni bir liste ekleniyor. `matrix[i][i]` ataması da artık yalnızca i. satırı değiştiriyor."
+      }
+    },
+    "T9": {
+      "cause": "`break` only leaves the inner loop; the outer loop keeps going and a later pair overwrites `result`, so the last pair is returned instead of the first.",
+      "extra_tests": [
+        {
+          "call": "first_pair([1, 9, 4, 6], 10)",
+          "expected": "(0, 1)"
+        },
+        {
+          "call": "first_pair([5, 0, 0], 5)",
+          "expected": "(0, 1)"
+        },
+        {
+          "call": "first_pair([], 1)",
+          "expected": "None"
+        }
+      ],
+      "review": {
+        "reviewer": null,
+        "date": null,
+        "frozen": false,
+        "notes": "Written 3 Dec for Study v3, not reviewed yet."
+      },
+      "English": {
+        "1": "Look at the two loops of first_pair() and at what happens after a matching pair is found.",
+        "2": "This is about what break does in nested loops. A break only leaves the innermost loop it is in, and the outer loop keeps going, so a search that should stop completely has to leave both loops, for example by returning right away.",
+        "3": "When a matching pair is found, `break` stops only the inner loop over j; the outer loop moves on to the next i and can find another pair that overwrites `result`. So [1, 4, 2, 3] with target 5 returns the later pair (2, 3) instead of the first one, (0, 1). The function has to stop searching completely as soon as the first pair is found.",
+        "4": "```python\ndef first_pair(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return (i, j)\n    return None\n```\n`return (i, j)` leaves both loops at once, so the first pair found is the one returned. If no pair adds up to target, both loops finish and the function returns None."
+      },
+      "Turkish": {
+        "1": "first_pair() fonksiyonundaki iki döngüye ve uygun bir çift bulunduktan sonra ne olduğuna bak.",
+        "2": "Bu konu, iç içe döngülerde break'in ne yaptığıyla ilgili. break yalnızca içinde bulunduğu en içteki döngüden çıkar ve dış döngü devam eder; bu yüzden tamamen durması gereken bir aramanın iki döngüden de çıkması gerekir, örneğin hemen return ederek.",
+        "3": "Uygun bir çift bulunduğunda `break` yalnızca j üzerindeki iç döngüyü durduruyor; dış döngü bir sonraki i değerine geçiyor ve `result` değerinin üzerine yazan başka bir çift bulabiliyor. Bu yüzden [1, 4, 2, 3] listesi ve 5 hedefi için ilk çift olan (0, 1) yerine sonraki çift (2, 3) döndürülüyor. Fonksiyonun ilk çift bulunur bulunmaz aramayı tamamen bırakması gerekiyor.",
+        "4": "```python\ndef first_pair(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return (i, j)\n    return None\n```\n`return (i, j)` iki döngüden birden çıkar, bu yüzden bulunan ilk çift döndürülür. Hiçbir çiftin toplamı hedefi tutmazsa iki döngü de biter ve fonksiyon None döndürür."
       }
     }
   }

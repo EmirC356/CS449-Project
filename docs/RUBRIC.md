@@ -1,5 +1,6 @@
 # Explain-the-Bug Scoring Rubric (0–2 Scale)
 
+> **Since 1 Dec 2026:** 9 measured tasks per participant (3 per condition: one easy, one medium, one hard), so 9 explanations per participant.
 > **Purpose:** Score participants' post-task open-ended bug explanations (Measure **E**, Hypothesis **H2**) objectively and consistently across all three experimental conditions (A: Full Answer, B: Hint-Only, C: Calibrated).
 > **Prompt shown to participants:** *"In your own words: what was wrong in the code, and why did it give the wrong result?"*
 > **Inter-rater reliability:** Two raters score all responses **blind to condition** (condition column stripped before grading). Agreement is computed with **quadratic-weighted Cohen's κ** (`python analysis/analyze.py LOG.json --rubric rubric.csv`, target κ ≥ .61, Landis & Koch 1977). Disagreements are resolved by discussion after κ is recorded; the reconciled score is used in the H2 analysis.
@@ -109,7 +110,7 @@ def clean_average(scores):
 
 ---
 
-## T4 — Second Largest (Spare Task, `second_largest(nums)`)
+## T4 — Second Largest (`second_largest(nums)`, medium)
 
 **Root cause:** When `n == first` (duplicate maximum, e.g., second `5` in `[5, 5, 3]`), the `if n > first` branch is false, so execution falls into `elif second is None or n > second:` and sets `second = n` (making `second` equal to `first` instead of ignoring duplicates of `first`). Fix: `elif n != first and (second is None or n > second):`.
 
@@ -119,16 +120,61 @@ def clean_average(scores):
 
 ---
 
+> **T5–T9 added 1 Dec 2026** (one easy, one medium, one hard task per condition). Anchors below are short; P5 adds two calibration answers per score per task before data collection, as for T1–T3.
+
+## T5 — Passing Grades (`count_passing(grades)`, easy)
+
+**Root cause:** The condition `g > 50` leaves out a grade of exactly 50, but the task says 50 **or higher** passes. Fix: `g >= 50`.
+
+- **0:** Blames the loop, the counter start value or the empty list.
+- **1:** *"Change `>` to `>=`"* without saying that a grade of exactly 50 was not counted.
+- **2:** Explains that `>` is false for 50 itself, so the boundary grade 50 is never counted (e.g., `[50, 49, 100]` gives 1 instead of 2).
+
+## T6 — Sum Up to n (`sum_to(n)`, easy)
+
+**Root cause:** `range(1, n)` stops **before** `n`, so the last number is never added. Fix: `range(1, n + 1)`.
+
+- **0:** Blames the start value `answer = 0` or the start of the range.
+- **1:** *"Use `n + 1` in the range"* without saying why.
+- **2:** Explains that `range` excludes its end value, so `n` itself is missing from the sum (`sum_to(4)` adds 1 + 2 + 3 = 6).
+
+## T7 — Count the Vowels (`count_vowels(text)`, easy)
+
+**Root cause:** `ch in "aeiou"` only matches lower-case vowels; upper-case vowels such as `A` and `E` are not counted. Fix: `ch.lower() in "aeiou"` (or add the upper-case vowels).
+
+- **0:** Blames the loop or the counter.
+- **1:** *"Use `lower()`"* without saying that capital vowels were skipped.
+- **2:** Explains that the comparison is case-sensitive, so capital vowels (the `A` in "Apple", all of "EDUCATION") are not found in `"aeiou"`.
+
+## T8 — Identity Grid (`identity(n)`, hard)
+
+**Root cause:** `matrix.append(row)` adds the **same list object** `n` times. All rows are references to one list, so setting `matrix[i][i] = 1` changes "every" row, and each row ends up full of 1s. Fix: create a new row inside the loop (`matrix.append([0] * n)`).
+
+- **0:** Blames the second loop, the index `[i][i]` or `range`.
+- **1:** *"Make a new row in the loop"* or *"all rows are the same"* without explaining that they are the same object (aliasing / reference).
+- **2:** Explains that appending `row` stores references to one shared list, so a change through one row is visible in all rows, which is why `identity(2)` gives `[[1, 1], [1, 1]]`.
+
+## T9 — First Pair with a Given Sum (`first_pair(nums, target)`, hard)
+
+**Root cause:** `break` only leaves the **inner** loop. The outer loop keeps going, and a later pair overwrites `result`, so the function returns the **last** matching pair's first index instead of the first. Fix: `return (i, j)` inside the inner loop (or stop the outer loop too).
+
+- **0:** Blames the `i + 1` start of the inner loop, the `None` start value or the tuple.
+- **1:** *"Return immediately instead of break"* without explaining that `break` does not stop the outer loop.
+- **2:** Explains that `break` exits only the inner loop, so the outer loop continues and a later pair (e.g., `(2, 3)` in `[1, 4, 2, 3]`) overwrites the first one `(0, 1)`.
+
+---
+
 ## CSV Format for `analysis/analyze.py`
 
-Save blind ratings as `rubric.csv` with the exact columns expected by `analysis/analyze.py`:
+Save blind ratings as `rubric.csv` with the columns expected by `analysis/analyze.py` (9 rows per participant). Fill `agreed` after the discussion; the analysis uses `agreed` where it is filled and the mean of the two raters otherwise. κ is always computed from `rater1` and `rater2`.
 ```csv
-pid,task,rater1,rater2
-P01,T1,2,2
-P01,T2,1,2
-P01,T3,0,0
+pid,task,rater1,rater2,agreed
+P01,T5,2,2,2
+P01,T1,1,2,2
+P01,T3,0,0,0
 ```
 Run:
 ```bash
 python analysis/analyze.py demo/events.jsonl --rubric rubric.csv
 ```
+H2 uses the mean agreed score of the 3 tasks in each condition block.

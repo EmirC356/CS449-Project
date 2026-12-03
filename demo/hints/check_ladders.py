@@ -1,7 +1,7 @@
 """Check the frozen hint ladders (ladders.json) against the tasks in app.html.
 
     python demo/hints/check_ladders.py            # check, print a report
-    python demo/hints/check_ladders.py --study    # also fail if a study task (T1-T3) is not frozen yet
+    python demo/hints/check_ladders.py --study    # also fail if a study task (T1-T9) is not frozen yet
     python demo/hints/check_ladders.py --file other.json
 
 ERRORS (exit code 1) - the ladder must not be used like this:
