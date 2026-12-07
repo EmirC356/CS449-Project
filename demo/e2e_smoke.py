@@ -160,6 +160,15 @@ async def scenario(page, device):
     await page.until("S.silenced === false", 5, "Silence off")
     check(True, "device Silence again -> offers back on")
 
+    # A dial reading right after "hello" is the resting position (serial boot), so it must not count;
+    # simulate it by stamping a fresh hello, then wait out the settle window before a real turn
+    await page.js("S.helloAt = Date.now(); return 1;")
+    key("2")
+    await page.until("S.log.some(r => r.ev === 'device_dial_on_connect')", 5, "dial reading right after hello")
+    check(await page.js("return S.confidence !== 2 && S.log.some(r => r.ev === 'device_dial_on_connect' && r.value === 2);"),
+          "dial reading right after hello is logged as the resting position, not used")
+    await page.until("Date.now() - S.helloAt > DIAL_SETTLE_MS", 5, "dial settle window")
+
     # Dial to 4 -> the app's confidence rating becomes 4
     key("4")
     await page.until("S.log.some(r => r.ev === 'confidence' || (r.ev === 'button' && r.button === 'confidence')) || S.confidence === 4", 5, "dial value")
