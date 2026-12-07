@@ -16,7 +16,10 @@
 //       2. from the serial console   set defer_s 30 | set pattern single | transport serial | get
 //       3. on the device itself      hold DEFER + SILENCE for 2 s -> next haptic pattern
 //   * Its transport can be switched live between Wi-Fi WebSocket and USB serial
-//     (serial mode needs demo/serial_bridge.py on the laptop).
+//     (serial mode needs demo/serial_bridge.py on the laptop). The choice is saved in flash, so a
+//     device switched to Wi-Fi can be unplugged and powered anywhere (power bank, another laptop)
+//     and it comes back on Wi-Fi. Plugging it into a laptop that runs serial_bridge.py brings it
+//     back to USB serial: the bridge sends "transport serial" when it opens the port.
 //   * Every command from the app with an "id" is acknowledged ({"event":"ack","id":..}), so the
 //     app can measure the round-trip latency (evidence for the "< 1 s" response claim).
 //
@@ -48,6 +51,7 @@
 
 #include <WiFi.h>
 #include <WebSocketsClient.h>
+#include <Preferences.h>
 #include "soc/soc.h"
 #include "soc/rtc_cntl_reg.h"
 
@@ -84,13 +88,17 @@ struct Config {
   int deferS      = 120;    // Defer = no offers for this many seconds
   int brightness  = 255;    // LED PWM 0..255
   bool dial       = true;   // send confidence from the potentiometer
-  bool serialMode = true;   // false = Wi-Fi WebSocket, true = USB serial (+ demo/serial_bridge.py)
+  bool serialMode = true;   // false = Wi-Fi WebSocket, true = USB serial (+ demo/serial_bridge.py); saved in flash
   bool btnHigh    = true;   // false = active-LOW (INPUT_PULLUP), true = active-HIGH (INPUT_PULLDOWN)
 } cfg;
 
 // ------------------------------------------------------------------ state
+Preferences prefs;                // flash storage: the transport choice survives a power cycle
 WebSocketsClient ws;
 bool wsConnected = false;
+bool wsBegun = false;             // ws.begin() has run (ws.loop/disconnect only after that)
+bool wifiAtBoot = false;          // saved choice is Wi-Fi: start it from loop() shortly after boot
+const unsigned long WIFI_BOOT_DELAY_MS = 1500;
 unsigned long seq = 0;
 
 bool silenced = false;
@@ -310,23 +318,31 @@ void onWs(WStype_t type, uint8_t* payload, size_t length) {
 void startWifi() {
   vibCount = 0; vibIndex = 0; analogWrite(VIBRO, 0);
   setRGB(0, 0, 0);
-  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);   // tolerate 10 ms RF-calibration current spike on USB power
+  // Starting the radio (inside WiFi.mode) pulls this USB-powered box's supply below the brownout
+  // threshold. Measured 2 Dec 2026, cold boots with Wi-Fi saved: detector off only -> 1/6 reached
+  // Wi-Fi (silent watchdog resets); 80 MHz only -> 2/6 (brownout resets); BOTH -> 6/6.
+  // The detector stays off from here on: the old "re-enable" (writing 1) never re-enabled it,
+  // because the enable flag is bit 30. Real fix: bulk capacitor / separate 5 V supply (enclosure v2).
+  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
+  setCpuFrequencyMhz(80);                      // less current while the radio starts; plenty for this device
   WiFi.mode(WIFI_STA);
   WiFi.setTxPower(WIFI_POWER_11dBm);           // lower peak current; plenty for classroom hotspot
   WiFi.setSleep(false);                        // low WebSocket latency
   WiFi.begin(WIFI_SSID, WIFI_PASS);
-  delay(50);
-  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 1);
+  delay(50);                                   // as in the measured sequence
   ws.begin(SERVER_IP, SERVER_PORT, "/");
   ws.onEvent(onWs);
   ws.setReconnectInterval(2000);
+  wsBegun = true;
   info(String("[wifi] connecting to ") + WIFI_SSID);
 }
 
 void setTransport(bool serial) {
   cfg.serialMode = serial;
+  prefs.putBool("serial", serial);           // remembered after unplugging (power bank / another laptop)
+  wifiAtBoot = false;                        // a switch during the boot delay replaces the pending Wi-Fi start
   if (serial) {
-    ws.disconnect();
+    if (wsBegun) ws.disconnect();
     wsConnected = false;
     WiFi.mode(WIFI_OFF);
     info("transport = serial (run demo/serial_bridge.py)");
@@ -450,13 +466,18 @@ void setup() {
   analogWrite(VIBRO, 0);
   setRGB(0, 0, 0);
   info(String("Calibrated device fw ") + FW_VERSION + " (type help)");
-  if (!cfg.serialMode) startWifi();
+  prefs.begin("calib", false);
+  cfg.serialMode = prefs.getBool("serial", true);   // never saved yet -> USB serial, as before
+  // Saved Wi-Fi: start it from loop() after WIFI_BOOT_DELAY_MS, so USB commands (the bridge's
+  // "transport serial") are handled before the radio starts. See startWifi() for the power fix.
+  if (!cfg.serialMode) { wifiAtBoot = true; info("transport = ws (saved choice), Wi-Fi starts shortly"); }
   else { info("transport = serial (ready)"); sendHello(); }
 }
 
 void loop() {
   unsigned long now = millis();
-  if (!cfg.serialMode) ws.loop();
+  if (wifiAtBoot && now >= WIFI_BOOT_DELAY_MS) { wifiAtBoot = false; startWifi(); }
+  if (!cfg.serialMode && wsBegun) ws.loop();
 
   while (Serial.available()) {
     char c = Serial.read();

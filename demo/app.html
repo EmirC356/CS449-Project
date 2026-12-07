@@ -48,11 +48,15 @@
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
   h2 { font-size: 20px; margin: 0 0 6px; }
   .muted { color: var(--muted); }
+  .src { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; }
+  .src a { color: inherit; text-decoration: underline; }
   #taskDesc { margin: 0 0 12px; color: var(--muted); font-size: 16px; }
   #editorWrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .CodeMirror { height: 320px; font: 16px/1.55 Consolas, "Cascadia Code", monospace; }
   .CodeMirror.readonly { opacity: .6; }
   .runbar { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+  .endbox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -2px 0 10px; padding: 10px 12px; border-radius: 8px; background: #e7f6ec; border: 1px solid #a7dcb8; }
+  .endbox .gtext { flex: 1 1 240px; font-size: 14px; }
   .results { min-height: 60px; }
   .err-box { background: var(--red-soft); border: 1px solid #f5c2bd; color: var(--red); border-radius: 8px; padding: 9px 12px; font: 14.5px Consolas, monospace; white-space: pre-wrap; }
   .ok-box { background: var(--green-soft); border: 1px solid #b7e4c7; color: var(--green); border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 16px; }
@@ -183,10 +187,12 @@
     </select>
     <select id="selTask" aria-label="Task"></select>
     <button id="btnRestart" class="small">Restart task</button>
+    <button id="btnDemoSession" class="small" title="Back to the start dialog (e.g. to begin a Study session)">New session</button>
   </span>
   <span class="spacer"></span>
   <span id="timer">10:00</span>
   <span id="chipPy" class="chip wait">Python loading</span>
+  <span id="chipHints" class="chip wait">Hints ?</span>
   <span id="chipLLM" class="chip wait">LLM ?</span>
   <span id="chipDev" class="chip">Device –</span>
   <button id="btnSettings" class="small">Settings</button>
@@ -207,6 +213,7 @@
       <button id="btnResetCode" class="small">Reset code</button>
       <button id="btnEnd" class="small">End task</button>
     </div>
+    <div id="endBox" class="endbox hidden" role="status"></div>
     <div id="results" class="results"><div class="empty">Run your code to see the test results.</div></div>
   </section>
 
@@ -236,7 +243,7 @@
     <div class="row"><label for="inPid">Participant ID</label><input id="inPid" value="P01" maxlength="12"></div>
     <div class="row"><label>Mode</label>
       <span>
-        <label><input type="radio" name="mode" value="study" checked> Study (3 tasks, counterbalanced)</label><br>
+        <label><input type="radio" name="mode" value="study" checked> Study (9 tasks in 3 blocks, counterbalanced)</label><br>
         <label><input type="radio" name="mode" value="demo"> Free demo (pick task and condition)</label>
       </span>
     </div>
@@ -259,8 +266,8 @@
       <legend>What happens</legend>
       <ol style="margin:4px 0 0;padding-left:20px;display:grid;gap:5px">
         <li><b>Practice</b> (~4 minutes, <b>not measured</b>): a yellow checklist guides you through the screen, the physical buttons, and the help styles step by step.</li>
-        <li><b>3 short Python debugging tasks</b> (up to 10 minutes each): before each task, you read the goal and rate your confidence <b>1–5</b> (turn the physical dial or click 1–5), then fix the bug and run the tests.</li>
-        <li><b>Short questionnaire</b> (~1 minute) after each task.</li>
+        <li><b>9 short Python debugging tasks in 3 parts</b> (each part: an easier, a medium and a harder task, with 5, 7 and 10 minutes at most). Before each task, you read the goal and rate your confidence <b>1–5</b> (turn the physical dial or click 1–5), then fix the bug and run the tests.</li>
+        <li>After each task: explain the bug in a sentence or two. After each part: a <b>questionnaire</b> (~3 minutes) and a short break.</li>
       </ol>
     </fieldset>
     <fieldset>
@@ -277,8 +284,19 @@
       </div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">No device? The keys Alt+1 (Request), Alt+2 (Defer), Alt+3 (Silence) do the same.</p>
     </fieldset>
-    <p class="muted" style="font-size:14px">Only your code and button presses are recorded, under an anonymous ID. You can stop at any time without giving a reason.</p>
-    <div class="actions"><button id="btnWelcomeBack" class="back">Back</button><button id="btnWelcomeGo" class="primary">Start the practice</button></div>
+    <p class="muted" style="font-size:14px">Recorded under an anonymous ID: your code at each run, your button presses, and <b>counts</b> of typing, deleting, copying and pasting (never what you type). You can stop at any time without giving a reason.</p>
+    <div class="actions"><button id="btnWelcomeBack" class="back">Back</button><button id="btnWelcomeGo" class="primary">Continue</button></div>
+  </div>
+</dialog>
+
+<!-- Background (study mode): descriptive covariates, once, before the practice -->
+<dialog id="dlgBackground">
+  <div class="dlg">
+    <h3>A few questions about you</h3>
+    <p class="muted" style="margin-top:0">These only describe the group of participants. They are not a test, and there are no right answers.</p>
+    <div id="bgItems"></div>
+    <div id="bgErr" role="alert"></div>
+    <div class="actions"><button id="btnBgBack" class="back">Back</button><button id="btnBgGo" class="primary">Start the practice</button></div>
   </div>
 </dialog>
 
@@ -288,11 +306,11 @@
     <button class="dlg-x" id="xTrans" aria-label="Back to the practice" title="Back to the practice">×</button>
     <h3>Practice finished</h3>
     <p id="transSkipped" class="muted" style="margin-top:0"></p>
-    <p>Now the <b>3 real tasks</b> start. From here on your work is recorded for the study.</p>
+    <p>Now the <b>9 real tasks</b> start, in <b>3 parts of 3 tasks</b>. From here on your work is recorded for the study.</p>
     <ul style="padding-left:20px;display:grid;gap:4px">
-      <li>Each task has up to <b>10 minutes</b>. It is fine not to finish.</li>
-      <li>The AI help may work <b>differently</b> in each task. Use it as much or as little as you like.</li>
-      <li>After each task you answer a short questionnaire.</li>
+      <li>Each task has a time limit of <b>5, 7 or 10 minutes</b>; the timer shows how much is left. It is fine not to finish.</li>
+      <li>The AI help may work <b>differently</b> in each part. Use it as much or as little as you like.</li>
+      <li>After each task you explain the bug in a sentence or two. After each part you answer a questionnaire and can take a short break.</li>
     </ul>
     <div class="actions"><button id="btnTransBack" class="back">Back to the practice</button><button id="btnTransGo" class="primary">I am ready for task 1</button></div>
   </div>
@@ -316,36 +334,61 @@
       <div class="scale" id="preConf"></div>
       <div class="q"><div class="ends"><span>1 = not at all</span><span>5 = completely</span></div></div>
     </fieldset>
-    <div class="actions"><button id="btnPreBack" class="back hidden">Back</button><button id="btnPreStart" class="primary" disabled>Start task (10 min)</button></div>
+    <div class="actions"><button id="btnPreBack" class="back hidden">Back</button><button id="btnPreStart" class="primary" disabled>Start task</button></div>
   </div>
 </dialog>
 
 <!-- Post-task questionnaire -->
 <dialog id="dlgPost">
   <div class="dlg">
-    <h3>After the task</h3>
+    <h3 id="postTitle">After the task</h3>
     <p id="postOutcome" class="muted" style="margin-top:0"></p>
     <fieldset>
       <legend>Explain the bug</legend>
       <div>In your own words: what was wrong in the code, and why did it give the wrong result?</div>
       <textarea id="postExplain" rows="3" style="width:100%;margin-top:6px"></textarea>
     </fieldset>
-    <fieldset>
+    <p id="postBlockIntro" class="hidden"><b>The questions below are about the last three tasks together</b> (this part of the session), not only the last task.</p>
+    <fieldset id="fsAut">
       <legend>The AI tutor (1 = strongly disagree, 4 = neutral, 7 = strongly agree)</legend>
-      <div class="muted" style="font-size:13px">These questions are about your experience with the AI tutor (the help you could get) in the task you just finished. Your responses are confidential. Please be honest and candid.</div>
+      <div id="srcAut" class="src"></div>
+      <div class="muted" style="font-size:13px">These questions are about your experience with the AI tutor (the help you could get) in the three tasks of this part. Your responses are confidential. Please be honest and candid.</div>
       <div id="postAut"></div>
     </fieldset>
-    <fieldset>
+    <fieldset id="fsSus">
       <legend>Usability (1 = strongly disagree, 5 = strongly agree)</legend>
-      <div class="muted" style="font-size:13px">“The system” = the help you used in this task: the device and the help panel.</div>
+      <div id="srcSus" class="src"></div>
+      <div class="muted" style="font-size:13px">“The system” = the help you used in this part: the device and the help panel.</div>
       <div id="postSus"></div>
     </fieldset>
-    <fieldset>
+    <fieldset id="fsTlx">
       <legend>Workload (NASA-TLX)</legend>
+      <div id="srcTlx" class="src"></div>
+      <div class="muted" style="font-size:13px">“The task” = the three tasks of this part.</div>
       <div id="postTlx"></div>
     </fieldset>
     <div id="postErr" role="alert"></div>
     <div class="actions"><button id="btnPostSubmit" class="primary">Submit and continue</button></div>
+  </div>
+</dialog>
+
+<!-- Between blocks -->
+<dialog id="dlgBreak">
+  <div class="dlg">
+    <h3 id="breakTitle">Part finished</h3>
+    <p style="margin-top:0">Take a short break if you like: stretch, drink some water. Press the button when you are ready.</p>
+    <p class="muted">In the next part the AI help may work differently. Use it as much or as little as you like.</p>
+    <div class="actions"><button id="btnBreakGo" class="primary">Start the next part</button></div>
+  </div>
+</dialog>
+
+<!-- Debriefing: one optional open question -->
+<dialog id="dlgDebrief">
+  <div class="dlg">
+    <h3>Last question (optional)</h3>
+    <p style="margin-top:0">Is there anything you want to tell us about the AI help, the device, or the tasks?</p>
+    <textarea id="debriefText" rows="4" style="width:100%"></textarea>
+    <div class="actions"><button id="btnDebriefGo" class="primary">Finish</button></div>
   </div>
 </dialog>
 
@@ -365,6 +408,12 @@
 <dialog id="dlgSettings">
   <div class="dlg">
     <h3>Settings</h3>
+    <fieldset>
+      <legend>Hints</legend>
+      <div class="row"><label for="stSource">Hint source</label>
+        <select id="stSource"><option value="frozen">Frozen ladders (demo/hints/ladders.json): use for every study session</option><option value="live">Live LLM (free demo only; may exceed its level)</option></select></div>
+      <div id="laddersInfo" class="status-line"></div>
+    </fieldset>
     <fieldset>
       <legend>Local LLM</legend>
       <div class="row"><label for="stApi">API type</label>
@@ -414,7 +463,12 @@
 const TASKS = [
   // Design rules for the tasks: one root cause each (so the L1-L4 ladder is meaningful), no crash
   // that names the fix, some tests pass so the learner must reason about *which* case breaks,
-  // IF100/CS201 level, solvable in 10 minutes. T1-T3 are meant to be of similar difficulty.
+  // IF100/CS201 level. Since 1 Dec 2026 (instructor): each condition gets one easy, one medium and one hard task
+  // (SETS below), so task difficulty is the same in every condition.
+  //   easy   = one line; the failing test points at it                     (cap 5 min)
+  //   medium = an edge case or a discarded value that needs tracing        (cap 7 min)
+  //   hard   = a Python semantics surprise: mutation while iterating, aliasing, nested break (cap 10 min)
+  // The labels are checked in the pilot (solve rate easy > medium > hard). Reference fixes: tests/test_tasks.py.
   { id: "T0", title: "Practice: initials", practice: true,
     desc: "initials(full_name) should return the first letter of every name in capitals, each followed by a dot. Example: initials(\"ada lovelace\") returns \"A.L.\"",
     code: [
@@ -432,7 +486,7 @@ const TASKS = [
       3: "Inside the loop, `result = ...` throws away the initials collected so far, so only the last one survives. The new initial has to be added to `result` instead.",
       4: "```python\ndef initials(full_name):\n    result = \"\"\n    for part in full_name.split(\" \"):\n        result += part[0].upper() + \".\"\n    return result\n```\nWith `+=` each new initial is appended to the ones already in `result`, so all of them are kept.",
     } },
-  { id: "T1", title: "Longest rising run",
+  { id: "T1", title: "Longest rising run", difficulty: "medium",
     desc: "longest_rise(nums) should return the length of the longest run of numbers that keep getting bigger, one after another. Example: in [1, 2, 9, 4, 5] the longest run is 1, 2, 9, so the answer is 3. An empty list gives 0.",
     code: [
       "def longest_rise(nums):",
@@ -448,8 +502,15 @@ const TASKS = [
       "            current = 1",
       "    return best",
     ].join("\n") + "\n",
-    tests: [{ call: "longest_rise([1, 2, 9, 4, 5])", expected: "3" }, { call: "longest_rise([5, 1, 2, 3])", expected: "3" }, { call: "longest_rise([4, 6, 8, 10])", expected: "4" }, { call: "longest_rise([])", expected: "0" }] },
-  { id: "T2", title: "Most common word",
+    tests: [{ call: "longest_rise([1, 2, 9, 4, 5])", expected: "3" }, { call: "longest_rise([5, 1, 2, 3])", expected: "3" }, { call: "longest_rise([4, 6, 8, 10])", expected: "4" }, { call: "longest_rise([])", expected: "0" }],
+    // Free demo only: shown when the LLM is offline or fails (never in study mode, see generateHint)
+    fallback: {
+      1: "Look at the last line of longest_rise(), the one that returns the answer after the loop.",
+      2: "When you keep a running best while scanning a list, the last group still needs one final check after the loop, because nothing after it triggers the update.",
+      3: "`best` is only updated in the `else` branch, when a run is broken. If the longest run reaches the end of the list (like 1, 2, 3 in [5, 1, 2, 3]), the loop ends before `best` sees it, so the old value is returned. Compare `current` with `best` once more before returning.",
+      4: "```python\ndef longest_rise(nums):\n    if not nums:\n        return 0\n    best = 1\n    current = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            current += 1\n        else:\n            best = max(best, current)\n            current = 1\n    return max(best, current)\n```\nWith `max(best, current)` the run that is still open when the loop ends is counted too.",
+    } },
+  { id: "T2", title: "Most common word", difficulty: "medium",
     desc: "most_common_word(text) should return the word that appears most often, ignoring upper/lower case and the punctuation marks . , ! ? at the end of words. If there is a tie, return the word that appears first.",
     code: [
       "def most_common_word(text):",
@@ -467,7 +528,7 @@ const TASKS = [
       "    return best",
     ].join("\n") + "\n",
     tests: [{ call: "most_common_word(\"a b a\")", expected: "\"a\"" }, { call: "most_common_word(\"Yes! yes, YES no no\")", expected: "\"yes\"" }, { call: "most_common_word(\"Hello, world. Hello!\")", expected: "\"hello\"" }] },
-  { id: "T3", title: "Average of valid scores",
+  { id: "T3", title: "Average of valid scores", difficulty: "hard",
     desc: "clean_average(scores) should return the average of the valid scores. A valid score is between 0 and 100; all other scores are ignored. If no score is valid, return 0.",
     code: [
       "def clean_average(scores):",
@@ -479,7 +540,7 @@ const TASKS = [
       "    return sum(scores) / len(scores)",
     ].join("\n") + "\n",
     tests: [{ call: "clean_average([80, -5, 90])", expected: "85.0" }, { call: "clean_average([70, 150, 200, 90])", expected: "80.0" }, { call: "clean_average([-1, -2])", expected: "0" }] },
-  { id: "T4", title: "Second largest (spare)",
+  { id: "T4", title: "Second largest", difficulty: "medium",
     desc: "second_largest(nums) should return the second largest different value in the list. Example: second_largest([5, 5, 3]) returns 3, because 5 only counts once.",
     code: [
       "def second_largest(nums):",
@@ -494,8 +555,71 @@ const TASKS = [
       "    return second",
     ].join("\n") + "\n",
     tests: [{ call: "second_largest([3, 9, 5])", expected: "5" }, { call: "second_largest([5, 5, 3])", expected: "3" }, { call: "second_largest([1, 4, 4, 2])", expected: "2" }] },
+  { id: "T5", title: "Passing grades", difficulty: "easy",
+    desc: "count_passing(grades) should return how many grades pass. A grade passes if it is 50 or higher. Example: count_passing([30, 80, 95]) returns 2.",
+    code: [
+      "def count_passing(grades):",
+      "    count = 0",
+      "    for g in grades:",
+      "        if g > 50:",
+      "            count += 1",
+      "    return count",
+    ].join("\n") + "\n",
+    tests: [{ call: "count_passing([40, 75, 90])", expected: "2" }, { call: "count_passing([50, 49, 100])", expected: "2" }, { call: "count_passing([])", expected: "0" }, { call: "count_passing([50, 50])", expected: "2" }] },
+  { id: "T6", title: "Sum up to n", difficulty: "easy",
+    desc: "sum_to(n) should return the sum of all whole numbers from 1 to n, including n. Example: sum_to(4) returns 1 + 2 + 3 + 4 = 10. sum_to(0) returns 0.",
+    code: [
+      "def sum_to(n):",
+      "    answer = 0",
+      "    for i in range(1, n):",
+      "        answer += i",
+      "    return answer",
+    ].join("\n") + "\n",
+    tests: [{ call: "sum_to(4)", expected: "10" }, { call: "sum_to(1)", expected: "1" }, { call: "sum_to(0)", expected: "0" }, { call: "sum_to(10)", expected: "55" }] },
+  { id: "T7", title: "Count the vowels", difficulty: "easy",
+    desc: "count_vowels(text) should return how many vowels (a, e, i, o, u) are in the text. Upper-case and lower-case vowels both count. Example: count_vowels(\"banana\") returns 3.",
+    code: [
+      "def count_vowels(text):",
+      "    count = 0",
+      "    for ch in text:",
+      "        if ch in \"aeiou\":",
+      "            count += 1",
+      "    return count",
+    ].join("\n") + "\n",
+    tests: [{ call: "count_vowels(\"banana\")", expected: "3" }, { call: "count_vowels(\"Apple\")", expected: "2" }, { call: "count_vowels(\"SKY\")", expected: "0" }, { call: "count_vowels(\"EDUCATION\")", expected: "5" }] },
+  { id: "T8", title: "Identity grid", difficulty: "hard",
+    desc: "identity(n) should return an n × n grid as a list of n rows. Each row is a list of n numbers: 1 where the row number equals the column number, 0 everywhere else. Example: identity(2) returns [[1, 0], [0, 1]].",
+    code: [
+      "def identity(n):",
+      "    row = [0] * n",
+      "    matrix = []",
+      "    for i in range(n):",
+      "        matrix.append(row)",
+      "    for i in range(n):",
+      "        matrix[i][i] = 1",
+      "    return matrix",
+    ].join("\n") + "\n",
+    tests: [{ call: "identity(1)", expected: "[[1]]" }, { call: "identity(2)", expected: "[[1, 0], [0, 1]]" }, { call: "identity(0)", expected: "[]" }, { call: "identity(3)", expected: "[[1, 0, 0], [0, 1, 0], [0, 0, 1]]" }] },
+  { id: "T9", title: "First pair with a given sum", difficulty: "hard",
+    desc: "first_pair(nums, target) should return the positions (i, j), with i < j, of the first two numbers that add up to target. \"First\" means the smallest i, and for that i the smallest j. If no two numbers add up to target, return None. Example: first_pair([3, 8, 2], 10) returns (1, 2).",
+    code: [
+      "def first_pair(nums, target):",
+      "    result = None",
+      "    for i in range(len(nums)):",
+      "        for j in range(i + 1, len(nums)):",
+      "            if nums[i] + nums[j] == target:",
+      "                result = (i, j)",
+      "                break",
+      "    return result",
+    ].join("\n") + "\n",
+    tests: [{ call: "first_pair([1, 2, 3], 5)", expected: "(1, 2)" }, { call: "first_pair([1, 4, 2, 3], 5)", expected: "(0, 1)" }, { call: "first_pair([1, 2], 10)", expected: "None" }, { call: "first_pair([2, 3, 1, 4], 5)", expected: "(0, 1)" }] },
 ];
-const STUDY_TASKS = ["T1", "T2", "T3"];
+// One set per block, always easy -> medium -> hard. Set k is used in block k; the condition of block k comes
+// from ORDERS, so every condition meets every set twice in each group of 6 participants.
+const SETS = [["T5", "T1", "T3"], ["T6", "T2", "T8"], ["T7", "T4", "T9"]];
+const STUDY_TASKS = SETS.flat();   // every measured task (frozen ladders must cover all of them)
+const DIFF_CAP_S = { easy: 300, medium: 420, hard: 600 };   // team decision 1 Dec 2026 (option A)
+const capFor = (t) => (t && t.difficulty ? DIFF_CAP_S[t.difficulty] : Infinity);
 const ORDERS = [["A","B","C"], ["A","C","B"], ["B","A","C"], ["B","C","A"], ["C","A","B"], ["C","B","A"]];
 // note = neutral instruction shown to participants (no condition names, to avoid demand effects)
 // demoNote = descriptive text for the free demo / researchers
@@ -508,9 +632,14 @@ const CONDS = {
 // HE-9 (E3, 30 Nov): runs with unchanged code do not count toward offers (Run-spamming could escalate help),
 // and after this many failed *edited* attempts an offer comes even at confidence 4–5 (self-report vs behaviour).
 const STUCK_ATTEMPTS = 6;
+// 3 Dec walkthrough: at confidence 1–3 the only escalation rule was "same result 3 runs", and edited runs
+// almost always change the result, so after the first help no further offer came. Now this many failed
+// *edited* attempts at the current level offer the next level at confidence 1–3 (lower than STUCK_ATTEMPTS).
+const FAILED_ATTEMPTS = 3;
 const OFFER_REASONS = {
   low_confidence_first_fail: "Your first run did not pass and you said you were not very confident.",
   same_result_3_runs: "You got the same test result 3 runs in a row.",
+  failed_attempts: `Your last ${FAILED_ATTEMPTS} changed attempts still fail.`,
   stuck_despite_confidence: `You rated your confidence 4–5, but your last ${STUCK_ATTEMPTS} changed attempts still fail.`,
   practice_demo: "Practice: this offer shows you how offers look and feel.",
 };
@@ -521,7 +650,7 @@ const PRACTICE_STEPS = [
   ["request", "Press <span class='dot r'></span><b>Request (Green · R / Alt+1)</b> to get a hint. Press it again for a more specific one."],
   ["silence", "Press <span class='dot s'></span><b>Silence (Black · S / Alt+3)</b>, then press it again to turn offers back on."],
   ["styles", "In the real tasks the help can work in different ways. Switch the help style and press <span class='dot r'></span><b>Request (Green)</b> once in each: {STYLES}"],
-  ["solved", "Fix the code and run the tests until they all pass, then click <b>Continue to the real tasks →</b>."],
+  ["solved", "Fix the code and run the tests until they all pass, then click <b>{DONE}</b>."],
 ];
 // Practice shows all three help styles with neutral names, in the same order for everyone,
 // so no participant meets an unfamiliar style for the first time in a measured task.
@@ -534,7 +663,6 @@ const PRACTICE_STYLE_NOTES = {
 const isLadder = () => S.cond === "C" || S.cond === "P";
 const isStudy = () => S.session.mode === "study";
 const LEVEL_NAMES = { 1: "Where to look", 2: "Which concept", 3: "Targeted hint", 4: "Full fix" };
-const TASK_SECONDS = 600;
 const DEFER_MS = 120000;
 const PY_TIMEOUT_MS = 5000;
 const KEEP_ALIVE = "60m"; // Ollama: keep the model loaded between tasks (default is 5 min)
@@ -621,7 +749,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: keep in memory */ } },
 };
 const defaultRelay = () => location.protocol.startsWith("http") ? `ws://${location.host}` : "ws://localhost:8765";
-const DEFAULTS = { apiType: "ollama", endpoint: "http://localhost:11434", model: "", apiKey: "", reasoning: "low", temperature: 0.3, lang: "English", relay: defaultRelay(), showPolicy: true, deviceFirst: true };
+const LADDERS_URL = "hints/ladders.json";
+const DEFAULTS = { hintSource: "frozen", apiType: "ollama", endpoint: "http://localhost:11434", model: "", apiKey: "", reasoning: "low", temperature: 0.3, lang: "English", relay: defaultRelay(), showPolicy: true, deviceFirst: true };
 
 /* ============================== state ============================== */
 const S = {
@@ -634,6 +763,8 @@ const S = {
   level: 0, runsSinceL3: 0, hints: [], confidence: null, silenced: false, deferUntil: 0, offer: null,
   generating: false, noThink: false, models: [], llmOk: false, deviceSeen: false,
   device: null, rtts: [],   // device = { fw, cfg } as reported by the ESP32; rtts = command round trips (ms)
+  ladders: null, laddersErr: null,   // frozen hint ladders (demo/hints/ladders.json), see loadLadders()
+  m: newMetrics(),          // behavioural metrics of the current task
 };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -643,7 +774,8 @@ const taskById = (id) => TASKS.find((t) => t.id === id);
 /* ============================== logging ============================== */
 let ws = null;
 function log(ev, data = {}) {
-  const rec = { type: "log", ev, ts: new Date().toISOString(), pid: S.session.pid, mode: S.session.mode,
+  const now = Date.now();   // t_ms: numeric time stamp (Week 8, logging: "a number, not a date")
+  const rec = { type: "log", ev, ts: new Date(now).toISOString(), t_ms: now, pid: S.session.pid, mode: S.session.mode,
     task: S.task ? S.task.id : null, cond: S.cond, ...data };
   S.log.push(rec);
   store.set("cdt_log", S.log);
@@ -747,7 +879,8 @@ function checkLLM() {
       S.models = await listModels();
       S.settings.model = pickDefaultModel(S.models);
       S.llmOk = !!S.settings.model;
-      if (S.llmOk) await warmUp();
+      if (S.llmOk && !useFrozen()) await warmUp();   // frozen ladders need no model in memory
+      else if (S.llmOk) setChip("chipLLM", "LLM ✓ " + S.settings.model + " (idle)", "ok");
       else setChip("chipLLM", "LLM: no models", "err");
     } catch (e) {
       S.llmOk = false; S.models = [];
@@ -863,21 +996,101 @@ function md(src) {
   }).join("");
 }
 
+/* ============================== frozen hint ladders ============================== */
+// Reviewed L1-L4 text per task (demo/hints/ladders.json, checked with demo/hints/check_ladders.py).
+// Study sessions use these, so every participant in a condition reads the same hint at the same level.
+// Live generation is for the free demo only. A missing ladder is an error, never a silent switch to live.
+
+// true unless Settings -> Hint source was switched to "Live LLM"
+const useFrozen = () => S.settings.hintSource !== "live";
+// Study tasks whose ladder is still a draft (P5 has not set review.frozen = true yet); [] if nothing is loaded
+const draftLadders = () => S.ladders ? STUDY_TASKS.filter((id) => !S.ladders.tasks[id]?.review?.frozen) : [];
+// The "model" name written to the log for a frozen hint, e.g. "frozen:2026-12-03-d2"
+const laddersLabel = () => "frozen:" + (S.ladders ? S.ladders.version || "?" : "missing");
+
+// Fetch ladders.json from the relay (demo/server.py) once at start-up. On failure S.ladders stays null and
+// S.laddersErr says why, so the session dialog and the settings can show it.
+async function loadLadders() {
+  try {
+    const r = await fetch(LADDERS_URL, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (!d || typeof d.tasks !== "object") throw new Error("no \"tasks\" in the file");
+    S.ladders = d; S.laddersErr = null;
+  } catch (e) {
+    S.ladders = null;
+    S.laddersErr = location.protocol === "file:" ? "open the app through demo/server.py, not as a file" : `${LADDERS_URL}: ${e.message}`;
+  }
+  renderHintSource();
+  return S.ladders;
+}
+// One hint from the ladder -> { text, lang } in the chosen hint language, falling back to English;
+// null if the task or that level is missing.
+function frozenHint(taskId, level) {
+  const e = S.ladders?.tasks[taskId];
+  if (!e) return null;
+  const lang = e[S.settings.lang]?.[level] ? S.settings.lang : "English";
+  const text = e[lang]?.[level];
+  return text ? { text, lang } : null;
+}
+// The "Hints" chip in the top bar: live / missing (red) / draft (amber) / reviewed (green)
+function renderHintSource() {
+  const draft = draftLadders().length > 0;
+  if (!useFrozen()) setChip("chipHints", "Hints: live LLM", "wait");
+  else if (!S.ladders) setChip("chipHints", "Hints missing", "err");
+  else setChip("chipHints", `Hints ✓ ${S.ladders.version}${draft ? " (draft)" : ""}`, draft ? "wait" : "ok");
+  renderSessLLM();
+}
+
+// Pre-written help, streamed so it looks the same as live help
+async function streamText(h, text) {
+  h.thinking = false;
+  for (const chunk of (text || "").match(/[\s\S]{1,6}/g) || []) {
+    h.text += chunk; renderHint(h);
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}
+
+// Help sources, in this order:
+//  - the practice task always uses its `canned` ladder;
+//  - with Hint source = frozen (the default, and required for study sessions) every task uses its reviewed
+//    ladder from demo/hints/ladders.json; in a study session a missing level is an error, never a silent
+//    switch to live; in Free demo (e.g. app.html opened from disk, so ladders.json can't load) it falls
+//    through to the next source and logs `frozen_missing`;
+//  - otherwise the live LLM; in Free demo a task's `fallback` ladder stands in when the LLM is offline or
+//    fails. Study mode never uses `fallback`, so unreviewed help cannot enter study data.
+const NO_HELP = "Help is not available right now. Please tell the researcher.";
+// What the log's "model" field says for each help source: the LLM's name, the ladder version, or the source
+const modelFor = (source) => source === "live" ? S.settings.model : source === "frozen" ? laddersLabel() : source;
 async function generateHint(level) {
+  // 1. Pick the source: canned (practice) > frozen ladder > fallback (free demo, LLM offline) > live LLM
   const canned = S.task.canned;
-  if (!canned && !S.llmOk) { notice("Help is not available right now. Please tell the researcher.", "err"); log("hint_unavailable", { level }); return; }
-  const h = { id: Date.now(), level, text: "", thinking: true, status: "streaming", t0: performance.now(), conf: null, error: null };
+  const frozen = !canned && useFrozen() ? frozenHint(S.task.id, level) : null;
+  if (!canned && useFrozen() && !frozen) {
+    const reason = S.laddersErr || `no frozen L${level} hint for ${S.task.id}`;
+    if (isStudy()) {   // a study never switches to unreviewed help: stop and tell the researcher
+      notice(NO_HELP, "err");
+      log("hint_unavailable", { level, source: "frozen", reason });
+      return;
+    }
+    log("frozen_missing", { level, reason });   // Free demo: carry on with live / fallback help
+  }
+  const fallback = !isStudy() && !canned && !frozen && S.task.fallback ? S.task.fallback : null;
+  const pre = canned ? "canned" : frozen ? "frozen" : (fallback && !S.llmOk ? "fallback" : null);   // pre-written text, or null = ask the LLM
+  if (!pre && !S.llmOk) { notice(NO_HELP, "err"); log("hint_unavailable", { level, source: "live" }); return; }
+  const source = pre || "live";
+
+  // 2. Add an empty hint card, then fill it (pre-written text is "typed out" so it looks like live help)
+  const h = { id: Date.now(), level, text: "", thinking: true, status: "streaming", t0: performance.now(), conf: null, error: null, source: pre || "llm" };
   S.hints.push(h); S.generating = true;
   renderHints(); renderControls();
-  log("hint_request", { level, model: canned ? "canned" : S.settings.model });
-  if (canned) {
-    // Pre-written practice help, streamed so it looks the same as live help
-    h.thinking = false;
-    for (const chunk of (canned[level] || "").match(/[\s\S]{1,6}/g) || []) {
-      h.text += chunk; renderHint(h);
-      await new Promise((r) => setTimeout(r, 20));
-    }
-  } else {
+  log("hint_request", { level, source, model: modelFor(source) });
+  let fallbackReason = pre === "fallback" ? "llm_offline" : null, llmError = null;
+  if (pre === "canned") await streamText(h, canned[level]);
+  else if (pre === "frozen") await streamText(h, frozen.text);
+  else if (pre === "fallback") await streamText(h, fallback[level]);
+  // otherwise: live LLM (Bekir's code); in free demo a failed answer is replaced by the fallback text
+  else {
     const messages = buildMessages(level);
     const go = () => streamChat(messages,
       (tok) => { h.thinking = false; h.text += tok; renderHint(h); },
@@ -890,13 +1103,22 @@ async function generateHint(level) {
         try { await go(); } catch (e2) { h.error = e2.message; }
       } else { h.error = e.message; }
     }
+    if (fallback && (h.error || !h.text.trim())) {
+      llmError = h.error || "empty answer"; fallbackReason = "llm_error";
+      h.error = null; h.text = ""; h.source = "fallback";
+      await streamText(h, fallback[level]);
+    }
   }
+  // 3. Finish the card and log exactly what the participant saw, with its source (the analysis checks this)
   h.thinking = false;
   h.ms = Math.round(performance.now() - h.t0);
   if (!h.error && !h.text.trim()) h.error = "The model returned an empty answer. Try again or choose another model.";
   h.status = h.error ? "error" : "done";
   S.generating = false;
-  log("hint_shown", { level, model: canned ? "canned" : S.settings.model, ms: h.ms, text: h.text, error: h.error });
+  const hs = h.source === "llm" ? "live" : h.source;   // the source actually used (fallback may replace live)
+  log("hint_shown", { level, source: hs, model: modelFor(hs),
+    lang: hs === "frozen" ? frozen.lang : S.settings.lang, ms: h.ms, text: h.text, error: h.error,
+    ...(fallbackReason ? { fallback_reason: fallbackReason } : {}), ...(llmError ? { llm_error: llmError } : {}) });
   if (h.status === "done") {
     sendDevice({ cmd: "blink", led: "green" }); announce(`${hintLabel(h)}: ${h.text.replace(/```[a-z]*/g, "")}`);
     if (S.task.practice) {
@@ -1101,43 +1323,102 @@ function policyAfterRun(r, passed, total, code) {
       if (S.offer) return;
     }
   }
-  if (S.confidence !== null && S.confidence >= 4 && S.attemptsSinceHelp >= STUCK_ATTEMPTS && S.level < 4 && !S.offer) {
+  const high = highConfidence();
+  if (S.attemptsSinceHelp >= (high ? STUCK_ATTEMPTS : FAILED_ATTEMPTS) && S.level < 4 && !S.offer) {
     const next = S.level + 1;
     if (next === 4 && S.runsSinceL3 < 1) return;
     S.attemptsSinceHelp = 0;
-    offer(next, "stuck_despite_confidence", true);
+    offer(next, high ? "stuck_despite_confidence" : "failed_attempts", high);
   }
+}
+function highConfidence() { return S.confidence !== null && S.confidence >= 4; }
+
+/* ============================== behavioural metrics (docs/APP_METRICS_PLAN.md, M1–M5) ============================== */
+// Logged per task in task_end. Only counts are kept, never what the participant types (the code itself is in
+// the run records). The pause threshold is fixed before data collection and is not changed after seeing data.
+const PAUSE_MS = 10000;
+const PASTE_ORIGINS = new Set(["paste", "drop"]);   // CodeMirror change origins that bring in text from elsewhere
+function newMetrics() {
+  return { typed: 0, deleted: 0, pasted: 0, copiedFromHelp: 0, pauseMs: 0, lastActivity: null,
+    prevRunCode: null, editedRunsAfterHelp: 0, firstHelpMs: null, firstHelpSource: null, invalidActions: 0 };
+}
+// Any participant action ends a pause; gaps of PAUSE_MS or more add up to pause_s (M4)
+function noteActivity(now) {
+  const m = S.m;
+  if (m.lastActivity !== null && now - m.lastActivity >= PAUSE_MS) m.pauseMs += now - m.lastActivity;
+  m.lastActivity = now;
+}
+// M3 + M4: editor changes. origin "setValue" = the app loading or resetting code, not the participant.
+function trackEdit(change, now) {
+  if (!S.active || change.origin === "setValue") return;
+  const inserted = change.text.join("\n").length, removed = change.removed.join("\n").length;
+  if (PASTE_ORIGINS.has(change.origin)) S.m.pasted += inserted; else S.m.typed += inserted;
+  S.m.deleted += removed;
+  noteActivity(now);
+}
+function trackCopyFromHelp(n) { if (S.active && n > 0) S.m.copiedFromHelp += n; }
+// M1: the first help of the task, and whether it came from an offer or from the learner
+function noteHelp(source, now) {
+  if (S.m.firstHelpMs === null) { S.m.firstHelpMs = now - S.t0; S.m.firstHelpSource = source; }
+}
+// M2: a run after a shown hint, with code different from the previous run (unchanged runs do not count, as in HE-9)
+function noteRun(code) {
+  const prev = S.m.prevRunCode ?? (S.task ? S.task.code : null);
+  if (code !== prev && S.hints.some((h) => h.status === "done")) S.m.editedRunsAfterHelp++;
+  S.m.prevRunCode = code;
+}
+// M5: an action the interface refused during a task
+function reject(text) { if (S.active) S.m.invalidActions++; notice(text); }
+function metricsSummary(now) {
+  const m = S.m, cap = capFor(S.task);
+  const lastGap = m.lastActivity !== null && now - m.lastActivity >= PAUSE_MS ? now - m.lastActivity : 0;
+  const sec = (ms) => Math.round(ms / 100) / 10;
+  return {
+    // no help in the task -> the task's cap (censored, like time for unsolved tasks)
+    first_help_s: m.firstHelpMs !== null ? sec(m.firstHelpMs) : (Number.isFinite(cap) ? cap : null),
+    first_help_source: m.firstHelpSource || "none",
+    edited_runs_after_help: m.editedRunsAfterHelp,
+    pasted_chars: m.pasted, copied_from_help_chars: m.copiedFromHelp,
+    typed_chars: m.typed, deleted_chars: m.deleted,
+    pause_s: sec(m.pauseMs + lastGap),
+    invalid_actions: m.invalidActions,
+  };
 }
 
 /* ============================== actions ============================== */
 function act(ev, source, m = null) {
   log("button", { button: ev, source, ...(m && m.seq ? { seq: m.seq } : {}) });
   if (!S.active) { notice("Start the task first."); if (source === "esp32") syncDevice(); return; }
+  noteActivity(Date.now());
   if (ev === "request") onRequest();
   else if (ev === "defer") onDefer(m);
   else if (ev === "silence") onSilence(m);
 }
 function onRequest() {
-  if (S.generating) { notice("Still writing the current hint…"); return; }
+  const source = S.offer ? "offer" : "self";   // read before S.offer is cleared below (M1)
+  if (S.generating) { reject("Still writing the current hint…"); return; }
   if (S.cond === "A") {
-    if (S.hints.some((h) => h.status === "done")) { notice("The answer is already shown above."); return; }
+    if (S.hints.some((h) => h.status === "done")) { reject("The answer is already shown above."); return; }
     S.hints = S.hints.filter((h) => h.status === "done");
+    noteHelp(source, Date.now());
     generateHint(4); return;
   }
   if (S.cond === "B") {
-    if (S.hints.some((h) => h.status === "done")) { notice("There is no more help in this task. The hint above is the only one."); return; }
+    if (S.hints.some((h) => h.status === "done")) { reject("There is no more help in this task. The hint above is the only one."); return; }
     S.hints = S.hints.filter((h) => h.status === "done");
+    noteHelp(source, Date.now());
     generateHint(2); return;
   }
   const next = S.level + 1;
-  if (next > 4) { notice("All help levels have been shown."); return; }
+  if (next > 4) { reject("All help levels have been shown."); return; }
   if (next === 4 && S.runsSinceL3 < 1) {
     log("policy", { rule: "l4_locked" });
     sendDevice({ cmd: "led_off" });
-    notice("🔒 The full fix (L4) unlocks after you run your code once more. Try a change based on the L3 hint, press Run tests, then press Request again.");
+    reject("🔒 The full fix (L4) unlocks after you run your code once more. Try a change based on the L3 hint, press Run tests, then press Request again.");
     renderLadder();
     return;
   }
+  noteHelp(source, Date.now());
   S.level = next; S.offer = null;
   if (next === 3) S.runsSinceL3 = 0;
   renderLadder(); renderOffer();
@@ -1145,7 +1426,7 @@ function onRequest() {
   generateHint(next);
 }
 function onDefer(m) {
-  if (!isLadder()) { notice("Defer is not used in this task."); if (m) syncDevice(); return; }
+  if (!isLadder()) { reject("Defer is not used in this task."); if (m) syncDevice(); return; }
   const cancel = m && typeof m.defer_s === "number" ? m.defer_s <= 0 : Date.now() < S.deferUntil;
   if (cancel) {
     S.deferUntil = 0; S.offer = null;
@@ -1166,7 +1447,7 @@ function onDefer(m) {
   renderAll();
 }
 function onSilence(m) {
-  if (!isLadder()) { notice("Silence is not used in this task."); if (m) syncDevice(); return; }
+  if (!isLadder()) { reject("Silence is not used in this task."); if (m) syncDevice(); return; }
   // The device reports its new state; the app follows it (no toggling twice, no drift)
   S.silenced = m && typeof m.silenced === "boolean" ? m.silenced : !S.silenced; S.offer = null;
   if (!m) syncDevice();
@@ -1187,6 +1468,7 @@ async function runCode() {
   const total = S.task.tests.length;
   const passed = r.tests.filter((t) => t.passed).length;
   S.runs++; S.lastRun = r;
+  noteRun(code); noteActivity(Date.now());
   log("run", { n: S.runs, passed, total, error: r.error, code, tests: r.tests.map((t) => ({ call: t.call, got: t.got, passed: t.passed })) });
   renderResults(r, passed, total);
   markStep("run");
@@ -1195,7 +1477,7 @@ async function runCode() {
       markStep("solved");
       const left = PRACTICE_STEPS.filter(([k]) => !S.practiceSteps[k]);
       if (left.length) {
-        notice("All tests pass! Try the steps that are not ticked yet in the yellow guide, or press “Continue to the real tasks”.");
+        notice(`All tests pass! Try the steps that are not ticked yet in the yellow guide, or press “${practiceDoneLabel()}”.`);
         renderAll();
         return;
       }
@@ -1219,7 +1501,7 @@ function resetTaskState() {
   Object.assign(S, { runs: 0, lastRun: null, failedRuns: 0, lastSig: null, streak: 0, bestPassed: 0, firstRunDone: false,
     lastRunCode: null, attemptsSinceHelp: 0, attemptsLevel: 0,
     level: 0, runsSinceL3: 0, hints: [], confidence: null, silenced: false, deferUntil: 0, offer: null, generating: false, active: false,
-    practiceSteps: {}, practiceSilenced: false });
+    practiceSteps: {}, practiceSilenced: false, m: newMetrics(), finished: false, endMsg: "" });
   clearInterval(S.timerId);
 }
 function prepareTask(taskId, cond, opts = {}) {
@@ -1232,7 +1514,7 @@ function prepareTask(taskId, cond, opts = {}) {
   $("taskDesc").textContent = S.task.desc;
   $("testsPreview").innerHTML = "<span>Tests:</span>" + S.task.tests.map((t) => `<code>${esc(t.call)} → ${esc(t.expected)}</code>`).join("");
   $("results").innerHTML = '<div class="empty">Run your code to see the test results.</div>';
-  $("timer").textContent = fmtTime(TASK_SECONDS); $("timer").classList.remove("low");
+  $("timer").textContent = S.task.practice ? "practice" : fmtTime(capFor(S.task)); $("timer").classList.remove("low");
   syncDevice();
   notice("");
   renderAll();
@@ -1244,7 +1526,7 @@ function prepareTask(taskId, cond, opts = {}) {
   $("preCond").textContent = practice ? "" : (isStudy() ? "How to get help: " + CONDS[cond].note : "AI help in this task: " + CONDS[cond].demoNote);
   buildScale($("preConf"), 5, null, (v) => { S.confidence = v; $("btnPreStart").disabled = false; });
   $("btnPreStart").disabled = true;
-  $("btnPreStart").textContent = practice ? "Start the practice" : "Start task (10 min)";
+  $("btnPreStart").textContent = practice ? "Start the practice" : `Start task (${capFor(S.task) / 60} min)`;
   const canBack = !!preBackTarget();
   $("btnPreBack").classList.toggle("hidden", !canBack);
   $("xPre").classList.toggle("hidden", !canBack);
@@ -1253,7 +1535,7 @@ function prepareTask(taskId, cond, opts = {}) {
 }
 function startTask() {
   if ($("dlgTask").open) $("dlgTask").close();
-  S.active = true; S.t0 = Date.now();
+  S.active = true; S.t0 = Date.now(); S.m.lastActivity = S.t0;
   setEditable(true); editor.focus();
   log("task_start", { confidence: S.confidence, order_step: S.session.step, practice: !!S.task.practice });
   if (S.task.practice) {
@@ -1319,7 +1601,7 @@ function backToPractice() {
   notice("Back in the practice. Press “Continue to the real tasks” when you are ready.");
 }
 function tick() {
-  const left = TASK_SECONDS - (Date.now() - S.t0) / 1000;
+  const left = capFor(S.task) - (Date.now() - S.t0) / 1000;
   $("timer").textContent = fmtTime(Math.max(0, left));
   $("timer").classList.toggle("low", left < 60);
   if (left <= 0) finishTask("timeout");
@@ -1329,12 +1611,15 @@ function finishTask(outcome) {
   S.active = false; clearInterval(S.timerId); setEditable(false);
   const seconds = Math.round((Date.now() - S.t0) / 1000);
   S.lastOutcome = { outcome, seconds };
-  log("task_end", { outcome, seconds, runs: S.runs, hint_levels: S.hints.filter((h) => h.status === "done").map((h) => h.level), final_code: editor.getValue() });
+  const cap = capFor(S.task);
+  log("task_end", { outcome, seconds, runs: S.runs, hint_levels: S.hints.filter((h) => h.status === "done").map((h) => h.level), final_code: editor.getValue(),
+    difficulty: S.task.difficulty || null, cap_s: Number.isFinite(cap) ? cap : null, ...metricsSummary(Date.now()) });
   S.offer = null; S.silenced = false; S.deferUntil = 0;
+  const msg = { solved: `Solved in ${fmtTime(seconds)}.`, timeout: `Time is up (${capFor(S.task) / 60} minutes).`, ended: `Task ended after ${fmtTime(seconds)}.` }[outcome];
+  S.finished = true; S.endMsg = msg;
   syncDevice();
   if (outcome === "solved") sendDevice({ cmd: "blink", led: "green" });
   renderAll();
-  const msg = { solved: `Solved in ${fmtTime(seconds)}.`, timeout: "Time is up (10 minutes).", ended: `Task ended after ${fmtTime(seconds)}.` }[outcome];
   if (isStudy() && S.task.practice) {
     // Practice is not measured: no questionnaire; a clear hand-over to the measured tasks
     S.session.practiceSteps = { ...S.practiceSteps };
@@ -1342,9 +1627,9 @@ function finishTask(outcome) {
     openTransition();
   } else if (isStudy()) {
     $("postOutcome").textContent = msg;
-    openPost();
+    openPost(isBlockEnd(S.session.step));
   } else {
-    notice(msg + " Use 'Restart task' or pick another task.");
+    notice(msg + " What next? Use the buttons under Run tests.");
   }
 }
 // Questionnaire instruments. See docs/EVALUATION_PROTOCOL.md §3: each scale needs its source paper,
@@ -1356,7 +1641,7 @@ const AUT_SCALE = { id: "LCQ-6-adapted", validated: true, points: 7, reverse: []
   items: [
     "I feel that the AI tutor provides me choices and options.",
     "I feel understood by the AI tutor.",
-    "The AI tutor conveyed confidence in my ability to do well in this task.",
+    "The AI tutor conveyed confidence in my ability to do well in these tasks.",
     "The AI tutor encouraged me to ask questions.",
     "The AI tutor listens to how I would like to do things.",
     "The AI tutor tries to understand how I see things before suggesting a new way to do things.",
@@ -1377,7 +1662,23 @@ const SUS_ITEMS = [
 ];
 // SUS score 0-100: odd items (x - 1), even items (5 - x), sum x 2.5
 const susScore = (r) => r.reduce((a, x, i) => a + (i % 2 === 0 ? x - 1 : 5 - x), 0) * 2.5;
-const SCALE_IDS = { autonomy: AUT_SCALE.id, sus: "SUS (Brooke 1996)", tlx: "Raw TLX (Hart & Staveland 1988; Hart 2006)", version: "2026-11-19" };
+// Shown under each questionnaire heading (instructor: participants see where each scale comes from).
+// Links checked 1 Dec 2026: DOIs via Crossref; NASA form via NASA NTRS (humansystems.arc.nasa.gov did not respond).
+const SCALE_SOURCES = {
+  lcq: { cite: "Learning Climate Questionnaire, short form (Williams & Deci, 1996). Only the referent was changed (“instructor” → “AI tutor”), as the official form allows.",
+    links: [{ label: "official form", url: "https://selfdeterminationtheory.org/learning-climate-questionnaire/" },
+      { label: "Williams & Deci (1996)", url: "https://doi.org/10.1037/0022-3514.70.4.767" }] },
+  sus: { cite: "System Usability Scale (Brooke, 1996). Items unchanged.",
+    links: [{ label: "Brooke (1996)", url: "https://doi.org/10.1201/9781498710411-35" },
+      { label: "Bangor, Kortum & Miller (2008)", url: "https://doi.org/10.1080/10447310802205776" }] },
+  tlx: { cite: "NASA Task Load Index, raw version (Hart & Staveland, 1988; Hart, 2006). Items unchanged from the NASA paper-and-pencil form.",
+    links: [{ label: "NASA TLX form (NASA NTRS)", url: "https://ntrs.nasa.gov/citations/20000021488" },
+      { label: "Hart & Staveland (1988)", url: "https://doi.org/10.1016/S0166-4115(08)62386-9" },
+      { label: "Hart (2006)", url: "https://doi.org/10.1177/154193120605000909" }] },
+};
+const sourceHtml = (k) => "Source: " + esc(SCALE_SOURCES[k].cite) + " " +
+  SCALE_SOURCES[k].links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(" · ");
+const SCALE_IDS = { autonomy: AUT_SCALE.id, sus: "SUS (Brooke 1996)", tlx: "Raw TLX (Hart & Staveland 1988; Hart 2006)", version: "2026-12-01" };
 const TLX_ITEMS = [
   ["Mental demand", "How mentally demanding was the task?", "Very low", "Very high"],
   ["Physical demand", "How physically demanding was the task?", "Very low", "Very high"],
@@ -1386,10 +1687,17 @@ const TLX_ITEMS = [
   ["Effort", "How hard did you have to work to accomplish your level of performance?", "Very low", "Very high"],
   ["Frustration", "How insecure, discouraged, irritated, stressed, and annoyed were you?", "Very low", "Very high"],
 ];
-const post = { aut: [], sus: [], tlxTouched: [] };
-function openPost() {
+const post = { aut: [], sus: [], tlxTouched: [], full: false };
+// full = the last task of a block: explanation + LCQ-6 + SUS + TLX about the block's three tasks.
+// Otherwise only the explanation (H2 needs one per task). Week 8 p.14: questionnaires once per condition.
+function openPost(full) {
+  post.full = !!full;
   $("postExplain").value = "";
   $("postErr").textContent = "";
+  $("postTitle").textContent = full ? `After part ${S.session.plan[S.session.step].block} of 3` : "After the task";
+  ["postBlockIntro", "fsAut", "fsSus", "fsTlx"].forEach((id) => $(id).classList.toggle("hidden", !full));
+  $("btnPostSubmit").textContent = full ? "Submit and continue" : "Continue";
+  $("srcAut").innerHTML = sourceHtml("lcq"); $("srcSus").innerHTML = sourceHtml("sus"); $("srcTlx").innerHTML = sourceHtml("tlx");
   post.aut = AUT_ITEMS.map(() => null);
   post.tlxTouched = TLX_ITEMS.map(() => false);
   $("postAut").innerHTML = AUT_ITEMS.map((q, i) => `<div class="q" id="autq${i}"><div>${esc(q)}</div><div class="scale" id="aut${i}"></div></div>`).join("");
@@ -1414,27 +1722,91 @@ function submitPost() {
   const expl = $("postExplain").value.trim();
   $("postExplain").classList.toggle("missing", !expl);
   if (!expl) missing.push("the explanation (write \"I don't know\" if you are not sure)");
-  post.aut.forEach((v, i) => { $("autq" + i).classList.toggle("missing", v === null); });
-  if (post.aut.some((v) => v === null)) missing.push(`all ${AUT_ITEMS.length} questions about the AI tutor`);
-  post.sus.forEach((v, i) => { $("susq" + i).classList.toggle("missing", v === null); });
-  if (post.sus.some((v) => v === null)) missing.push("all ten usability questions");
-  post.tlxTouched.forEach((t, i) => { $("tlxq" + i).classList.toggle("missing", !t); });
-  if (post.tlxTouched.some((t) => !t)) missing.push("all six workload sliders (move each one, even if you keep it in the middle)");
+  if (post.full) {
+    post.aut.forEach((v, i) => { $("autq" + i).classList.toggle("missing", v === null); });
+    if (post.aut.some((v) => v === null)) missing.push(`all ${AUT_ITEMS.length} questions about the AI tutor`);
+    post.sus.forEach((v, i) => { $("susq" + i).classList.toggle("missing", v === null); });
+    if (post.sus.some((v) => v === null)) missing.push("all ten usability questions");
+    post.tlxTouched.forEach((t, i) => { $("tlxq" + i).classList.toggle("missing", !t); });
+    if (post.tlxTouched.some((t) => !t)) missing.push("all six workload sliders (move each one, even if you keep it in the middle)");
+  }
   if (missing.length) { $("postErr").textContent = "Please answer " + missing.join("; ") + "."; return; }
-  const tlx = {}; TLX_ITEMS.forEach(([n], i) => { tlx[n] = +$("tlx" + i).value; });
-  log("questionnaire", { explanation: expl, autonomy: post.aut, sus: post.sus, sus_score: susScore(post.sus), scales: SCALE_IDS, tlx_raw: tlx,
-    tlx_mean: Math.round(Object.values(tlx).reduce((a, b) => a + b, 0) / 6 * 10) / 10, outcome: S.lastOutcome });
+  log("explanation", { explanation: expl, outcome: S.lastOutcome });
+  if (post.full) {
+    const block = S.session.plan[S.session.step].block;
+    const tlx = {}; TLX_ITEMS.forEach(([n], i) => { tlx[n] = +$("tlx" + i).value; });
+    log("questionnaire", { block, tasks: blockTasks(block), autonomy: post.aut, sus: post.sus, sus_score: susScore(post.sus), scales: SCALE_IDS, tlx_raw: tlx,
+      tlx_mean: Math.round(Object.values(tlx).reduce((a, b) => a + b, 0) / 6 * 10) / 10 });
+  }
   $("dlgPost").close();
   advanceSession();
 }
 function advanceSession() {
+  const wasBlockEnd = isStudy() && isBlockEnd(S.session.step);
   S.session.step++;
-  if (S.session.step < S.session.plan.length) {
-    const p = S.session.plan[S.session.step]; prepareTask(p.task, p.cond);
-  } else {
-    log("session_end", {});
-    $("dlgDone").showModal();
+  if (S.session.step >= S.session.plan.length) { openDebrief(); return; }
+  if (wasBlockEnd) { openBreak(); return; }
+  const p = S.session.plan[S.session.step]; prepareTask(p.task, p.cond);
+}
+// Between blocks: a short break against fatigue (Week 8 p.43), and a neutral note that the help may change
+function openBreak() {
+  const done = S.session.plan[S.session.step - 1].block;
+  $("breakTitle").textContent = `Part ${done} of 3 finished`;
+  S.breakT0 = Date.now();
+  log("break_start", { after_block: done });
+  $("dlgBreak").showModal();
+}
+function endBreak() {
+  $("dlgBreak").close();
+  log("break_end", { seconds: Math.round((Date.now() - S.breakT0) / 1000) });
+  const p = S.session.plan[S.session.step]; prepareTask(p.task, p.cond);
+}
+// Debriefing (Week 8 p.9): one optional open question, then the session ends
+function openDebrief() { $("debriefText").value = ""; $("dlgDebrief").showModal(); }
+function finishDebrief() {
+  const text = $("debriefText").value.trim();
+  if (text) log("debrief", { text });
+  $("dlgDebrief").close();
+  log("session_end", {});
+  $("dlgDone").showModal();
+}
+// Background (Week 7 p.18 covariates, Week 8 p.12 demographics): descriptive only, never an outcome.
+// No names, student numbers, grades or gender (docs/QUESTIONNAIRES.md §B).
+const BG_ITEMS = [
+  { id: "courses", q: "Which programming courses have you completed?", type: "multi", options: ["IF100", "CS201", "CS204", "Other"] },
+  { id: "python_months", q: "How many months have you been programming in Python?", type: "number", min: 0, max: 240 },
+  { id: "ai_use", q: "How often do you use AI assistants (ChatGPT, Copilot, …) when your code does not work?", type: "single", options: ["never", "rarely", "sometimes", "often", "almost always"] },
+  { id: "age", q: "Your age in years (leave empty if you prefer not to say)", type: "number", min: 16, max: 99, optional: true },
+];
+function openBackground() {
+  $("bgErr").textContent = "";
+  $("bgItems").innerHTML = BG_ITEMS.map((b) => {
+    const input = b.type === "number"
+      ? `<input type="number" id="bg_${b.id}" min="${b.min}" max="${b.max}" style="width:110px">`
+      : b.options.map((o) => `<label style="margin-right:12px"><input type="${b.type === "multi" ? "checkbox" : "radio"}" name="bg_${b.id}" value="${esc(o)}"> ${esc(o)}</label>`).join("");
+    return `<div class="q" id="bgq_${b.id}"><div>${esc(b.q)}</div><div style="margin-top:4px">${input}</div></div>`;
+  }).join("");
+  $("dlgBackground").showModal();
+}
+function submitBackground() {
+  const out = {}, missing = [];
+  for (const b of BG_ITEMS) {
+    if (b.type === "number") {
+      const raw = $("bg_" + b.id).value.trim();
+      const v = raw === "" ? null : Number(raw);
+      if (v === null ? !b.optional : !(Number.isFinite(v) && v >= b.min && v <= b.max)) missing.push(b.id);
+      out[b.id] = v;
+    } else {
+      const picked = [...document.querySelectorAll(`input[name=bg_${b.id}]:checked`)].map((x) => x.value);
+      if (!picked.length && !b.optional) missing.push(b.id);
+      out[b.id] = b.type === "multi" ? picked : (picked[0] ?? null);
+    }
   }
+  BG_ITEMS.forEach((b) => $("bgq_" + b.id).classList.toggle("missing", missing.includes(b.id)));
+  if (missing.length) { $("bgErr").textContent = "Please answer the highlighted questions (a number in the allowed range where a number is asked)."; return; }
+  log("background", out);
+  $("dlgBackground").close();
+  S.session.step = 0; prepareTask(S.session.plan[0].task, S.session.plan[0].cond);
 }
 function stepInfo() {
   const real = S.session.plan.filter((p) => !p.practice);
@@ -1443,30 +1815,72 @@ function stepInfo() {
 }
 
 /* ============================== session ============================== */
+// Practice, then 3 blocks. Block b: task set SETS[b] (easy -> medium -> hard), condition ORDERS[...][b].
 function planFor(pid) {
   const n = parseInt(String(pid).replace(/\D/g, ""), 10) || 1;
   const order = ORDERS[(n - 1) % ORDERS.length];
-  return [{ task: "T0", cond: "P", practice: true }, ...STUDY_TASKS.map((task, i) => ({ task, cond: order[i] }))];
+  const plan = [{ task: "T0", cond: "P", practice: true }];
+  SETS.forEach((set, b) => set.forEach((task) => plan.push({ task, cond: order[b], block: b + 1 })));
+  return plan;
 }
+function isBlockEnd(step) {
+  const p = S.session.plan[step], next = S.session.plan[step + 1];
+  return !!p && !p.practice && (!next || next.block !== p.block);
+}
+const blockTasks = (block) => S.session.plan.filter((p) => p.block === block).map((p) => p.task);
 function renderPlanPreview() {
   const mode = document.querySelector('input[name=mode]:checked').value;
   const pid = $("inPid").value.trim() || "P01";
   $("planPreview").innerHTML = mode === "study"
-    ? "Researcher view, do not show to the participant.<br>Plan: " + planFor(pid).map((p, i) => p.practice ? "0) practice" : `${i}) ${p.task} · ${p.cond} ${CONDS[p.cond].name}`).join("&nbsp;&nbsp; ")
+    ? "Researcher view, do not show to the participant.<br>Plan: " + planFor(pid).map((p, i) => p.practice ? "0) practice" : `${i}) B${p.block} ${p.task} (${taskById(p.task).difficulty}) · ${p.cond} ${CONDS[p.cond].name}`).join("<br>")
     : "Free demo: choose any task and condition from the top bar. No questionnaires.";
 }
+// The status line in the "New session" dialog: why a study cannot start, or which hints will be used
 function renderSessLLM() {
   const el = $("sessLLM"); if (!el) return;
-  el.innerHTML = S.llmOk ? `<span style="color:var(--green)">LLM ready: ${esc(S.settings.model)}</span>`
-    : `<span style="color:var(--red)">LLM not reachable at ${esc(S.settings.endpoint)}. Start Ollama or open settings.</span>`;
+  const col = (c, t) => `<span style="color:var(--${c})">${t}</span>`;
+  const studyPicked = !!document.querySelector("input[name=mode][value=study]:checked");
+  const blocked = studyPicked ? studyBlocker() : null;
+  if (blocked) { el.innerHTML = col("red", `A study session will not start: ${esc(blocked)}`); return; }
+  if (useFrozen()) {
+    if (!S.ladders) { el.innerHTML = col("red", `Frozen hints not loaded (${esc(S.laddersErr || "loading…")}). Measured tasks cannot give help.`); return; }
+    const draft = draftLadders();
+    el.innerHTML = draft.length
+      ? col("amber", `Hints: frozen ladders ${esc(S.ladders.version)}, but ${draft.join(", ")} not reviewed yet (review.frozen = false). Fine for pilots, not for real sessions.`)
+      : col("green", `Hints: frozen ladders ${esc(S.ladders.version)}, reviewed. No LLM needed.`);
+    return;
+  }
+  el.innerHTML = (S.llmOk ? col("green", `LLM ready: ${esc(S.settings.model)}.`)
+    : col("red", `LLM not reachable at ${esc(S.settings.endpoint)}. Start Ollama or open settings.`))
+    + " " + col("amber", "Live hints: free demo only.");
+}
+// A study session must never run on live hints or with a hole in a ladder: every participant in a condition
+// has to read the same text. Returns the reason the session cannot start, or null.
+function studyBlocker() {
+  if (!useFrozen()) return "Study sessions must use frozen hints. Open settings and set Hint source to Frozen ladders.";
+  if (!S.ladders) return `Frozen hints are not loaded (${S.laddersErr || "still loading"}). Study sessions cannot start without them.`;
+  const missing = STUDY_TASKS.flatMap((t) => [1, 2, 3, 4].filter((l) => !frozenHint(t, l)).map((l) => `${t} L${l}`));
+  return missing.length ? `Frozen hints missing for ${missing.join(", ")}. Fix demo/hints/ladders.json before a study session.` : null;
 }
 async function startSession() {
   const pid = ($("inPid").value.trim() || "P01").replace(/[^A-Za-z0-9_-]/g, "");
   const mode = document.querySelector('input[name=mode]:checked').value;
+  if (mode === "study") {   // guard: wait for ladders.json, then refuse to start on live or incomplete hints
+    await S.laddersLoad;
+    const blocked = studyBlocker();
+    if (blocked) {
+      $("sessLLM").innerHTML = `<span style="color:var(--red)"><b>Cannot start the study session.</b> ${esc(blocked)}</span>`;
+      log("session_blocked", { pid, reason: blocked });
+      return;
+    }
+  }
   S.session = { pid, mode, plan: mode === "study" ? planFor(pid) : [], step: 0 };
   $("dlgSession").close();
-  await S.llmCheck; // log the model that will actually be used, not an empty one
-  log("session_start", { plan: S.session.plan, model: S.settings.model, api: S.settings.apiType, llm_ok: S.llmOk });
+  // Record the hint setup in the log, so the analysis can prove which hints every session used
+  await Promise.all([S.llmCheck, S.laddersLoad]); // log what will actually be used, not an empty value
+  log("session_start", { plan: S.session.plan, hint_source: useFrozen() ? "frozen" : "live", ladders: S.ladders ? S.ladders.version : null,
+    ladders_unreviewed: draftLadders(), model: S.settings.model, api: S.settings.apiType, llm_ok: S.llmOk, lang: S.settings.lang });
+  renderHintSource();
   $("demoPick").classList.toggle("hidden", mode !== "demo");
   if (mode === "study") $("dlgWelcome").showModal();
   else prepareTask($("selTask").value, $("selCond").value);
@@ -1536,7 +1950,9 @@ function renderOffer() {
 }
 function hintHtml(h) {
   const label = hintLabel(h);
-  const meta = h.status === "streaming" ? "writing…" : (h.ms && !isStudy() ? (h.ms / 1000).toFixed(1) + " s" : "");
+  const meta = h.status === "streaming" ? "writing…"
+    : h.source === "fallback" ? "pre-written (LLM offline)"
+    : (h.ms && !isStudy() ? (h.ms / 1000).toFixed(1) + " s" : "");
   let body;
   if (h.error) body = `<div class="err">Help is not available right now. Please tell the researcher.</div><details><summary>Technical details (for the researcher)</summary><code>${esc(h.error)}</code></details>`;
   else if (!h.text && h.thinking) body = '<div class="thinking">Thinking</div>';
@@ -1619,7 +2035,7 @@ function renderPolicy() {
   el.classList.remove("hidden");
   const blocked = offersBlocked();
   const defer = Date.now() < S.deferUntil ? ` ${Math.ceil((S.deferUntil - Date.now()) / 1000)}s` : "";
-  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · failed edits ${S.attemptsSinceHelp}/${STUCK_ATTEMPTS} · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
+  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · failed edits ${S.attemptsSinceHelp}/${highConfidence() ? STUCK_ATTEMPTS : FAILED_ATTEMPTS} · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
 }
 function renderResults(r, passed, total) {
   let h = "";
@@ -1637,17 +2053,20 @@ function renderResults(r, passed, total) {
   const doneBtn = $("btnResultsPracticeDone");
   if (doneBtn) doneBtn.onclick = () => { if (S.active) finishTask("solved"); };
 }
+const practiceDoneLabel = () => (isStudy() ? "Continue to the real tasks →" : "Finish the practice");
 function renderGuide() {
   const g = $("guide");
-  if (!S.task) { g.classList.add("hidden"); return; }
+  if (!S.task) { g.innerHTML = ""; g.classList.add("hidden"); return; }
   if (S.task.practice) {
     const done = S.practiceSteps;
+    // active: enabled once solved. Free demo after the practice ended: disabled (nothing left to finish).
+    const doneOff = S.active ? !done.solved : (!isStudy() && S.finished);
     const styles = `<span class="stylebtns">${PRACTICE_STYLES.map(([c, l]) =>
       `<button type="button" class="${S.cond === c ? "sel" : ""}" data-style="${c}" ${S.generating || !S.active ? "disabled" : ""}>${l}${done["style_" + c] ? " ✓" : ""}</button>`).join("")}</span>`;
     g.innerHTML = `<div class="practice"><span class="tag">PRACTICE · NOT MEASURED</span>
       <div class="gtext"><b>Try each step. They tick when you do them.</b>
-        <ol>${PRACTICE_STEPS.map(([k, t]) => `<li class="${done[k] ? "done" : ""}">${t.replace("{STYLES}", styles)}</li>`).join("")}</ol></div>
-      ${isStudy() ? `<button id="btnPracticeDone" class="primary ${done.solved && S.active ? "ready-cta" : ""}" ${done.solved || !S.active ? "" : "disabled"}>Continue to the real tasks →</button>` : ""}</div>`;
+        <ol>${PRACTICE_STEPS.map(([k, t]) => `<li class="${done[k] ? "done" : ""}">${t.replace("{STYLES}", styles).replace("{DONE}", practiceDoneLabel())}</li>`).join("")}</ol></div>
+      <button id="btnPracticeDone" class="primary ${done.solved && S.active ? "ready-cta" : ""}" ${doneOff ? "disabled" : ""}>${practiceDoneLabel()}</button></div>`;
     const b = $("btnPracticeDone");
     if (b) b.onclick = () => { if (S.active) finishTask("solved"); };
     g.querySelectorAll("[data-style]").forEach((btn) => { btn.onclick = () => setPracticeStyle(btn.dataset.style); });
@@ -1657,13 +2076,25 @@ function renderGuide() {
   if (isStudy()) {
     const si = stepInfo();
     g.innerHTML = `<div class="measured"><span class="tag">TASK ${si.n} OF ${si.total} · MEASURED</span>
-      <span class="gtext muted">Up to 10 minutes. It is fine not to finish. Use the AI help as much or as little as you like.</span></div>`;
+      <span class="gtext muted">Up to ${capFor(S.task) / 60} minutes. It is fine not to finish. Use the AI help as much or as little as you like.</span></div>`;
     g.classList.remove("hidden");
     return;
   }
+  g.innerHTML = "";
   g.classList.add("hidden");
 }
-function renderAll() { renderHeader(); renderGuide(); renderLadder(); renderOffer(); renderHints(); renderControls(); renderPolicy(); }
+// Free demo: after a task ends, say clearly what can happen next, right under Run tests (a header button is easy to miss)
+function renderEndBox() {
+  const el = $("endBox");
+  if (isStudy() || !S.finished) { el.innerHTML = ""; el.classList.add("hidden"); return; }
+  el.innerHTML = `<span class="gtext"><b>${esc(S.endMsg)}</b> Next: restart it, pick another task at the top, or start a new session (e.g. a Study session).</span>
+    <button id="btnEndRestart" type="button">Restart this task</button>
+    <button id="btnEndNew" type="button" class="primary">New session</button>`;
+  $("btnEndRestart").onclick = () => prepareTask(S.task.id, S.cond);
+  $("btnEndNew").onclick = openNewSession;
+  el.classList.remove("hidden");
+}
+function renderAll() { renderHeader(); renderGuide(); renderEndBox(); renderLadder(); renderOffer(); renderHints(); renderControls(); renderPolicy(); }
 setInterval(() => { if (S.active && isLadder() && Date.now() < S.deferUntil + 1500) { renderPolicy(); renderControls(); } }, 1000);
 
 /* ============================== settings dialog ============================== */
@@ -1673,6 +2104,12 @@ function fillModelSelect(models, current) {
 }
 function openSettings() {
   const st = S.settings;
+  // Hints fieldset: the source switch and what ladders.json contains
+  $("stSource").value = st.hintSource;
+  const draft = draftLadders();
+  $("laddersInfo").textContent = S.ladders
+    ? `Loaded ${LADDERS_URL} · version ${S.ladders.version} · tasks ${Object.keys(S.ladders.tasks).join(", ")}` + (draft.length ? ` · not reviewed yet: ${draft.join(", ")}` : " · all study tasks reviewed")
+    : `Not loaded: ${S.laddersErr || "loading…"}`;
   $("stApi").value = st.apiType; $("stEndpoint").value = st.endpoint; $("stKey").value = st.apiKey;
   $("stReason").value = st.reasoning; $("stTemp").value = st.temperature; $("stLang").value = st.lang;
   $("stRelay").value = st.relay; $("stPolicy").checked = st.showPolicy; $("stDevice").checked = st.deviceFirst;
@@ -1683,7 +2120,7 @@ function openSettings() {
   $("dlgSettings").showModal();
 }
 function readSettingsForm() {
-  return { apiType: $("stApi").value, endpoint: $("stEndpoint").value.trim() || DEFAULTS.endpoint, model: $("stModel").value,
+  return { hintSource: $("stSource").value, apiType: $("stApi").value, endpoint: $("stEndpoint").value.trim() || DEFAULTS.endpoint, model: $("stModel").value,
     apiKey: $("stKey").value, reasoning: $("stReason").value, temperature: parseFloat($("stTemp").value) || 0,
     lang: $("stLang").value, relay: $("stRelay").value.trim() || defaultRelay(), showPolicy: $("stPolicy").checked, deviceFirst: $("stDevice").checked };
 }
@@ -1705,16 +2142,20 @@ async function testGeneration() {
   S.settings = old;
 }
 async function saveSettings() {
-  const prevRelay = S.settings.relay;
+  const prevRelay = S.settings.relay, prevSource = S.settings.hintSource;
   S.settings = { ...S.settings, ...readSettingsForm() }; S.noThink = false;
   store.set("cdt_settings", S.settings);
   $("dlgSettings").close();
+  if (S.settings.hintSource !== prevSource) log("settings_hint_source", { from: prevSource, to: S.settings.hintSource });   // switching source is logged
   if (S.settings.relay !== prevRelay) connectRelay();
+  renderHintSource();
   await checkLLM();
   renderPolicy(); renderControls();
 }
 
 /* ============================== wiring ============================== */
+editor.on("change", (cm, change) => trackEdit(change, Date.now()));
+$("hints").addEventListener("copy", () => trackCopyFromHelp(String(document.getSelection() || "").length));
 TASKS.forEach((t) => { const o = document.createElement("option"); o.value = t.id; o.textContent = `${t.id} · ${t.title}`; $("selTask").appendChild(o); });
 $("btnRun").onclick = runCode;
 $("btnResetCode").onclick = resetCode;
@@ -1735,7 +2176,11 @@ $("btnClearLog").onclick = () => { if (confirm("Delete all log records stored in
 document.querySelectorAll(".exportJson").forEach((b) => (b.onclick = exportJson));
 document.querySelectorAll(".exportCsv").forEach((b) => (b.onclick = exportCsv));
 $("btnPreStart").onclick = startTask;
-$("btnWelcomeGo").onclick = () => { $("dlgWelcome").close(); S.session.step = 0; prepareTask(S.session.plan[0].task, S.session.plan[0].cond); };
+$("btnWelcomeGo").onclick = () => { $("dlgWelcome").close(); openBackground(); };
+$("btnBgGo").onclick = submitBackground;
+$("btnBgBack").onclick = () => { $("dlgBackground").close(); $("dlgWelcome").showModal(); };
+$("btnBreakGo").onclick = endBreak;
+$("btnDebriefGo").onclick = finishDebrief;
 $("btnWelcomeBack").onclick = backFromWelcome;
 $("xWelcome").onclick = backFromWelcome;
 $("btnTransGo").onclick = transReady;
@@ -1746,13 +2191,20 @@ $("xPre").onclick = backFromPreTask;
 $("btnPostSubmit").onclick = submitPost;
 $("btnSessStart").onclick = startSession;
 $("btnNewSession").onclick = () => { $("dlgDone").close(); renderPlanPreview(); $("dlgSession").showModal(); };
+// Free demo had no way back to the start dialog except reloading the page (e.g. to begin a Study session)
+function openNewSession() {
+  if (S.active) { if (!confirm("End this task and go back to the start dialog?")) return; finishTask("ended"); }
+  renderPlanPreview(); $("dlgSession").showModal();
+}
+$("btnDemoSession").onclick = openNewSession;
 $("inPid").oninput = renderPlanPreview;
-document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = renderPlanPreview));
+document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { renderPlanPreview(); renderSessLLM(); }));
 $("btnRestart").onclick = () => { if (S.active) finishTask("ended"); prepareTask($("selTask").value, $("selCond").value); };
 $("selTask").onchange = $("selCond").onchange = () => { if (S.active) finishTask("ended"); prepareTask($("selTask").value, $("selCond").value); };
 // Esc = the dialog's Back action where one exists; otherwise Esc does nothing (no accidental skips)
-const ESC_BACK = { dlgWelcome: backFromWelcome, dlgTransition: backToPractice, dlgTask: () => { if (preBackTarget()) backFromPreTask(); } };
-["dlgTask", "dlgPost", "dlgSession", "dlgWelcome", "dlgTransition"].forEach((id) => $(id).addEventListener("cancel", (e) => {
+const ESC_BACK = { dlgWelcome: backFromWelcome, dlgTransition: backToPractice, dlgTask: () => { if (preBackTarget()) backFromPreTask(); },
+  dlgBackground: () => { $("dlgBackground").close(); $("dlgWelcome").showModal(); } };
+["dlgTask", "dlgPost", "dlgSession", "dlgWelcome", "dlgTransition", "dlgBackground", "dlgBreak", "dlgDebrief"].forEach((id) => $(id).addEventListener("cancel", (e) => {
   e.preventDefault();
   if (ESC_BACK[id]) ESC_BACK[id]();
 }));
@@ -1764,6 +2216,7 @@ document.addEventListener("keydown", (e) => {
 
 startWorker();
 connectRelay();
+S.laddersLoad = loadLadders();   // a promise: startSession() waits for it before checking a study
 checkLLM();
 renderPlanPreview();
 renderAll();
