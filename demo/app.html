@@ -1163,6 +1163,7 @@ function syncDevice() {
 const deferMs = () => (S.device && S.device.cfg && S.device.cfg.defer_s ? S.device.cfg.defer_s * 1000 : DEFER_MS);
 function onDeviceMessage(m) {
   if (m.event === "hello") {
+    S.helloAt = Date.now();          // see setConfidenceFromDevice: the dial's resting position follows a boot
     S.device = { fw: m.fw, cfg: m.cfg };
     log("device_hello", { fw: m.fw, cfg: m.cfg, silenced: m.silenced, defer_left_s: m.defer_left_s });
     if (typeof m.silenced === "boolean" && S.active && isLadder()) {
@@ -1233,9 +1234,17 @@ async function pingTest(n = 20) {
   out.textContent = `${res.received}/${n} answered · median ${res.median_ms} ms · 95th pct ${res.p95_ms} ms · max ${res.max_ms} ms (round trip)`;
 }
 // Physical confidence control (potentiometer on the ESP32): {"event":"confidence","value":1..5}
+// A dial reading right after "hello" is the dial's RESTING position, not a choice: in serial mode the firmware
+// sends it ~0.6 s after a (re)boot, and opening the serial port can reset the ESP32. It is logged but must
+// not answer the pre-task question or change the confidence that drives the offer policy.
+const DIAL_SETTLE_MS = 1500;
 function setConfidenceFromDevice(value) {
   const v = Math.max(1, Math.min(5, parseInt(value, 10) || 0));
   if (!v) return;
+  if (S.helloAt && Date.now() - S.helloAt < DIAL_SETTLE_MS) {
+    log("device_dial_on_connect", { value: v });
+    return;
+  }
   if ($("dlgTask").open) {           // before the task: answer the start question
     const btn = $("preConf").children[v - 1];
     if (btn) btn.click();
