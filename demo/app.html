@@ -632,9 +632,14 @@ const CONDS = {
 // HE-9 (E3, 30 Nov): runs with unchanged code do not count toward offers (Run-spamming could escalate help),
 // and after this many failed *edited* attempts an offer comes even at confidence 4–5 (self-report vs behaviour).
 const STUCK_ATTEMPTS = 6;
+// 3 Dec walkthrough: at confidence 1–3 the only escalation rule was "same result 3 runs", and edited runs
+// almost always change the result, so after the first help no further offer came. Now this many failed
+// *edited* attempts at the current level offer the next level at confidence 1–3 (lower than STUCK_ATTEMPTS).
+const FAILED_ATTEMPTS = 3;
 const OFFER_REASONS = {
   low_confidence_first_fail: "Your first run did not pass and you said you were not very confident.",
   same_result_3_runs: "You got the same test result 3 runs in a row.",
+  failed_attempts: `Your last ${FAILED_ATTEMPTS} changed attempts still fail.`,
   stuck_despite_confidence: `You rated your confidence 4–5, but your last ${STUCK_ATTEMPTS} changed attempts still fail.`,
   practice_demo: "Practice: this offer shows you how offers look and feel.",
 };
@@ -1318,13 +1323,15 @@ function policyAfterRun(r, passed, total, code) {
       if (S.offer) return;
     }
   }
-  if (S.confidence !== null && S.confidence >= 4 && S.attemptsSinceHelp >= STUCK_ATTEMPTS && S.level < 4 && !S.offer) {
+  const high = highConfidence();
+  if (S.attemptsSinceHelp >= (high ? STUCK_ATTEMPTS : FAILED_ATTEMPTS) && S.level < 4 && !S.offer) {
     const next = S.level + 1;
     if (next === 4 && S.runsSinceL3 < 1) return;
     S.attemptsSinceHelp = 0;
-    offer(next, "stuck_despite_confidence", true);
+    offer(next, high ? "stuck_despite_confidence" : "failed_attempts", high);
   }
 }
+function highConfidence() { return S.confidence !== null && S.confidence >= 4; }
 
 /* ============================== behavioural metrics (docs/APP_METRICS_PLAN.md, M1–M5) ============================== */
 // Logged per task in task_end. Only counts are kept, never what the participant types (the code itself is in
@@ -2028,7 +2035,7 @@ function renderPolicy() {
   el.classList.remove("hidden");
   const blocked = offersBlocked();
   const defer = Date.now() < S.deferUntil ? ` ${Math.ceil((S.deferUntil - Date.now()) / 1000)}s` : "";
-  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · failed edits ${S.attemptsSinceHelp}/${STUCK_ATTEMPTS} · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
+  el.textContent = `policy · level L${S.level} · confidence ${S.confidence ?? "–"} · runs ${S.runs} · same-result streak ${S.streak}/3 · failed edits ${S.attemptsSinceHelp}/${highConfidence() ? STUCK_ATTEMPTS : FAILED_ATTEMPTS} · runs since L3 ${S.runsSinceL3} · offers ${blocked ? blocked + defer : "on"}`;
 }
 function renderResults(r, passed, total) {
   let h = "";
