@@ -4,6 +4,7 @@
 // Drives: session -> welcome -> background -> practice -> 9 tasks (3 blocks, breaks) -> debrief -> done,
 // and checks dialogs, caps, source links and the logged records (task_end metrics, explanations, questionnaires).
 import { spawn } from "node:child_process";
+import net from "node:net";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +17,9 @@ const exe = [process.env.BROWSER, "C:/Program Files (x86)/Microsoft/Edge/Applica
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter(Boolean).find((b) => fs.existsSync(b));
 if (!exe) { console.error("No Edge/Chrome found; set BROWSER."); process.exit(2); }
 
-const PORT = 9333;
+// A free port each run: with a fixed port, a browser left over from an earlier run would answer instead,
+// and its stored log from that run would be counted again.
+const PORT = await new Promise((r) => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "cdt-smoke-"));
 const proc = spawn(exe, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -147,8 +150,16 @@ try {
   failures.push("crashed: " + e.message);
 } finally {
   ws.close();
+  // Ask the browser itself to quit: Edge on Windows relaunches into a new process, so proc.kill() alone
+  // left it running (and still holding its port and stored log) after every run
+  try {
+    const v = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json();
+    const bws = new WebSocket(v.webSocketDebuggerUrl);
+    await new Promise((r) => bws.addEventListener("open", r, { once: true }));
+    bws.send(JSON.stringify({ id: 1, method: "Browser.close" }));
+  } catch { /* already gone */ }
   proc.kill();
-  await sleep(500);
+  await sleep(1000);
   try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* browser may still hold files */ }
 }
 errors.forEach((e) => failures.push("page exception: " + e));
