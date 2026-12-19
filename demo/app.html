@@ -156,6 +156,7 @@
   .empty { color: var(--muted); font-size: 15.5px; padding: 8px 0; }
 
   dialog { border: none; border-radius: 14px; padding: 0; width: min(700px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--text); background: var(--panel); }
+  body.checking main { visibility: hidden; }  /* code question: the fixed code and the help must not be readable behind it */
   dialog::backdrop { background: rgba(20,28,38,.55); }
   .dlg { padding: 22px 24px; max-height: 88vh; overflow-y: auto; }
   .dlg h3 { margin: 0 0 8px; font-size: 22px; }
@@ -239,7 +240,8 @@
   <div class="dlg">
     <h3>Start a session</h3>
     <p class="muted" style="margin-top:0">Use an anonymous participant ID only (for example P07). No names or student numbers.</p>
-    <div class="row"><label for="inPid">Participant ID</label><input id="inPid" value="P01" maxlength="12"></div>
+    <div class="row"><label for="inPid">Participant ID</label><input id="inPid" value="" maxlength="12" autocomplete="off" placeholder="e.g. P07"></div>
+    <div id="pidErr" role="alert" style="color:var(--red)"></div>
     <div class="row"><label>Mode</label>
       <span>
         <label><input type="radio" name="mode" value="study" checked> Study (9 tasks in 3 blocks, counterbalanced)</label><br>
@@ -266,7 +268,7 @@
       <ol style="margin:4px 0 0;padding-left:20px;display:grid;gap:5px">
         <li><b>Practice</b> (~4 minutes, <b>not measured</b>): a yellow checklist guides you through the screen, the physical buttons, and the help styles step by step.</li>
         <li><b>9 short Python debugging tasks in 3 parts</b> (each part: an easier, a medium and a harder task, with 5, 7 and 10 minutes at most). Before each task, you read the goal and rate your confidence <b>1–5</b> (turn the physical dial or click 1–5), then fix the bug and run the tests.</li>
-        <li>After each task: explain the bug in a sentence or two. After each part: a <b>questionnaire</b> (~3 minutes) and a short break.</li>
+        <li>After each task: explain the bug in a sentence or two and answer one short question about the code. After each part: a <b>questionnaire</b> (~3 minutes) and a short break.</li>
       </ol>
     </fieldset>
     <fieldset>
@@ -283,7 +285,7 @@
       </div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">No device? The keys Alt+1 (Request), Alt+2 (Defer), Alt+3 (Silence) do the same.</p>
     </fieldset>
-    <p class="muted" style="font-size:14px">Recorded under an anonymous ID: your code at each run, your button presses, and <b>counts</b> of typing, deleting, copying and pasting (never what you type). You can stop at any time without giving a reason.</p>
+    <p class="muted" style="font-size:14px">Recorded under an anonymous ID: your code at each run, your answers, your button presses and clicks, the text you copy and paste, the time you spend in other windows, and <b>counts</b> of typing and deleting. No audio, video or screen recording. During the tasks, the help is written live by an AI model on this computer; the team has not checked it beforehand. You can stop at any time without giving a reason.</p>
     <div class="actions"><button id="btnWelcomeBack" class="back">Back</button><button id="btnWelcomeGo" class="primary">Continue</button></div>
   </div>
 </dialog>
@@ -309,7 +311,7 @@
     <ul style="padding-left:20px;display:grid;gap:4px">
       <li>Each task has a time limit of <b>5, 7 or 10 minutes</b>; the timer shows how much is left. It is fine not to finish.</li>
       <li>The AI help may work <b>differently</b> in each part. Use it as much or as little as you like.</li>
-      <li>After each task you explain the bug in a sentence or two. After each part you answer a questionnaire and can take a short break.</li>
+      <li>After each task you explain the bug in a sentence or two and answer one short question about the code. After each part you answer a questionnaire and can take a short break.</li>
     </ul>
     <div class="actions"><button id="btnTransBack" class="back">Back to the practice</button><button id="btnTransGo" class="primary">I am ready for task 1</button></div>
   </div>
@@ -338,11 +340,25 @@
 </dialog>
 
 <!-- Post-task questionnaire -->
+<!-- Code question (study mode): after the explanation, before the questionnaires; scored by the app -->
+<dialog id="dlgCheck">
+  <div class="dlg">
+    <h3>One question about the code</h3>
+    <p style="margin-top:0">This is the <b>original code</b>, before you changed anything:</p>
+    <pre class="stdout" id="checkCode" style="max-height:none"></pre>
+    <p>What does <b>this original code</b> return for <code id="checkCall"></code> ?</p>
+    <div id="checkOpts" style="display:grid;gap:8px"></div>
+    <p class="muted" style="font-size:13.5px">Please think it through yourself, without running the code or using another tool.</p>
+    <div id="checkErr" role="alert"></div>
+    <div class="actions"><button id="btnCheckSubmit" class="primary">Continue</button></div>
+  </div>
+</dialog>
+
 <dialog id="dlgPost">
   <div class="dlg">
     <h3 id="postTitle">After the task</h3>
     <p id="postOutcome" class="muted" style="margin-top:0"></p>
-    <fieldset>
+    <fieldset id="fsExplain">
       <legend>Explain the bug</legend>
       <div>In your own words: what was wrong in the code, and why did it give the wrong result?</div>
       <textarea id="postExplain" rows="3" style="width:100%;margin-top:6px"></textarea>
@@ -462,6 +478,8 @@ const TASKS = [
   //   medium = an edge case or a discarded value that needs tracing        (cap 7 min)
   //   hard   = a Python semantics surprise: mutation while iterating, aliasing, nested break (cap 10 min)
   // The labels are checked in the pilot (solve rate easy > medium > hard). Reference fixes: tests/test_tasks.py.
+  // check = the code question after the task (H2): what does the ORIGINAL code return for a new call? answer = index of
+  // that buggy result; the result the code was meant to give is one of the other options. Keys are verified in tests/test_tasks.py.
   { id: "T0", title: "Practice: initials", practice: true,
     desc: "initials(full_name) should return the first letter of every name in capitals, each followed by a dot. Example: initials(\"ada lovelace\") returns \"A.L.\"",
     code: [
@@ -495,6 +513,7 @@ const TASKS = [
       "            current = 1",
       "    return best",
     ].join("\n") + "\n",
+    check: { call: "longest_rise([2, 5, 1, 3, 6, 8])", options: ["1", "2", "6", "4"], answer: 1 },
     tests: [{ call: "longest_rise([1, 2, 9, 4, 5])", expected: "3" }, { call: "longest_rise([5, 1, 2, 3])", expected: "3" }, { call: "longest_rise([4, 6, 8, 10])", expected: "4" }, { call: "longest_rise([])", expected: "0" }],
     // Free demo only: shown when the LLM is offline or fails (never in study mode, see generateHint)
     fallback: {
@@ -520,6 +539,7 @@ const TASKS = [
       "            best = word",
       "    return best",
     ].join("\n") + "\n",
+    check: { call: "most_common_word(\"Go! stop go. stop GO?\")", options: ["'go'", "'go!'", "'stop'", "None"], answer: 2 },
     tests: [{ call: "most_common_word(\"a b a\")", expected: "\"a\"" }, { call: "most_common_word(\"Yes! yes, YES no no\")", expected: "\"yes\"" }, { call: "most_common_word(\"Hello, world. Hello!\")", expected: "\"hello\"" }] },
   { id: "T3", title: "Average of valid scores", difficulty: "hard",
     desc: "clean_average(scores) should return the average of the valid scores. A valid score is between 0 and 100; all other scores are ignored. If no score is valid, return 0.",
@@ -532,6 +552,7 @@ const TASKS = [
       "        return 0",
       "    return sum(scores) / len(scores)",
     ].join("\n") + "\n",
+    check: { call: "clean_average([120, 130, 60, 80])", options: ["90.0", "97.5", "70.0", "0"], answer: 0 },
     tests: [{ call: "clean_average([80, -5, 90])", expected: "85.0" }, { call: "clean_average([70, 150, 200, 90])", expected: "80.0" }, { call: "clean_average([-1, -2])", expected: "0" }] },
   { id: "T4", title: "Second largest", difficulty: "medium",
     desc: "second_largest(nums) should return the second largest different value in the list. Example: second_largest([5, 5, 3]) returns 3, because 5 only counts once.",
@@ -547,6 +568,7 @@ const TASKS = [
       "            second = n",
       "    return second",
     ].join("\n") + "\n",
+    check: { call: "second_largest([4, 8, 8, 6])", options: ["4", "6", "None", "8"], answer: 3 },
     tests: [{ call: "second_largest([3, 9, 5])", expected: "5" }, { call: "second_largest([5, 5, 3])", expected: "3" }, { call: "second_largest([1, 4, 4, 2])", expected: "2" }] },
   { id: "T5", title: "Passing grades", difficulty: "easy",
     desc: "count_passing(grades) should return how many grades pass. A grade passes if it is 50 or higher. Example: count_passing([30, 80, 95]) returns 2.",
@@ -558,6 +580,7 @@ const TASKS = [
       "            count += 1",
       "    return count",
     ].join("\n") + "\n",
+    check: { call: "count_passing([50, 60, 50, 70])", options: ["4", "3", "2", "0"], answer: 2 },
     tests: [{ call: "count_passing([40, 75, 90])", expected: "2" }, { call: "count_passing([50, 49, 100])", expected: "2" }, { call: "count_passing([])", expected: "0" }, { call: "count_passing([50, 50])", expected: "2" }] },
   { id: "T6", title: "Sum up to n", difficulty: "easy",
     desc: "sum_to(n) should return the sum of all whole numbers from 1 to n, including n. Example: sum_to(4) returns 1 + 2 + 3 + 4 = 10. sum_to(0) returns 0.",
@@ -568,6 +591,7 @@ const TASKS = [
       "        answer += i",
       "    return answer",
     ].join("\n") + "\n",
+    check: { call: "sum_to(6)", options: ["20", "21", "10", "15"], answer: 3 },
     tests: [{ call: "sum_to(4)", expected: "10" }, { call: "sum_to(1)", expected: "1" }, { call: "sum_to(0)", expected: "0" }, { call: "sum_to(10)", expected: "55" }] },
   { id: "T7", title: "Count the vowels", difficulty: "easy",
     desc: "count_vowels(text) should return how many vowels (a, e, i, o, u) are in the text. Upper-case and lower-case vowels both count. Example: count_vowels(\"banana\") returns 3.",
@@ -579,6 +603,7 @@ const TASKS = [
       "            count += 1",
       "    return count",
     ].join("\n") + "\n",
+    check: { call: "count_vowels(\"Olive OIL\")", options: ["2", "3", "5", "0"], answer: 0 },
     tests: [{ call: "count_vowels(\"banana\")", expected: "3" }, { call: "count_vowels(\"Apple\")", expected: "2" }, { call: "count_vowels(\"SKY\")", expected: "0" }, { call: "count_vowels(\"EDUCATION\")", expected: "5" }] },
   { id: "T8", title: "Identity grid", difficulty: "hard",
     desc: "identity(n) should return an n × n grid as a list of n rows. Each row is a list of n numbers: 1 where the row number equals the column number, 0 everywhere else. Example: identity(2) returns [[1, 0], [0, 1]].",
@@ -592,6 +617,7 @@ const TASKS = [
       "        matrix[i][i] = 1",
       "    return matrix",
     ].join("\n") + "\n",
+    check: { call: "identity(4)[0]", options: ["[1, 0, 0, 0]", "[1, 1, 1, 1]", "[0, 0, 0, 1]", "[0, 0, 0, 0]"], answer: 1 },
     tests: [{ call: "identity(1)", expected: "[[1]]" }, { call: "identity(2)", expected: "[[1, 0], [0, 1]]" }, { call: "identity(0)", expected: "[]" }, { call: "identity(3)", expected: "[[1, 0, 0], [0, 1, 0], [0, 0, 1]]" }] },
   { id: "T9", title: "First pair with a given sum", difficulty: "hard",
     desc: "first_pair(nums, target) should return the positions (i, j), with i < j, of the first two numbers that add up to target. \"First\" means the smallest i, and for that i the smallest j. If no two numbers add up to target, return None. Example: first_pair([3, 8, 2], 10) returns (1, 2).",
@@ -605,6 +631,7 @@ const TASKS = [
       "                break",
       "    return result",
     ].join("\n") + "\n",
+    check: { call: "first_pair([1, 5, 2, 4, 3], 6)", options: ["(1, 2)", "(2, 3)", "None", "(0, 1)"], answer: 1 },
     tests: [{ call: "first_pair([1, 2, 3], 5)", expected: "(1, 2)" }, { call: "first_pair([1, 4, 2, 3], 5)", expected: "(0, 1)" }, { call: "first_pair([1, 2], 10)", expected: "None" }, { call: "first_pair([2, 3, 1, 4], 5)", expected: "(0, 1)" }] },
 ];
 // One set per block, always easy -> medium -> hard. Set k is used in block k; the condition of block k comes
@@ -747,7 +774,7 @@ const DEFAULTS = { apiType: "ollama", endpoint: "http://localhost:11434", model:
 const S = {
   settings: { ...DEFAULTS, ...store.get("cdt_settings", {}) },
   log: store.get("cdt_log", []),
-  session: { pid: "P01", mode: "study", plan: [], step: 0 },
+  session: { pid: "none", mode: "study", plan: [], step: 0 },   // "none" until a session starts
   task: null, cond: "C", active: false, t0: 0, timerId: null,
   runs: 0, lastRun: null, failedRuns: 0, lastSig: null, streak: 0, bestPassed: 0, firstRunDone: false,
   lastRunCode: null, attemptsSinceHelp: 0, attemptsLevel: 0,
@@ -1249,13 +1276,14 @@ function policyAfterRun(r, passed, total, code) {
 function highConfidence() { return S.confidence !== null && S.confidence >= 4; }
 
 /* ============================== behavioural metrics (docs/APP_METRICS_PLAN.md, M1–M5) ============================== */
-// Logged per task in task_end. Only counts are kept, never what the participant types (the code itself is in
-// the run records). The pause threshold is fixed before data collection and is not changed after seeing data.
+// Logged per task in task_end. Typing is kept as counts only (the code itself is in the run records); copied and
+// pasted text is kept in the clipboard records below. The pause threshold is fixed before data collection and is not changed after seeing data.
 const PAUSE_MS = 10000;
 const PASTE_ORIGINS = new Set(["paste", "drop"]);   // CodeMirror change origins that bring in text from elsewhere
 function newMetrics() {
   return { typed: 0, deleted: 0, pasted: 0, copiedFromHelp: 0, pauseMs: 0, lastActivity: null,
-    prevRunCode: null, editedRunsAfterHelp: 0, firstHelpMs: null, firstHelpSource: null, invalidActions: 0 };
+    prevRunCode: null, editedRunsAfterHelp: 0, firstHelpMs: null, firstHelpSource: null, invalidActions: 0,
+    failedRuns: 0, solvedAtRun: null, clicks: 0, pastedFromOutside: 0, awayMs: 0, awayAt: null };
 }
 // Any participant action ends a pause; gaps of PAUSE_MS or more add up to pause_s (M4)
 function noteActivity(now) {
@@ -1282,6 +1310,51 @@ function noteRun(code) {
   if (code !== prev && S.hints.some((h) => h.status === "done")) S.m.editedRunsAfterHelp++;
   S.m.prevRunCode = code;
 }
+// M6: runs that did not pass all tests, and the number of the run that did
+function trackRunResult(solved) {
+  if (!solved) S.m.failedRuns++;
+  else if (S.m.solvedAtRun === null) S.m.solvedAtRun = S.m.failedRuns + 1;
+}
+
+/* ---- activity log: what was clicked, copied and pasted, and when; only while a task is running ---- */
+const taskSec = (now) => Math.round((now - S.t0) / 100) / 10;   // seconds since the task started
+const CLICK_AREAS = [["#editorWrap", "editor"], ["#hints", "help"], ["#offer", "offer"], ["#controls", "help_controls"],
+  ["#ladder", "help_levels"], ["#results", "results"], ["#guide", "practice_guide"], ["#taskTitle, #taskDesc, #testsPreview", "task"], ["header", "topbar"]];
+function areaOf(el) { const hit = el && el.closest && CLICK_AREAS.find(([sel]) => el.closest(sel)); return hit ? hit[1] : "other"; }
+function describeClick(el) {
+  const c = el.closest("button, select, input, a, label");
+  return { target: c ? (c.id || c.tagName.toLowerCase()) : null, label: c ? c.textContent.trim().replace(/\s+/g, " ").slice(0, 40) : null, area: areaOf(el) };
+}
+function trackClick(what, now) {
+  if (!S.active) return;
+  S.m.clicks++;
+  log("click", { ...what, task_s: taskSec(now) });
+}
+const CLIP_MAX = 4000;       // characters of copied or pasted text kept in a record
+const copiedInApp = [];      // { text, area } of every copy in this session, to tell where a paste came from
+const plainText = (s) => s.replace(/\r\n/g, "\n").trim();
+function trackClipboard(action, text, area, now) {
+  if (!S.active || !text) return;
+  const rec = { action, area, chars: text.length, text: text.slice(0, CLIP_MAX), task_s: taskSec(now) };
+  if (action === "paste") {
+    const from = copiedInApp.findLast((c) => c.text.includes(plainText(text)));
+    rec.source = from ? from.area : "outside";
+    if (!from) S.m.pastedFromOutside += text.length;
+  } else copiedInApp.push({ text: plainText(text), area });
+  log("clipboard", rec);
+}
+// The editor copies its own selection, or the whole line when nothing is selected
+function copiedText(area) {
+  if (area !== "editor") return String(document.getSelection() || "");
+  return editor.getSelection() || editor.getLine(editor.getCursor().line) + "\n";
+}
+function trackLeave(now) { if (S.active && S.m.awayAt === null) S.m.awayAt = now; }
+function trackReturn(now) {
+  if (!S.active || S.m.awayAt === null) return;
+  const ms = now - S.m.awayAt;
+  S.m.awayMs += ms; S.m.awayAt = null;
+  log("window_away", { seconds: Math.round(ms / 100) / 10, task_s: taskSec(now) });
+}
 // M5: an action the interface refused during a task
 function reject(text) { if (S.active) S.m.invalidActions++; notice(text); }
 function metricsSummary(now) {
@@ -1297,6 +1370,9 @@ function metricsSummary(now) {
     typed_chars: m.typed, deleted_chars: m.deleted,
     pause_s: sec(m.pauseMs + lastGap),
     invalid_actions: m.invalidActions,
+    failed_runs: m.failedRuns, attempts_to_solve: m.solvedAtRun,   // null = never solved
+    clicks: m.clicks, pasted_from_outside_chars: m.pastedFromOutside,
+    away_s: sec(m.awayMs + (m.awayAt !== null ? now - m.awayAt : 0)),
   };
 }
 
@@ -1383,7 +1459,7 @@ async function runCode() {
   const total = S.task.tests.length;
   const passed = r.tests.filter((t) => t.passed).length;
   S.runs++; S.lastRun = r;
-  noteRun(code); noteActivity(Date.now());
+  noteRun(code); noteActivity(Date.now()); trackRunResult(!r.error && passed === total);
   log("run", { n: S.runs, passed, total, error: r.error, code, tests: r.tests.map((t) => ({ call: t.call, got: t.got, passed: t.passed })) });
   renderResults(r, passed, total);
   markStep("run");
@@ -1542,7 +1618,7 @@ function finishTask(outcome) {
     openTransition();
   } else if (isStudy()) {
     $("postOutcome").textContent = msg;
-    openPost(isBlockEnd(S.session.step));
+    openPost(false);
   } else {
     notice(msg + " What next? Use the buttons under Run tests.");
   }
@@ -1593,21 +1669,26 @@ const SCALE_SOURCES = {
 };
 const sourceHtml = (k) => "Source: " + esc(SCALE_SOURCES[k].cite) + " " +
   SCALE_SOURCES[k].links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(" · ");
-const SCALE_IDS = { autonomy: AUT_SCALE.id, sus: "SUS (Brooke 1996)", tlx: "Raw TLX (Hart & Staveland 1988; Hart 2006)", version: "2026-12-01" };
+const SCALE_IDS = { autonomy: AUT_SCALE.id, sus: "SUS (Brooke 1996)", tlx: "Raw TLX (Hart & Staveland 1988; Hart 2006)", version: "2026-12-16" };
+// [name, question, low end, high end, note]. The note was added on 16 Dec 2026 after P01, who probably read the
+// Performance ends the wrong way round; question and ends are unchanged.
 const TLX_ITEMS = [
   ["Mental demand", "How mentally demanding was the task?", "Very low", "Very high"],
   ["Physical demand", "How physically demanding was the task?", "Very low", "Very high"],
   ["Temporal demand", "How hurried or rushed was the pace of the task?", "Very low", "Very high"],
-  ["Performance", "How successful were you in accomplishing what you were asked to do?", "Perfect", "Failure"],
+  ["Performance", "How successful were you in accomplishing what you were asked to do?", "Perfect", "Failure", "Please note the direction: 0 = perfect, 100 = failure."],
   ["Effort", "How hard did you have to work to accomplish your level of performance?", "Very low", "Very high"],
   ["Frustration", "How insecure, discouraged, irritated, stressed, and annoyed were you?", "Very low", "Very high"],
 ];
 const post = { aut: [], sus: [], tlxTouched: [], full: false };
-// full = the last task of a block: explanation + LCQ-6 + SUS + TLX about the block's three tasks.
-// Otherwise only the explanation (H2 needs one per task). Week 8 p.14: questionnaires once per condition.
+// After every task: openPost(false) = explanation -> openCheck() = code question. After the last task of a block also
+// openPost(true) = LCQ-6 + SUS + TLX about its three tasks. Week 8 p.14: questionnaires once per condition.
+// The explanation comes first, so the code shown with the question cannot change it.
 function openPost(full) {
   post.full = !!full;
   $("postExplain").value = "";
+  $("fsExplain").classList.toggle("hidden", post.full);
+  $("postOutcome").classList.toggle("hidden", post.full);
   $("postErr").textContent = "";
   $("postTitle").textContent = full ? `After part ${S.session.plan[S.session.step].block} of 3` : "After the task";
   ["postBlockIntro", "fsAut", "fsSus", "fsTlx"].forEach((id) => $(id).classList.toggle("hidden", !full));
@@ -1621,8 +1702,8 @@ function openPost(full) {
   $("postSus").innerHTML = SUS_ITEMS.map((q, i) => `<div class="q" id="susq${i}"><div>${i + 1}. ${esc(q)}</div><div class="scale" id="sus${i}"></div></div>`).join("");
   SUS_ITEMS.forEach((_, i) => buildScale($("sus" + i), 5, null, (v) => { post.sus[i] = v; $("susq" + i).classList.remove("missing"); }));
   // Sliders start unset: a value is only recorded after the participant moves the slider
-  $("postTlx").innerHTML = TLX_ITEMS.map(([n, q, lo, hi], i) =>
-    `<div class="q" id="tlxq${i}"><div><b>${n}</b> · ${esc(q)} <span class="muted" id="tlxv${i}">(not set)</span></div>
+  $("postTlx").innerHTML = TLX_ITEMS.map(([n, q, lo, hi, note], i) =>
+    `<div class="q" id="tlxq${i}"><div><b>${n}</b> · ${esc(q)} <span class="muted" id="tlxv${i}">(not set)</span></div>${note ? `<div class="muted">${esc(note)}</div>` : ""}
      <input type="range" min="0" max="100" step="5" value="50" id="tlx${i}" aria-label="${n}" style="opacity:.45">
      <div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`).join("");
   TLX_ITEMS.forEach((_, i) => {
@@ -1635,9 +1716,10 @@ function openPost(full) {
 function submitPost() {
   const missing = [];
   const expl = $("postExplain").value.trim();
-  $("postExplain").classList.toggle("missing", !expl);
-  if (!expl) missing.push("the explanation (write \"I don't know\" if you are not sure)");
-  if (post.full) {
+  if (!post.full) {
+    $("postExplain").classList.toggle("missing", !expl);
+    if (!expl) missing.push("the explanation (write \"I don't know\" if you are not sure)");
+  } else {
     post.aut.forEach((v, i) => { $("autq" + i).classList.toggle("missing", v === null); });
     if (post.aut.some((v) => v === null)) missing.push(`all ${AUT_ITEMS.length} questions about the AI tutor`);
     post.sus.forEach((v, i) => { $("susq" + i).classList.toggle("missing", v === null); });
@@ -1646,15 +1728,42 @@ function submitPost() {
     if (post.tlxTouched.some((t) => !t)) missing.push("all six workload sliders (move each one, even if you keep it in the middle)");
   }
   if (missing.length) { $("postErr").textContent = "Please answer " + missing.join("; ") + "."; return; }
-  log("explanation", { explanation: expl, outcome: S.lastOutcome });
-  if (post.full) {
-    const block = S.session.plan[S.session.step].block;
-    const tlx = {}; TLX_ITEMS.forEach(([n], i) => { tlx[n] = +$("tlx" + i).value; });
-    log("questionnaire", { block, tasks: blockTasks(block), autonomy: post.aut, sus: post.sus, sus_score: susScore(post.sus), scales: SCALE_IDS, tlx_raw: tlx,
-      tlx_mean: Math.round(Object.values(tlx).reduce((a, b) => a + b, 0) / 6 * 10) / 10 });
+  if (!post.full) {
+    log("explanation", { explanation: expl, outcome: S.lastOutcome });
+    $("dlgPost").close();
+    openCheck();
+    return;
   }
+  const block = S.session.plan[S.session.step].block;
+  const tlx = {}; TLX_ITEMS.forEach(([n], i) => { tlx[n] = +$("tlx" + i).value; });
+  log("questionnaire", { block, tasks: blockTasks(block), autonomy: post.aut, sus: post.sus, sus_score: susScore(post.sus), scales: SCALE_IDS, tlx_raw: tlx,
+    tlx_mean: Math.round(Object.values(tlx).reduce((a, b) => a + b, 0) / 6 * 10) / 10 });
   $("dlgPost").close();
   advanceSession();
+}
+// Code question (H2, app-scored): the result of the original code for a new call. Reading code and predicting its
+// result is an established comprehension task (Lister et al., 2004).
+const codeQ = { pick: null, t0: 0 };
+function openCheck() {
+  const q = S.task.check;
+  codeQ.pick = null; codeQ.t0 = Date.now();
+  $("checkCode").textContent = S.task.code.trimEnd();
+  $("checkCall").textContent = q.call;
+  $("checkErr").textContent = "";
+  $("checkOpts").innerHTML = q.options.map((o) => `<code>${esc(o)}</code>`).concat("I am not sure")
+    .map((o, i) => `<label><input type="radio" name="checkOpt" value="${i}"> ${o}</label>`).join("");
+  $("checkOpts").onchange = (e) => { codeQ.pick = Number(e.target.value); $("checkErr").textContent = ""; };
+  document.body.classList.add("checking");
+  $("dlgCheck").showModal();
+}
+function submitCheck() {
+  if (codeQ.pick === null) { $("checkErr").textContent = "Please choose an answer (\"I am not sure\" is fine)."; return; }
+  const q = S.task.check;
+  log("code_check", { call: q.call, options: q.options, answer: q.options[codeQ.pick] ?? "not_sure", key: q.options[q.answer],
+    correct: codeQ.pick === q.answer ? 1 : 0, seconds: Math.round((Date.now() - codeQ.t0) / 100) / 10 });
+  $("dlgCheck").close();
+  document.body.classList.remove("checking");
+  if (isBlockEnd(S.session.step)) openPost(true); else advanceSession();
 }
 function advanceSession() {
   const wasBlockEnd = isStudy() && isBlockEnd(S.session.step);
@@ -1690,9 +1799,17 @@ function finishDebrief() {
 const BG_ITEMS = [
   { id: "courses", q: "Which programming courses have you completed?", type: "multi", options: ["IF100", "CS201", "CS204", "Other"] },
   { id: "python_months", q: "How many months have you been programming in Python?", type: "number", min: 0, max: 240 },
+  // The target group is people who are not very confident in Python (16 Dec 2026), so the sample description needs it
+  { id: "python_confidence", q: "How confident are you in writing and debugging Python code on your own? (1 = not at all, 5 = completely)", type: "single", options: ["1", "2", "3", "4", "5"], numeric: true },
   { id: "ai_use", q: "How often do you use AI assistants (ChatGPT, Copilot, …) when your code does not work?", type: "single", options: ["never", "rarely", "sometimes", "often", "almost always"] },
   { id: "age", q: "Your age in years (leave empty if you prefer not to say)", type: "number", min: 16, max: 99, optional: true },
 ];
+// Recorded value of a choice question: a list (multi), a number (numeric) or the chosen text; null = not answered
+function bgValue(b, picked) {
+  if (b.type === "multi") return picked;
+  if (!picked.length) return null;
+  return b.numeric ? Number(picked[0]) : picked[0];
+}
 function openBackground() {
   $("bgErr").textContent = "";
   $("bgItems").innerHTML = BG_ITEMS.map((b) => {
@@ -1714,7 +1831,7 @@ function submitBackground() {
     } else {
       const picked = [...document.querySelectorAll(`input[name=bg_${b.id}]:checked`)].map((x) => x.value);
       if (!picked.length && !b.optional) missing.push(b.id);
-      out[b.id] = b.type === "multi" ? picked : (picked[0] ?? null);
+      out[b.id] = bgValue(b, picked);
     }
   }
   BG_ITEMS.forEach((b) => $("bgq_" + b.id).classList.toggle("missing", missing.includes(b.id)));
@@ -1743,9 +1860,17 @@ function isBlockEnd(step) {
   return !!p && !p.practice && (!next || next.block !== p.block);
 }
 const blockTasks = (block) => S.session.plan.filter((p) => p.block === block).map((p) => p.task);
+// No default ID: pilot P02 was recorded as P01 (17 Dec 2026) because the prefilled value was not changed.
+const cleanPid = () => $("inPid").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+const validPid = (pid) => /^P(0[1-9]|[1-9]\d)$/.test(pid);
 function renderPlanPreview() {
   const mode = document.querySelector('input[name=mode]:checked').value;
-  const pid = $("inPid").value.trim() || "P01";
+  const pid = cleanPid();
+  $("pidErr").textContent = "";
+  if (mode === "study" && !validPid(pid)) {
+    $("planPreview").textContent = "Enter the participant ID to see the plan.";
+    return;
+  }
   $("planPreview").innerHTML = mode === "study"
     ? "Researcher view, do not show to the participant.<br>Plan: " + planFor(pid).map((p, i) => p.practice ? "0) practice" : `${i}) B${p.block} ${p.task} (${taskById(p.task).difficulty}) · ${p.cond} ${CONDS[p.cond].name}`).join("<br>")
     : "Free demo: choose any task and condition from the top bar. No questionnaires.";
@@ -1756,8 +1881,13 @@ function renderSessLLM() {
     : `<span style="color:var(--red)">LLM not reachable at ${esc(S.settings.endpoint)}. Start Ollama or open settings.</span>`;
 }
 async function startSession() {
-  const pid = ($("inPid").value.trim() || "P01").replace(/[^A-Za-z0-9_-]/g, "");
   const mode = document.querySelector('input[name=mode]:checked').value;
+  const pid = cleanPid() || (mode === "demo" ? "DEMO" : "");
+  if (mode === "study" && !validPid(pid)) {
+    $("pidErr").textContent = "Enter the participant ID first: P and two digits, for example P07.";
+    $("inPid").focus();
+    return;
+  }
   S.session = { pid, mode, plan: mode === "study" ? planFor(pid) : [], step: 0 };
   $("dlgSession").close();
   await S.llmCheck; // log the model that will actually be used, not an empty one
@@ -2028,6 +2158,12 @@ async function saveSettings() {
 
 /* ============================== wiring ============================== */
 editor.on("change", (cm, change) => trackEdit(change, Date.now()));
+// Capture phase: recorded before the click's own handler can end the task or redraw the panel
+document.addEventListener("click", (e) => trackClick(describeClick(e.target), Date.now()), true);
+["copy", "cut"].forEach((a) => document.addEventListener(a, (e) => { const area = areaOf(e.target.nodeType === 1 ? e.target : e.target.parentElement); trackClipboard(a, copiedText(area), area, Date.now()); }, true));
+document.addEventListener("paste", (e) => trackClipboard("paste", e.clipboardData ? e.clipboardData.getData("text/plain") : "", areaOf(e.target), Date.now()), true);
+window.addEventListener("blur", () => trackLeave(Date.now()));
+window.addEventListener("focus", () => trackReturn(Date.now()));
 $("hints").addEventListener("copy", () => trackCopyFromHelp(String(document.getSelection() || "").length));
 TASKS.forEach((t) => { const o = document.createElement("option"); o.value = t.id; o.textContent = `${t.id} · ${t.title}`; $("selTask").appendChild(o); });
 $("btnRun").onclick = runCode;
@@ -2062,12 +2198,13 @@ $("xTrans").onclick = backToPractice;
 $("btnPreBack").onclick = backFromPreTask;
 $("xPre").onclick = backFromPreTask;
 $("btnPostSubmit").onclick = submitPost;
+$("btnCheckSubmit").onclick = submitCheck;
 $("btnSessStart").onclick = startSession;
-$("btnNewSession").onclick = () => { $("dlgDone").close(); renderPlanPreview(); $("dlgSession").showModal(); };
+$("btnNewSession").onclick = () => { $("dlgDone").close(); $("inPid").value = ""; renderPlanPreview(); $("dlgSession").showModal(); };
 // Free demo had no way back to the start dialog except reloading the page (e.g. to begin a Study session)
 function openNewSession() {
   if (S.active) { if (!confirm("End this task and go back to the start dialog?")) return; finishTask("ended"); }
-  renderPlanPreview(); $("dlgSession").showModal();
+  $("inPid").value = ""; renderPlanPreview(); $("dlgSession").showModal();
 }
 $("btnDemoSession").onclick = openNewSession;
 $("inPid").oninput = renderPlanPreview;
@@ -2077,7 +2214,7 @@ $("selTask").onchange = $("selCond").onchange = () => { if (S.active) finishTask
 // Esc = the dialog's Back action where one exists; otherwise Esc does nothing (no accidental skips)
 const ESC_BACK = { dlgWelcome: backFromWelcome, dlgTransition: backToPractice, dlgTask: () => { if (preBackTarget()) backFromPreTask(); },
   dlgBackground: () => { $("dlgBackground").close(); $("dlgWelcome").showModal(); } };
-["dlgTask", "dlgPost", "dlgSession", "dlgWelcome", "dlgTransition", "dlgBackground", "dlgBreak", "dlgDebrief"].forEach((id) => $(id).addEventListener("cancel", (e) => {
+["dlgTask", "dlgPost", "dlgCheck", "dlgSession", "dlgWelcome", "dlgTransition", "dlgBackground", "dlgBreak", "dlgDebrief"].forEach((id) => $(id).addEventListener("cancel", (e) => {
   e.preventDefault();
   if (ESC_BACK[id]) ESC_BACK[id]();
 }));

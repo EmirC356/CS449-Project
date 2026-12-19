@@ -177,4 +177,4 @@ Run:
 ```bash
 python analysis/analyze.py demo/events.jsonl --rubric rubric.csv
 ```
-H2 uses the mean agreed score of the 3 tasks in each condition block.
+The rubric supports H2 (since 16 Dec 2026 its primary measure is the app-scored code question): the mean agreed score of the 3 tasks in each condition block is tested in the supporting family.

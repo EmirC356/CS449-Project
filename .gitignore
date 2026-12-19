@@ -2,3 +2,4 @@ demo/events.jsonl
 __pycache__/
 ~$*
 wifi_config.h
+docs/participant_results/target_users/

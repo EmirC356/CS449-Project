@@ -54,9 +54,29 @@ test("every log record carries a numeric time stamp t_ms (Week 8: a number, not 
   assert.ok(Math.abs(rec.t_ms - Date.now()) < 5000);
 });
 
-test("background items: courses, Python months, AI use, age (descriptive covariates)", () => {
+test("background items: courses, Python months, Python confidence, AI use, age", () => {
   const app = loadApp();
-  assert.deepEqual(app.json("BG_ITEMS.map((b) => b.id)"), ["courses", "python_months", "ai_use", "age"]);
+  assert.deepEqual(app.json("BG_ITEMS.map((b) => b.id)"), ["courses", "python_months", "python_confidence", "ai_use", "age"]);
+});
+
+test("Python confidence is a required 1-5 rating that is logged as a number", () => {
+  const app = loadApp();
+  const item = app.json("BG_ITEMS.find((b) => b.id === 'python_confidence')");
+  assert.deepEqual(item.options, ["1", "2", "3", "4", "5"]);
+  assert.ok(!item.optional);
+  assert.equal(app.json("bgValue(BG_ITEMS.find((b) => b.id === 'python_confidence'), ['3'])"), 3);
+  assert.equal(app.json("bgValue(BG_ITEMS.find((b) => b.id === 'python_confidence'), [])"), null);
+  assert.equal(app.json("bgValue(BG_ITEMS.find((b) => b.id === 'ai_use'), ['often'])"), "often");
+  assert.deepEqual(app.json("bgValue(BG_ITEMS.find((b) => b.id === 'courses'), ['IF100', 'CS201'])"), ["IF100", "CS201"]);
+});
+
+test("only the TLX Performance slider carries the direction note; its wording and ends are unchanged", () => {
+  const app = loadApp();
+  app.run("S.session = { pid: 'P01', mode: 'study', plan: planFor('P01'), step: 3 }; openPost(true);");
+  const html = app.run(`$("postTlx").innerHTML`);
+  assert.equal(html.split("0 = perfect, 100 = failure").length - 1, 1);
+  assert.deepEqual(app.json("TLX_ITEMS[3].slice(0, 4)"),
+    ["Performance", "How successful were you in accomplishing what you were asked to do?", "Perfect", "Failure"]);
 });
 
 test("each questionnaire shows its source with links that open in a new tab", () => {
@@ -77,6 +97,48 @@ test("the block questionnaire renders the three source lines", () => {
   for (const [id, k] of [["srcAut", "lcq"], ["srcSus", "sus"], ["srcTlx", "tlx"]]) {
     assert.equal(app.run(`$("${id}").innerHTML`), app.run(`sourceHtml("${k}")`));
   }
+});
+
+// After each task: explanation -> code question -> (end of a block) questionnaires -> next task
+function atStep(app, step) {
+  app.run(`S.session = { pid: 'P03', mode: 'study', plan: planFor('P03'), step: ${step} };
+    S.task = taskById(S.session.plan[${step}].task); S.cond = S.session.plan[${step}].cond;
+    var opened = []; openCheck = ((f) => () => { opened.push("check"); f(); })(openCheck);
+    openPost = ((f) => (full) => { opened.push(full ? "questionnaires" : "explanation"); f(full); })(openPost);
+    advanceSession = () => opened.push("advance");
+    openPost(false); $("postExplain").value = "because"; submitPost();`);
+}
+
+test("inside a block: explanation, code question, next task", () => {
+  const app = loadApp();
+  atStep(app, 1);
+  assert.deepEqual(app.json("opened"), ["explanation", "check"]);
+  app.run("submitCheck()");
+  assert.deepEqual(app.json("opened"), ["explanation", "check"], "an unanswered question is refused");
+  app.run("codeQ.pick = S.task.check.answer; submitCheck()");
+  assert.deepEqual(app.json("opened"), ["explanation", "check", "advance"]);
+  const rec = app.json("S.log.filter((r) => r.ev === 'code_check')");
+  assert.equal(rec.length, 1);
+  assert.equal(rec[0].correct, 1);
+  assert.equal(rec[0].task, "T5");
+  assert.equal(rec[0].answer, rec[0].key);
+  assert.equal(typeof rec[0].seconds, "number");
+});
+
+test("end of a block: the questionnaires come after the code question", () => {
+  const app = loadApp();
+  atStep(app, 3);
+  app.run("codeQ.pick = S.task.check.options.length; submitCheck()");   // "I am not sure"
+  assert.deepEqual(app.json("opened"), ["explanation", "check", "questionnaires"]);
+  const rec = app.json("S.log.find((r) => r.ev === 'code_check')");
+  assert.equal(rec.correct, 0);
+  assert.equal(rec.answer, "not_sure");
+});
+
+test("the code question shows the original code, not the participant's version", () => {
+  const app = loadApp();
+  atStep(app, 1);
+  assert.equal(app.run(`$("checkCode").textContent`), app.run("taskById('T5').code.trimEnd()"));
 });
 
 test("free demo has a New session button that ends the task and reopens the session dialog", () => {

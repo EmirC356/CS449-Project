@@ -76,6 +76,31 @@ def test_reference_fix_passes_every_test(tid):
     assert all(x["passed"] for x in res["tests"]), res["tests"]
 
 
+def returned(code, call):
+    """repr of what the call returns, through the app's own runner."""
+    res = run_task(code, [{"call": call, "expected": "None"}])
+    assert res["error"] is None
+    return res["tests"][0]["got"]
+
+
+@pytest.mark.parametrize("tid", [f"T{i}" for i in range(1, 10)])
+def test_code_question_has_the_buggy_result_as_key_and_the_intended_result_as_lure(tid):
+    t = TASKS[tid]
+    q = t["check"]
+    assert len(q["options"]) == 4 == len(set(q["options"]))
+    assert q["call"] not in [x["call"] for x in t["tests"]], "the call must be new, not one whose result was on screen"
+    key, lure = returned(t["code"], q["call"]), returned(FIXES[tid], q["call"])
+    assert q["options"][q["answer"]] == key
+    assert lure != key and lure in q["options"], "someone who missed the bug should find the intended result"
+
+
+def test_code_question_keys_are_spread_over_the_positions():
+    pos = [t["check"]["answer"] for t in STUDY]
+    assert set(pos) == {0, 1, 2, 3}
+    assert max(pos.count(i) for i in range(4)) <= 3
+    assert "check" not in TASKS["T0"]
+
+
 def test_t1_fallback_full_fix_passes_every_test():
     # Free-demo pre-written help (demo-portability design): the L4 code must really fix T1
     l4 = TASKS["T1"]["fallback"]["4"]

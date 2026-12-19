@@ -69,7 +69,7 @@ Hepsi loglardan otomatik hesaplanır; katılımcıya ek soru, ek görev ya da do
 - [x] Reddedilen eylemler (`reject()`): "Still writing…", L4 kilidi, "All help levels…", "already shown / no more help", Defer/Silence bu görevde yok. "Start the task first" sayılmıyor, çünkü görev dışında oluyor. Değişmeyen kod uyarısı da sayılmıyor, çünkü sadece C'de var ve bir politika bildirimi.
 - [x] `task_end` kaydına bu alanlar eklendi: `difficulty`, `cap_s`, `first_help_s`, `first_help_source`, `edited_runs_after_help`, `pasted_chars`, `copied_from_help_chars`, `typed_chars`, `deleted_chars`, `pause_s` (görev sonuna kadarki son boşluk dahil), `invalid_actions`.
 - [x] Her log kaydına sayısal zaman damgası `t_ms` eklendi (Week 8: "a number, not a date").
-- [x] **Gizlilik:** sadece sayılar loglanıyor.
+- [x] **Gizlilik:** sadece sayılar loglanıyor. *(16 Aralık'ta değişti: kopyalanan/yapıştırılan metin de kaydediliyor, bkz. §9.)*
 
 ### `analysis/analyze.py`
 - [x] Blok toplama: başarı = 3 görevden çözülenlerin oranı; süre = tavanlı sürelerin toplamı; M1 = ortalama; M2, M3, M5 = toplam; `pause_ratio` = Σduraksama / Σgörev süresi; `deletion_ratio` = Σsilinen / Σ(yazılan + yapıştırılan).
@@ -125,3 +125,36 @@ Hepsi loglardan otomatik hesaplanır; katılımcıya ek soru, ek görev ya da do
 - Skulmowski, A., & Rey, G. D. (2020). Subjective cognitive load surveys lead to divergent results for interactive learning media. *Human Behavior and Emerging Technologies, 2*(2), 149–157. *(hocanın Week 7 slaytında)*
 - Tattersall, A. J., & Foord, P. S. (1996). An experimental evaluation of instantaneous self-assessment as a measure of workload. *Ergonomics, 39*(5). *(sadece elenen seçenekler için)*
 - ISO 17488:2016. Detection-response task (DRT) for assessing attentional effects of cognitive load in driving. *(sadece elenen seçenekler için)*
+
+---
+
+## 9. Etkinlik kaydı ve M6 (16 Aralık 2026, veri toplamadan önce eklendi)
+
+Görev sürerken (`task_start` ile `task_end` arasında) uygulama şunları da kaydeder. `task_s` = görevin kaçıncı saniyesi.
+
+| Soru | Kayıt | Alanlar |
+|---|---|---|
+| Neye, ne zaman tıkladı? | `click` | `target`, `label`, `area`, `task_s` |
+| Neyi kopyaladı / yapıştırdı? | `clipboard` | `action`, `area`, `text`, `chars`, `task_s`; yapıştırmada `source`: `help`, `editor`, `task`… ya da `outside` (uygulama dışından, örneğin ChatGPT) |
+| Ne kadar süre başka pencereye geçti? | `window_away` | `seconds`, `task_s` |
+| Kaç kere hatalı çalıştırdı, kaçıncıda çözdü? | `task_end` | `runs`, `failed_runs`, `attempts_to_solve` (çözülmediyse boş) |
+| Görev toplamları | `task_end` | `seconds`, `clicks`, `away_s`, `pasted_from_outside_chars` |
+
+Her çalıştırmanın kodu ve test sonuçları zaten `run` kaydında; cihaz ve klavye basışları `button` kaydında.
+
+- **İstatistik:** sadece `failed_runs` (M6, blok toplamı) test edilir; destekleyici Holm ailesine eklendi. Tıklama, pencere dışı süre ve dışarıdan yapıştırma **betimseldir**. Çok sayıda metriği test edip anlamlı çıkanı seçmek (p-hacking) yasak: test listesi veri toplamadan önce sabittir.
+- **Görev tablosu:** `python analysis/analyze.py LOG.json --tasks tasks.csv` her katılımcı ve görev için bir satır yazar (Excel'de açılır).
+- **Gizlilik:** kopyalanan ve yapıştırılan metin artık kaydediliyor (en fazla 4000 karakter); consent formunda yazmalı. Ekran videosu ya da ekran görüntüsü alınmaz.
+- Testler: `tests/test_app_activity.test.mjs`, `tests/test_analyze.py`, gerçek fare/klavye ile `tests/browser_smoke.mjs`.
+
+---
+
+## 10. Kod sorusu: H2'nin uygulamada puanlanan ana ölçümü (16 Aralık 2026, ana çalışmadan önce)
+
+Hocanın isteği: anlamayı da uygulama ölçsün. M2 ve M3 davranışı gösterir, anlamayı doğrudan göstermez.
+
+- **Akış:** görev → açıklama → **kod sorusu** → (blok sonunda) anketler. Açıklama önce gelir ki ekrandaki kod onu etkilemesin.
+- **Soru:** "Bu orijinal kod şu çağrı için ne döndürür?" 4 seçenek + "I am not sure" (yanlış sayılır). Doğru cevap hatalı kodun sonucudur; kodun vermesi gereken sonuç da seçeneklerdedir.
+- **Kayıt:** `code_check`: `call`, `options`, `answer`, `key`, `correct` (0/1), `seconds`.
+- **Analiz:** koşul başına 3 sorudan doğru oranı = H2'nin birincil ölçümü. Açıklama rubriği destekleyici aileye geçti.
+- **Pilotta bakılacak:** herkesin bildiği ya da kimsenin bilemediği soru var mı? Soru değişecekse ana çalışmadan (P03) önce değişir.

@@ -1,6 +1,7 @@
 """Study analysis: reliability + pre-registered statistical tests (docs/EVALUATION_PROTOCOL.md §4-5).
 
     python analysis/analyze.py LOG.json [--rubric rubric.csv] [--out report.md]
+    python analysis/analyze.py LOG.json --tasks tasks.csv   # also one row per participant and task
     python analysis/analyze.py --power            # a-priori power table
 
 LOG.json   the app export (Settings -> Export JSON), or demo/events.jsonl.
@@ -20,8 +21,10 @@ Decision rules (one per measure, fixed before data collection):
         time measures that fail -> log-transform, test again (course p.4)
         still not normal -> Friedman -> Wilcoxon signed-rank, Holm, rank-biserial r; Kendall's W
   binary (success at one difficulty level, exploratory) ... Cochran's Q -> exact McNemar, Holm
-Families: primary measures (H1-H4, SUS, TLX) are tested one by one as before; the supporting app metrics
-M1-M5 (docs/APP_METRICS_PLAN.md) form one Holm family over their omnibus p values. Questionnaire-behaviour
+H2 (since 16 Dec 2026, before the main study): primary = the app-scored code question after each task (what does
+the original code return for a new call?); the rater-scored explanation rubric supports it.
+Families: primary measures (H1-H4, SUS, TLX) are tested one by one as before; the supporting measures, the rubric and
+the app metrics M1-M6 (docs/APP_METRICS_PLAN.md), form one Holm family over their omnibus p values. Questionnaire-behaviour
 links use repeated-measures correlation (Bakdash & Marusich, 2017), Holm over the listed pairs.
 Alpha = .05. A non-significant result means "not enough evidence for a difference",
 never "the conditions are equal" (that needs an equivalence test, see the protocol).
@@ -77,12 +80,13 @@ def block_measures(ts: list) -> dict:
     out = dict(tasks=[p["task"] for p in per], n_tasks=len(per), per_task=per)
     if len(per) != TASKS_PER_BLOCK:
         keys = ["success", "time_s", "hints", "first_help_s", "edited_runs_after_help", "pasted_chars",
-                "copied_from_help_chars", "invalid_actions", "pause_ratio", "deletion_ratio"]
+                "copied_from_help_chars", "invalid_actions", "pause_ratio", "deletion_ratio", "failed_runs"]
         out.update({k: None for k in keys})
         return out
     out.update(success=float(np.mean([p["solved"] for p in per])),
                time_s=float(sum(p["time"] for p in per)),
-               hints=sum(p["hints"] for p in per))
+               hints=sum(p["hints"] for p in per),
+               failed_runs=sum(t["failed_runs"] for t in ts) if all("failed_runs" in t for t in ts) else None)
     if all(all(k in t for k in METRIC_FIELDS) for t in ts):
         tot = lambda k: sum(t[k] for t in ts)   # noqa: E731
         inserted = tot("typed_chars") + tot("pasted_chars")
@@ -100,6 +104,7 @@ def build_table(recs: list) -> dict:
     rows = defaultdict(dict)
     tasks = defaultdict(list)
     block_order = defaultdict(list)
+    checks = {}
     for r in recs:
         pid, cond = r.get("pid"), r.get("cond")
         if cond not in CONDS:
@@ -109,6 +114,8 @@ def build_table(recs: list) -> dict:
             tasks[key].append(r)
             if cond not in block_order[pid]:
                 block_order[pid].append(cond)
+        elif r["ev"] == "code_check":
+            checks[(pid, r["task"])] = r["correct"]
         elif r["ev"] == "questionnaire":
             aut = r.get("autonomy") or []
             sus = r.get("sus") or []
@@ -121,7 +128,29 @@ def build_table(recs: list) -> dict:
                 scales=r.get("scales"))
     for key, ts in tasks.items():
         rows[key].update(block_measures(ts), position=block_order[key[0]].index(key[1]) + 1)
+        got = [checks.get((key[0], t["task"])) for t in ts]
+        rows[key]["checks"] = {t["task"]: c for t, c in zip(ts, got) if c is not None}
+        rows[key]["understanding"] = float(np.mean(got)) if len(ts) == TASKS_PER_BLOCK and None not in got else None
     return rows
+
+
+TASK_COLUMNS = ["pid", "cond", "task", "difficulty", "outcome", "seconds", "cap_s", "runs", "failed_runs", "attempts_to_solve",
+                "first_help_s", "first_help_source", "hint_levels", "edited_runs_after_help", "copied_from_help_chars",
+                "pasted_chars", "pasted_from_outside_chars", "typed_chars", "deleted_chars", "pause_s", "away_s",
+                "clicks", "invalid_actions", "code_check_answer", "code_check_correct"]
+
+
+def write_task_table(recs: list, path):
+    """One row per participant and measured task, in the order the tasks were done (practice left out)."""
+    checks = {(r["pid"], r["task"]): r for r in recs if r["ev"] == "code_check"}
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:   # BOM: Excel then reads it as UTF-8
+        w = csv.DictWriter(f, fieldnames=TASK_COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        for r in recs:
+            if r["ev"] == "task_end" and r.get("cond") in CONDS:
+                q = checks.get((r["pid"], r["task"]), {})
+                w.writerow({**r, "hint_levels": " ".join(map(str, r.get("hint_levels") or [])),
+                            "code_check_answer": q.get("answer"), "code_check_correct": q.get("correct")})
 
 
 def load_rubric(path) -> dict:
@@ -135,7 +164,7 @@ def load_rubric(path) -> dict:
 
 
 def add_rubric(rows: dict, scores: dict):
-    """H2 score per block = mean rubric score of the block's 3 tasks (None if any is missing)."""
+    """Rubric score per block (supports H2) = mean rubric score of the block's 3 tasks (None if any is missing)."""
     for (pid, _), row in rows.items():
         ts = row.get("tasks") or []
         vals = [scores.get((pid, t)) for t in ts]
@@ -478,6 +507,21 @@ def difficulty_section(rows, out):
             analyze_binary(f"Exploratory: success on the {d} task of each block (binary)", np.array(mat), out)
 
 
+def check_section(rows, out):
+    """Share of correct code questions per task and condition: shows items that are too easy or too hard."""
+    cell = defaultdict(list)
+    for (_, c), v in rows.items():
+        for task, correct in (v.get("checks") or {}).items():
+            cell[(task, c)].append(correct)
+    if not cell:
+        return
+    out.append("\n### Code questions by task: share correct (descriptive)\n")
+    out.append("| Task | " + " | ".join(f"{c} · {COND_NAMES[c]}" for c in CONDS) + " |\n|---|" + "---|" * len(CONDS))
+    for task in sorted({t for t, _ in cell}):
+        out.append(f"| {task} | " + " | ".join(
+            f"{np.mean(cell[(task, c)]):.0%} (n = {len(cell[(task, c)])})" if cell[(task, c)] else "–" for c in CONDS) + " |")
+
+
 def rmcorr_section(rows, out):
     out.append("\n## 5. Questionnaire ↔ behaviour: repeated-measures correlation (rmcorr)\n")
     out.append("Bakdash & Marusich (2017): does a participant's behaviour change together with their own questionnaire "
@@ -541,18 +585,20 @@ def power_table():
 
 
 PRIMARY = [("Task success, share of the block's 3 tasks solved (H1)", "success", False),
-           ("Explain-the-bug rubric, mean of 3 tasks, 0–2 (H2)", "rubric", False),
+           ("Understanding, share of the block's 3 code questions answered correctly (H2)", "understanding", False),
            ("Autonomy support, LCQ-6 mean (H3)", "aut_mean", False),
            ("Time to fix, s, sum of 3 tasks; unsolved = the task's cap (H4)", "time_s", True),
            ("SUS score (usability, secondary)", "sus_score", False),
            ("Raw TLX mean (workload, secondary)", "tlx_mean", False)]
-SUPPORTING = [("M1 · time to first help, s (mean of 3 tasks; no help = cap) [H3]", "first_help_s", True),
+SUPPORTING = [("Explain-the-bug rubric, two raters, mean of 3 tasks, 0–2 [H2]", "rubric", False),
+              ("M1 · time to first help, s (mean of 3 tasks; no help = cap) [H3]", "first_help_s", True),
               ("M2 · edited runs after help (sum) [H2, H3]", "edited_runs_after_help", False),
               ("M3 · characters pasted into the editor (sum) [H2, H3]", "pasted_chars", False),
               ("M3 · characters copied from the help panel (sum) [H2, H3]", "copied_from_help_chars", False),
               ("M4 · pause ratio, gaps ≥ 10 s / time on task [workload]", "pause_ratio", False),
               ("M4 · deletion ratio, deleted / inserted characters [workload]", "deletion_ratio", False),
-              ("M5 · actions the interface refused (sum) [usability]", "invalid_actions", False)]
+              ("M5 · actions the interface refused (sum) [usability]", "invalid_actions", False),
+              ("M6 · failed runs, not all tests passed (sum) [H1, H4]", "failed_runs", False)]
 
 
 def comparisons(rows, out):
@@ -567,7 +613,9 @@ def comparisons(rows, out):
         analyze_continuous(name, y, out, log_ok)
         if key == "success":
             difficulty_section(rows, out)
-    out.append("\n## 3b. Supporting metrics: app-logged behaviour (M1–M5, docs/APP_METRICS_PLAN.md)\n")
+        if key == "understanding":
+            check_section(rows, out)
+    out.append("\n## 3b. Supporting metrics: app-logged behaviour (M1–M6, docs/APP_METRICS_PLAN.md) and the rubric\n")
     out.append("Supporting evidence for the hypotheses, never a replacement for the primary measure. "
                "One Holm family over the omnibus tests below; pairwise tests only where the family-adjusted p < .05.")
     mats = []
@@ -578,7 +626,7 @@ def comparisons(rows, out):
     adj = dict(zip([m[0] for m in tested], holm([m[4]["p"] for m in tested]))) if tested else {}
     for name, y, log_ok, dropped, res in mats:
         if not len(y):
-            out.append(f"\n### {name}\n\nNo complete data (logs from before 1 Dec 2026 have no app metrics).")
+            out.append(f"\n### {name}\n\nNo complete data (logs from before 1 Dec 2026 have no app metrics; the rubric needs --rubric).")
             continue
         if dropped:
             out.append(f"\n_{name}: {len(dropped)} participant(s) excluded (missing a block): {', '.join(dropped)}_")
@@ -590,6 +638,7 @@ def main():
     ap.add_argument("log", nargs="?", type=Path)
     ap.add_argument("--rubric", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--tasks", type=Path, help="also write a CSV with one row per participant and task")
     ap.add_argument("--power", action="store_true")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")   # Windows consoles default to a legacy code page
@@ -598,7 +647,10 @@ def main():
         return
     if not args.log:
         ap.error("give a log file, or --power")
-    rows = build_table(load_records(args.log))
+    recs = load_records(args.log)
+    if args.tasks:
+        write_task_table(recs, args.tasks)
+    rows = build_table(recs)
     if args.rubric:
         add_rubric(rows, load_rubric(args.rubric))
     pids = sorted({p for p, _ in rows})

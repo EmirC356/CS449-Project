@@ -4,7 +4,7 @@
     python analysis/analyze.py analysis/synthetic_log.json --rubric analysis/synthetic_rubric.csv
 
 Design as in the app (2026-12-01): practice, then 3 blocks; block b = task set SETS[b] (easy, medium, hard)
-in condition ORDERS[(k - 1) % 6][b]. Each task_end carries the M1–M5 fields of docs/APP_METRICS_PLAN.md.
+in condition ORDERS[(k - 1) % 6][b]. Each task_end carries the M1–M6 fields of docs/APP_METRICS_PLAN.md.
 Participant IDs start with "SYN" and the report is stamped as synthetic.
 These numbers are invented: never put them in a slide or the report.
 """
@@ -50,12 +50,15 @@ def make_task(rng, base, cond, task, diff, skill, block):
     copied = pasted + (int(rng.integers(0, 40)) if helped else 0)
     deleted = int(np.clip(rng.normal(e["del_ratio"], 0.08), 0.02, 0.95) * (typed + pasted))
     pause = round(float(np.clip(rng.normal(e["pause"], 0.08), 0, 0.9) * secs), 1)
+    failed = int(rng.poisson(e["edited"] + 1))
     return {**base, "ev": "task_end", "task": task, "difficulty": diff, "cap_s": cap,
             "outcome": "solved" if solved else "timeout", "seconds": secs, "hint_levels": levels,
             "first_help_s": first_help, "first_help_source": source,
             "edited_runs_after_help": int(rng.poisson(e["edited"])) if helped else 0,
             "pasted_chars": pasted, "copied_from_help_chars": copied, "typed_chars": typed, "deleted_chars": deleted,
-            "pause_s": pause, "invalid_actions": int(rng.poisson(e["invalid"]))}
+            "pause_s": pause, "invalid_actions": int(rng.poisson(e["invalid"])),
+            "runs": failed + int(solved), "failed_runs": failed, "attempts_to_solve": failed + 1 if solved else None,
+            "clicks": int(rng.poisson(25)), "away_s": 0.0, "pasted_from_outside_chars": 0}
 
 
 def main(n=24, seed=7, rubric_path=None):
@@ -72,6 +75,8 @@ def main(n=24, seed=7, rubric_path=None):
             for task, diff in zip(tasks, DIFFS):
                 recs.append(make_task(rng, base, cond, task, diff, skill, block))
                 recs.append({**base, "task": task, "ev": "explanation", "explanation": "synthetic"})
+                p_check = np.clip(0.25 + 0.35 * EFFECT[cond]["rubric"] + 0.08 * skill + DIFF[diff]["dp"] / 2, 0.05, 0.95)
+                recs.append({**base, "task": task, "ev": "code_check", "correct": int(rng.random() < p_check)})
                 true = int(np.clip(round(EFFECT[cond]["rubric"] + 0.3 * skill + rng.normal(0, 0.6)), 0, 2))
                 other = true if rng.random() < 0.85 else int(np.clip(true + rng.choice([-1, 1]), 0, 2))
                 rubric.append(dict(pid=pid, task=task, rater1=true, rater2=other))

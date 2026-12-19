@@ -95,6 +95,26 @@ def test_rubric_mean_per_condition_block():
     assert rows[("P01", "A")]["rubric"] == pytest.approx(1.0)
 
 
+def code_check(pid, cond, task, correct):
+    return dict(type="log", ev="code_check", mode="study", pid=pid, cond=cond, task=task, correct=correct)
+
+
+def test_understanding_is_the_share_of_correct_code_questions_in_the_block():
+    recs = BLOCK_A + [code_check("P01", "A", t, c) for t, c in (("T5", 1), ("T1", 0), ("T3", 1))]
+    assert an.build_table(recs)[("P01", "A")]["understanding"] == pytest.approx(2 / 3)
+
+
+def test_understanding_is_missing_when_a_code_question_is_missing():
+    recs = BLOCK_A + [code_check("P01", "A", "T5", 1)]
+    assert an.build_table(recs)[("P01", "A")]["understanding"] is None
+    assert an.build_table(BLOCK_A)[("P01", "A")]["understanding"] is None
+
+
+def test_code_questions_are_the_primary_h2_measure_and_the_rubric_supports_it():
+    assert [k for n, k, _ in an.PRIMARY if "(H2)" in n] == ["understanding"]
+    assert "rubric" in [k for _, k, _ in an.SUPPORTING]
+
+
 def test_rmcorr_is_pearson_of_within_subject_centred_values():
     x = np.array([[1, 2, 3], [2, 4, 7], [0, 1, 1], [5, 5, 6]], dtype=float)
     y = np.array([[2, 3, 5], [1, 2, 2], [3, 3, 4], [0, 2, 3]], dtype=float)
@@ -138,7 +158,7 @@ def test_end_to_end_report_on_synthetic_data(tmp_path):
     out = subprocess.run([sys.executable, str(ROOT / "analysis" / "analyze.py"), str(log), "--rubric", str(rub)],
                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
     for heading in ("SYNTHETIC", "(H1)", "(H2)", "(H3)", "(H4)", "Supporting metrics", "rmcorr", "difficulty",
-                    "Shapiro-Wilk", "M1", "M2", "M3", "M4", "M5"):
+                    "Shapiro-Wilk", "M1", "M2", "M3", "M4", "M5", "Code questions by task"):
         assert heading in out, heading
 
 
@@ -150,3 +170,39 @@ def test_constant_metric_reports_no_variation_instead_of_nan():
     assert "nan" not in text
     assert "no variation" in text.lower()
     assert an.omnibus(np.zeros((6, 3)))["p"] == 1.0
+
+
+def test_failed_runs_are_summed_over_the_block():
+    recs = [dict(t, failed_runs=n) for t, n in zip(BLOCK_A, (1, 4, 2))]
+    assert an.build_table(recs)[("P01", "A")]["failed_runs"] == 7
+
+
+def test_logs_without_failed_runs_keep_their_other_metrics():
+    r = an.build_table(BLOCK_A)[("P01", "A")]
+    assert r["failed_runs"] is None
+    assert r["edited_runs_after_help"] == 3
+
+
+def test_task_table_has_one_row_per_task_without_practice(tmp_path):
+    practice = dict(BLOCK_A[0], cond="P", task="T0")
+    recs = [practice] + [dict(t, runs=5, failed_runs=4, attempts_to_solve=5, clicks=9, away_s=1.5) for t in BLOCK_A]
+    recs.append(code_check("P01", "A", "T5", 1))
+    path = tmp_path / "tasks.csv"
+    an.write_task_table(recs, path)
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    assert [r["task"] for r in rows] == ["T5", "T1", "T3"]
+    assert (rows[0]["pid"], rows[0]["cond"], rows[0]["outcome"], rows[0]["seconds"]) == ("P01", "A", "solved", "100")
+    assert [r["code_check_correct"] for r in rows] == ["1", "", ""]
+    assert (rows[0]["runs"], rows[0]["failed_runs"], rows[0]["attempts_to_solve"]) == ("5", "4", "5")
+
+
+def test_command_line_writes_the_task_table(tmp_path):
+    log, table = tmp_path / "syn.json", tmp_path / "tasks.csv"
+    with open(log, "w", encoding="utf-8") as f:
+        subprocess.run([sys.executable, str(ROOT / "analysis" / "make_synthetic_log.py"), "6"], stdout=f, check=True)
+    out = subprocess.run([sys.executable, str(ROOT / "analysis" / "analyze.py"), str(log), "--tasks", str(table)],
+                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    with open(table, newline="", encoding="utf-8-sig") as f:
+        assert len(list(csv.DictReader(f))) == 6 * 9
+    assert "M6" in out

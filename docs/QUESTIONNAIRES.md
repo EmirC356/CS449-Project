@@ -22,6 +22,7 @@ Used **only to describe the sample** in the report ("participants had taken on a
 | B1 | Which programming courses have you completed? | IF100 · CS201 · CS204 · other: ___ |
 | B2 | How many months have you been programming in Python? | number |
 | B3 | How often do you use AI assistants (ChatGPT, Copilot, …) when your code does not work? | never · rarely · sometimes · often · almost always |
+| B5 | How confident are you in writing and debugging Python code on your own? | 1 (not at all) – 5 (completely), logged as a number (`python_confidence`); added 16 Dec 2026 because the team recruits people who are not very confident in Python |
 | B4 | Which language do you prefer for questionnaires? | English · Türkçe (see §T) |
 
 *Status: **in the app** since 1 Dec 2026 (`BG_ITEMS`, logged as `background`), plus **age** as a number (optional, "prefer not to say" = empty), as the Week 8 demographics slide asks for age as a number. B4 stays on paper (the app runs in English). Gender is not asked (not needed for any analysis; ethics).*
@@ -37,7 +38,7 @@ A single item that feeds the calibration policy (also adjustable with the dial o
 
 ---
 
-## E. After each task: explain the bug (performance measure, 9 per participant)
+## E. After each task: explain the bug (supports H2, 9 per participant)
 
 > In your own words: what was wrong in the code, and why did it give the wrong result?
 
@@ -50,6 +51,26 @@ Scored afterwards by **two raters who do not know the condition**:
 | 2 | Right cause **and** why it produced the wrong result |
 
 Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). Disagreements are resolved by discussion, and the agreed score is analysed. P5 writes 2 example answers per score per task before data collection.
+
+---
+
+## Q. After each explanation: one code question (primary measure of H2, 9 per participant)
+
+> This is the **original code**, before you changed anything: … What does this original code return for `call`?
+
+Four options and "I am not sure" (counts as wrong). **Bold** = what the original (buggy) code returns, so the correct answer; *italic* = the result the code was meant to give. The app scores the answer and logs it as `code_check`; the editor and the help are hidden meanwhile. In the app since 16 Dec 2026. Source of the task type: Lister et al. (2004).
+
+| Task | Call | Options |
+|---|---|---|
+| T5 | `count_passing([50, 60, 50, 70])` | *`4`* · `3` · **`2`** · `0` |
+| T1 | `longest_rise([2, 5, 1, 3, 6, 8])` | `1` · **`2`** · `6` · *`4`* |
+| T3 | `clean_average([120, 130, 60, 80])` | **`90.0`** · `97.5` · *`70.0`* · `0` |
+| T6 | `sum_to(6)` | `20` · *`21`* · `10` · **`15`** |
+| T2 | `most_common_word("Go! stop go. stop GO?")` | *`'go'`* · `'go!'` · **`'stop'`** · `None` |
+| T8 | `identity(4)[0]` | *`[1, 0, 0, 0]`* · **`[1, 1, 1, 1]`** · `[0, 0, 0, 1]` · `[0, 0, 0, 0]` |
+| T7 | `count_vowels("Olive OIL")` | **`2`** · `3` · *`5`* · `0` |
+| T4 | `second_largest([4, 8, 8, 6])` | `4` · *`6`* · `None` · **`8`** |
+| T9 | `first_pair([1, 5, 2, 4, 3], 6)` | `(1, 2)` · **`(2, 3)`** · `None` · *`(0, 1)`* |
 
 ---
 
@@ -78,7 +99,7 @@ Reliability: quadratic-weighted Cohen's κ between the raters (target ≥ .61). 
 - We use the official **6-item short form** (CSDT items 1, 2, 4, 7, 10, 14; published short-form studies typically report α ≈ .75–.95).
 - An item-response-theory study of the short form (*Motivation and Emotion*, 2018) found **item 4** weak. We keep the official 6 items and report α both with and without item 4 (`analysis/analyze.py` does this).
 - Because we use the 6-item short form and adapt the referent to "the AI tutor", **our own α decides** whether the scores can be interpreted (target α ≥ .70, per condition).
-- Pilot (Week 10, after written ethics approval, 2–3 students): check whether "the AI tutor" and each item make sense after a debugging task. Items that score low in condition A (full answer) are expected; this does not need changing, because a low score there *is* the effect we predict.
+- Pilot (2–3 people from the target group, see `EVALUATION_PROTOCOL.md` §4): check whether "the AI tutor" and each item make sense after a debugging task. Items that score low in condition A (full answer) are expected; this does not need changing, because a low score there *is* the effect we predict.
 
 *Status: **in the app** (`AUT_SCALE` in `demo/app.html`, id `LCQ-6-adapted`).*
 
@@ -125,7 +146,7 @@ Instruction line above the items: *"The task" = the three tasks of this part.* T
 
 **Reliability evidence:** Hart & Staveland (1988) validated the 6-subscale structure across multi-year workload experiments, showing reduced between-rater variability compared to unidimensional ratings and strong sensitivity to task demand manipulations. Hart (2006) reviewed 20 years of studies showing that unweighted **Raw TLX (RTLX)** achieves comparable sensitivity and convergent validity to pairwise-weighted TLX with substantially lower administration burden. Test–retest reliability in standardized tasks is strong (e.g., two-week ICC = .71–.81, Brain Sciences, 2020), and we also compute Cronbach's α across the six subscales in our own data as an internal-consistency check.
 
-*Status: **in the app** (wording aligned with the paper form on 19 Nov).*
+*Status: **in the app** (wording aligned with the paper form on 19 Nov). Since 16 Dec 2026 a note under Performance says "0 = perfect, 100 = failure", because P01 probably read the ends the wrong way round; question, ends and scoring are unchanged. Records with the note have `scales.version` 2026-12-16.*
 
 ---
 

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 449 Grup 18 · PP2 Slayt 3, 4, 8: Konuşma &amp; Soru-Cevap Hazırlığı</title>
+<style>
+:root {
+  --bg: #f5f7f8; --surface: #ffffff; --sunken: #ebf0f1; --fg: #15222a; --muted: #53646f; --line: #d4dfe1;
+  --accent: #0f7b6c; --accent-soft: #ddf2ee;
+  --ok: #0c7a43; --ok-soft: #e0f5e9;
+  --warn: #9a5b00; --warn-soft: #fdf1d8;
+  --crit: #b42318; --crit-soft: #fde7e5;
+  --blue: #1d4ed8; --blue-soft: #e4edff;
+  --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: Consolas, "Cascadia Code", monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0f1619; --surface: #162126; --sunken: #1d2b31; --fg: #e7eff1; --muted: #9db2ba; --line: #2a3c43;
+  --accent: #49c5b0; --accent-soft: #153a35;
+  --ok: #61d499; --ok-soft: #143425;
+  --warn: #f2b75e; --warn-soft: #3a2a12;
+  --crit: #ff8c80; --crit-soft: #3e1b18;
+  --blue: #7eaaff; --blue-soft: #192b4c;
+  color-scheme: dark;
+}}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15.5px/1.6 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 26px 18px 80px; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; line-height: 1.15; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16.5px; font-weight: 700; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--sunken); padding: 2px 6px; border-radius: 5px; }
+pre { margin: 0; font: 13.5px/1.55 var(--mono); background: var(--sunken); padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
+.muted { color: var(--muted); }
+.eyebrow { font: 700 11.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+section { margin-top: 36px; display: grid; gap: 14px; }
+.section-head { display: grid; gap: 6px; }
+
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; }
+.card.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.card.warn h3 { color: var(--warn); }
+.card.tip { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+.nav { display: flex; flex-wrap: wrap; gap: 7px; position: sticky; top: 0; z-index: 15; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.nav a { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; font-weight: 600; }
+.nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font: 600 12.5px/1.1 var(--mono); padding: 6px 11px; border-radius: 999px; background: var(--sunken); color: var(--fg); }
+.badge.accent { background: var(--accent-soft); color: var(--accent); }
+
+/* speech lines: the part to say out loud */
+.say { position: relative; background: var(--blue-soft); border-radius: 12px; padding: 14px 16px 14px 52px; font-size: 16.5px; line-height: 1.6; }
+.say::before { content: "EN"; position: absolute; left: 14px; top: 15px; font: 700 11px/1 var(--mono); color: var(--blue); border: 1.5px solid var(--blue); border-radius: 6px; padding: 4px 5px; }
+.say + .say { margin-top: -4px; }
+.do { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: baseline; }
+.do b { font: 700 11px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.step-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.time { font: 600 12.5px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+tr:last-child td { border-bottom: none; }
+td.num { font-weight: 700; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+
+/* Q&A: click to reveal */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details[open] { border-color: var(--accent); }
+summary { cursor: pointer; padding: 13px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font: 700 15px/1 var(--mono); color: var(--accent); width: 12px; flex: none; }
+details[open] summary::before { content: "−"; }
+details .ans { padding: 0 16px 14px 38px; display: grid; gap: 10px; }
+.qa-group { display: grid; gap: 8px; }
+.qa-group h3 { margin-top: 6px; }
+
+.checklist li::marker { color: var(--accent); font-weight: 700; }
+footer { margin-top: 44px; font-size: 13px; color: var(--muted); }
+
+@media print {
+  .nav { display: none; }
+  details { break-inside: avoid; }
+  details .ans { display: grid !important; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">CS 449 · Grup 18 · Progress Presentation II · 3 Aralık 2026</div>
+  <h1>Slayt 3, 4, 8: Konuşma Metni ve Soru-Cevap Hazırlığı</h1>
+  <p class="muted">Metinler slaytlardaki konuşmacı notlarından (en güncel sürüm) alındı. Slaytlardaki her iddia kodda ve belgelerde kontrol edildi. Kontrolde düzeltilmesi gereken yerler sarı kartlarla işaretli. <b>Mavi kutular sesli söylenecek İngilizce cümleler</b>, gerisi senin için Türkçe açıklama.</p>
+  <div class="badges">
+    <span class="badge accent">Toplam ≈ 3,5 dk</span>
+    <span class="badge">Slayt 3 · Canlı demo · ≈ 2 dk</span>
+    <span class="badge">Slayt 4 · Doğrulama · ≈ 40 sn</span>
+    <span class="badge">Slayt 8 · Tasarım iterasyonu · ≈ 60 sn</span>
+  </div>
+</header>
+
+<nav class="nav">
+  <a href="#hazirlik">0 · Demo öncesi</a>
+  <a href="#s3">Slayt 3</a>
+  <a href="#s4">Slayt 4</a>
+  <a href="#s8">Slayt 8</a>
+  <a href="#wifi">Wi-Fi'a geçiş</a>
+  <a href="#sorular">Olası sorular</a>
+  <a href="#degisiklik">"Şunu değiştir" derse</a>
+</nav>
+
+<!-- ============================== 0 ============================== -->
+<section id="hazirlik">
+  <div class="section-head">
+    <div class="eyebrow">0 · Sunumdan 10 dk önce</div>
+    <h2>Demo öncesi kontrol listesi</h2>
+  </div>
+  <div class="card">
+    <ol class="checklist">
+      <li><b>Laptopu baştan hotspota (<code>AndroidAP036a</code>) bağla</b>, Ethernet kablosu varsa çıkar. <code>ipconfig</code> ile Wi-Fi IPv4 adresinin <code>wifi_config.h</code>'deki <code>SERVER_IP</code> ile aynı olduğunu kontrol et. USB ile sunsan bile böyle yap; hoca Wi-Fi isterse hazır olursun (<a href="#wifi">Wi-Fi'a geçiş</a>).</li>
+      <li><code>demo/start_demo.bat</code> dosyasına çift tıkla. İki pencere açılır (Relay ve USB bridge), ikisi de açık kalsın.<br><span class="muted">Elle başlatmak istersen: <code>set PYTHONIOENCODING=utf-8</code>, sonra <code>python demo/server.py</code> ve ayrı pencerede <code>python demo/serial_bridge.py</code>.</span></li>
+      <li><b>Ollama açık olsun</b> (<code>ollama serve</code>, model <code>gpt-oss:20b</code>). İlk ipucu modeli belleğe yüklediği için yavaş gelir. Sunumdan önce bir kez ipucu üret, model ısınsın.</li>
+      <li>Tarayıcıda <code>http://localhost:8765/</code> adresini aç. <b>Free demo</b> seç, üst çubuktan <b>Task = T1</b>, <b>Condition = C</b>.</li>
+      <li>Kutu USB'ye takılı olsun. Sağ üstteki çipte <b>"ESP32 ✓"</b> yazmalı.</li>
+      <li><b>Demo başlamadan "Restart task"a bas.</b> Sarı ışık ve titreşimli ilk teklif (L1) yalnızca görevdeki <i>ilk</i> başarısız çalıştırmada gelir (<code>demo/app.html:1230</code>). Daha önce Run'a bastıysan teklif gelmez.</li>
+      <li><b>Kadranı bir kez 4'e çevir, sonra 2'ye geri getir.</b> Cihaz güven değerini yalnızca kadran <i>değişince</i> gönderir (<code>calibrated_device.ino:446</code>). Ekranın en altındaki gri politika satırında <code>confidence 2</code> yazdığını kontrol et.</li>
+      <li>Yedek video ayrı bir sekmede açık dursun.</li>
+      <li>Ollama çökerse panik yok: Free demo'da T1 için önceden yazılmış ipuçları otomatik devreye girer (<code>demo/app.html:500</code>).</li>
+    </ol>
+  </div>
+  <div class="card tip">
+    <h3>Demoyu yapan iki kişiye</h3>
+    <p>Request'e her bastıktan sonra ipucunun yazılmasının bitmesini bekleyin (yaklaşık 3 sn). Yazma sürerken yeni basış reddedilir: <i>"Still writing the current hint…"</i></p>
+  </div>
+</section>
+
+<!-- ============================== Slide 3 ============================== -->
+<section id="s3">
+  <div class="section-head">
+    <div class="eyebrow">Slayt 3 · Working prototype · ≈ 2 dk</div>
+    <h2>Live Demo: One Debugging Task, End to End</h2>
+    <p class="muted">Biri kutuda, biri ekranda. Metni okuma, yaparak göster.</p>
+  </div>
+
+  <div class="card">
+    <div class="step-head"><h3>Açılış</h3><span class="time">10 sn</span></div>
+    <p class="say">Now let's see it working. This is Condition C, our calibrated mode, with task T1: the function should return the length of the longest rising run in a list. The code has exactly one bug.</p>
+  </div>
+
+  <div class="card">
+    <div class="step-head"><h3>1 · Rate &amp; run</h3><span class="time">20 sn</span></div>
+    <p class="do"><b>Yap</b> Kadranı 2'ye çevir → ekranda Run'a bas</p>
+    <p class="say">I turn the confidence dial to 2: I'm not very sure. I run the code, and two of the four tests fail. Because my confidence is low and my first run failed, the tutor offers help: the box glows yellow and vibrates, so I don't have to look away from the code.</p>
+  </div>
+
+  <div class="card">
+    <div class="step-head"><h3>2 · Ask for help</h3><span class="time">35 sn</span></div>
+    <p class="do"><b>Yap</b> Yeşil Request; ipucu bitince tekrar, sonra bir kez daha</p>
+    <p class="say">Green Request. Level 1 only tells me <i>where</i> to look. Again: level 2 names the <i>concept</i>, in general terms. Again: level 3 says what is wrong and why, but not the exact fix. The full fix, level 4, stays locked until I run my code once more, so the student always takes the last step.</p>
+  </div>
+
+  <div class="card">
+    <div class="step-head"><h3>3 · Block offers</h3><span class="time">25 sn</span></div>
+    <p class="do"><b>Yap</b> Kırmızı Defer → LED sönük yeşil; sonra siyah Silence → LED mavi</p>
+    <p class="say">Red Defer means "not now": the LED turns dim green and offers pause for two minutes. Black Silence turns offers off completely: blue. This state lives on the ESP32 itself; the app follows the device. From now on no offer reaches me, no light and no vibration, but Request still works whenever <i>I</i> want help.</p>
+  </div>
+
+  <div class="card warn">
+    <h3>⚠ Slayttaki not demoda gerçekleşmeyecek</h3>
+    <p>Not, <i>"the box refuses it, <code>offer_blocked</code> appears in the log"</i> diyor. <b>Normal demo akışında bu olmaz.</b> Silence açıkken uygulama teklifi cihaza hiç göndermez ve logda <code>offer_suppressed (reason: silenced)</code> görünür (<code>demo/app.html:1202</code>).</p>
+    <p>Cihazın teklifi kendisinin reddetmesi (<code>offer_blocked</code>) ikinci bir güvenlik katmanı. Sadece uygulama ile cihaz arasında durum farkı olduğunda devreye girer (örneğin bağlantı koptuğunda). Bunu V4'te doğrudan cihaza teklif göndererek test ettik (9/9). Logda <code>offer_blocked</code> aramaya kalkma. Sorulursa şöyle de:</p>
+    <p class="say">The app already knows the device is silenced, so it doesn't even send the offer. If an offer reaches the device anyway, for example after a reconnect, the ESP32 refuses it itself. We tested that directly on the board in V4, nine out of nine.</p>
+  </div>
+
+  <div class="card">
+    <div class="step-head"><h3>4 · Change it live</h3><span class="time">20 sn</span></div>
+    <p class="say">And if you'd like to change the device's behaviour right now, we can: the vibration pattern, the Defer length, or the connection, without restarting the task.</p>
+    <p class="muted">En güvenli seçenekler: <b>Settings → Device → Haptic pattern / Defer length → Send</b>. Ya da kutuda <b>DEFER + SILENCE'ı 2 sn basılı tut</b>, sonraki titreşim desenine geçer ve mor yanar. Hoca "Wi-Fi'a geç, kabloyu çıkar" derse adımlar <a href="#wifi">Wi-Fi'a geçiş</a> bölümünde.</p>
+  </div>
+
+  <div class="card">
+    <div class="step-head"><h3>Kapanış</h3><span class="time">10 sn</span></div>
+    <p class="say">Implemented: the three conditions, three tasks per condition, live hints and the device. Still in development: the reviewed, frozen hints we will use in the study.</p>
+  </div>
+
+  <div class="card">
+    <h3>T1'deki hata (sorulursa)</h3>
+    <p>Son satır <code>return best</code> yerine <code>return max(best, current)</code> olmalı. <code>best</code> sadece <code>else</code> dalında güncelleniyor, yani listenin <b>sonuna kadar süren</b> artan seri hiç sayılmıyor. <code>[5,1,2,3]</code> için 3 yerine 1 döner, <code>[4,6,8,10]</code> için 4 yerine 1 döner. Bu yüzden 4 testten 2'si kalıyor.</p>
+<pre>def longest_rise(nums):
+    if not nums:
+        return 0
+    best = 1
+    current = 1
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i - 1]:
+            current += 1
+        else:
+            best = max(best, current)
+            current = 1
+    return best          # hata: return max(best, current) olmalı</pre>
+  </div>
+</section>
+
+<!-- ============================== Slide 4 ============================== -->
+<section id="s4">
+  <div class="section-head">
+    <div class="eyebrow">Slayt 4 · Verification on the boxed device · ≈ 40 sn</div>
+    <h2>The Boxed Device Works in Real Time</h2>
+  </div>
+
+  <div class="card">
+    <p class="say">We measured instead of assuming. The median round trip over USB is 14.9 milliseconds, and all 150 measured trips, 100 over USB and 50 over Wi-Fi, stayed under the 100-millisecond limit for an instant response. 150 of 150 button presses arrived, with no double presses. The device blocked offers correctly in 9 of 9 state steps, and switching from USB to Wi-Fi in the middle of a task took 2.25 seconds without a reset.</p>
+    <p class="say">V3: the first two experts found the vibration weak through the case, so we made the burst longer, four times 450 milliseconds; the third expert felt it clearly.</p>
+  </div>
+
+  <div class="card">
+    <h3>Bilmen gereken sayılar <span class="muted" style="font-weight:400">· <code>docs/VERIFICATION_RESULTS.md</code></span></h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Test</th><th>Sonuç</th><th>Detay</th></tr></thead>
+      <tbody>
+        <tr><td>V1 · USB</td><td class="num">medyan 14.91 ms</td><td>p95 16.10 · max 25.58 · 100/100 ping</td></tr>
+        <tr><td>V1 · Wi-Fi</td><td class="num">medyan 14.98 ms</td><td>p95 30.06 · max 86.18 · 50/50 ping</td></tr>
+        <tr><td>V2 · Butonlar</td><td class="num">150/150</td><td>buton başına 50 basış · en kısa aralık 316 ms · firmware debounce 30 ms (<code>calibrated_device.ino:77</code>)</td></tr>
+        <tr><td>V3 · Titreşim</td><td class="num">Hissedildi</td><td>E1 ve E2 zayıf buldu → burst 4×220 ms'den <b>4×450 ms açık / 90 ms kapalı</b> desene çıkarıldı (<code>calibrated_device.ino:196</code>) → E3 net hissetti</td></tr>
+        <tr><td>V4 · AI filtresi</td><td class="num">9/9</td><td>silenced/deferred iken red · defer cihazda kendi kendine bitti (4.79 s) · canlı ayar onayı · 17 olayda kesintisiz <code>seq</code></td></tr>
+        <tr><td>V5 · Geçiş</td><td class="num">2.25 s / 0.09 s</td><td>USB → Wi-Fi / Wi-Fi → USB · reset yok · <code>seq 5 → 84</code> kesintisiz</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>14.9 ms tam olarak neyi ölçüyor?</h3>
+    <p><code>analysis/verify_hardware.py</code>, laptoptan bir <code>ping</code> gönderir. Yol şöyle: <code>server.py</code> → <code>serial_bridge.py</code> → USB → ESP32 → ESP32'nin <code>ack</code> cevabı aynı yoldan geri. Bu süre <b>cihaz bağlantısının gidiş-dönüşü</b>. LLM'in ipucu üretme süresini (~3 s) ve tarayıcının ekrana çizme süresini <b>içermez</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Testlerin yakaladığı gerçek hatalar <span class="muted" style="font-weight:400">· iyi bir cevap malzemesi</span></h3>
+    <ul>
+      <li><b>E-1: Windows'un USB sürücüsü (CP210x) satır başındaki baytları ara sıra bozuyordu.</b> V2'de 1 basış kayboldu (<code>seq 387</code>). Çözüm: <code>serial_bridge.py:70</code> içindeki <code>extract_json_event()</code> bozuk satırı kurtarıyor. Tekrar testte 50/50.</li>
+      <li><b>E-2: Wi-Fi açılırken ESP32 voltaj düşüşü yüzünden kendini resetliyordu (brownout).</b> Çözüm: verici gücü düşürüldü ve kısa koruma eklendi (<code>calibrated_device.ino:318</code>, <code>startWifi</code>).</li>
+      <li><b>E-3: Köprü, ESP32'nin kendi <code>ack</code> mesajlarını cihaza geri yazıyordu ve sonsuz bir yankı döngüsü oluşuyordu.</b> Wi-Fi p95 131.9 ms'ye çıkmıştı. Köprüye <code>source != "esp32"</code> filtresi eklendi, p95 30.06 ms'ye indi.</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h3>⚠ V3 en zayıf nokta</h3>
+    <p>Varsayılan <code>burst</code> desen <b>her seviyede aynı</b> 4 darbeyi veriyor, yani seviyeyi dokunuşla kodlamıyor. Seviyeyi kodlayan desen <code>pulses</code> (L1 = 1 darbe … L4 = 4 darbe), ama kutunun içinden zayıf kalıyordu. "Hissedildi" sonucu da tek bir uzmana (E3) dayanıyor.</p>
+    <p>Slayttaki <i>"Targets were fixed before testing"</i> ifadesi V1, V2, V4 ve V5 için doğru. V3'ün protokoldeki hedefi farklıydı (5 pilot kullanıcı, seviyeyi tanıma ≥ %90). <b>V3'ü "önceden sabitlendi" diye savunma.</b></p>
+  </div>
+</section>
+
+<!-- ============================== Slide 8 ============================== -->
+<section id="s8">
+  <div class="section-head">
+    <div class="eyebrow">Slayt 8 · Design iteration · ≈ 60 sn</div>
+    <h2>What Changed Since PP1, and the Evidence Behind It</h2>
+  </div>
+
+  <div class="card">
+    <p class="say">Since PP1, the breadboard became a 3D-printed box, the wireframes a working IDE, our own autonomy items were replaced by the validated LCQ-6 scale, and the app now logs behaviour metrics, not only surveys. Every change follows the same rule: problem, log evidence, change, re-check.</p>
+    <p class="say">Two examples. E1 needed 58 seconds to find the Continue button, so it now sits inside the test results, where the eyes already are, and onboarding dropped from 2 minutes 17 seconds to about one minute.</p>
+    <p class="say">In the event log we saw that clicking Run with unchanged code still counted toward help, 38 of 39 runs in one task, so you could get help just by clicking. Now only edited runs count. Offers also stayed silent at confidence 4 or 5 although the code kept failing, 11 offers suppressed in 36 failed runs. Now, after 6 failed edited attempts, the tutor offers help anyway, but Silence and Defer are always respected.</p>
+    <p class="say">The last row came from our instructor: with one task per condition, task difficulty was mixed up with the condition, and T3 was much harder for all three experts. Now every condition gets one easy, one medium and one hard task.</p>
+  </div>
+
+  <div class="card warn">
+    <h3>⚠ "E3 Run'a 38 kez bastı" deme</h3>
+    <p>Uzman oturumlarında ekip, tekliflerin çalışıp çalışmadığını görmek için <b>bazen bilerek</b> yanlış kod çalıştırdı. 38 çalıştırmanın ne kadarının E3'ten, ne kadarının bu testten geldiğinden emin değilsen <b>"the log showed…"</b> de.</p>
+    <p>Önemli olan bulgunun kendisi: politika, tıklayarak kandırılabiliyordu. Literatürde buna "gaming the system" deniyor (Baker et al., 2004; kaynakça slaytında var).</p>
+  </div>
+
+  <div class="card">
+    <h3>Her satırın kodda karşılığı <span class="muted" style="font-weight:400">· hoca "göster" derse</span></h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Satır</th><th>Değişiklik</th><th>Nerede</th></tr></thead>
+      <tbody>
+        <tr><td class="num">HE-1</td><td>Ekran renkleri = fiziksel butonlar (yeşil / kırmızı / siyah)</td><td><code>.dot r/d/s</code> ve teklif bandı (<code>app.html:1827</code>)</td></tr>
+        <tr><td class="num">HE-2</td><td>"Continue" sonuçların içinde, yeşil</td><td><code>ready-cta</code>: <code>app.html:140</code>, <code>app.html:1950</code></td></tr>
+        <tr><td class="num">HE-3</td><td>3 adımlı başlangıç</td><td>görev öncesi pencere: <code>app.html:318–339</code></td></tr>
+        <tr><td class="num">HE-4 / 10</td><td>Güven 4–5'te 6 başarısız düzenlemeden sonra teklif</td><td><code>STUCK_ATTEMPTS = 6</code>: <code>app.html:626</code> · kural: <code>app.html:1242</code></td></tr>
+        <tr><td class="num">HE-9</td><td>Değişmemiş kod sayılmaz</td><td><code>app.html:1209–1216</code> (<code>unchanged_code_run_ignored</code>)</td></tr>
+        <tr><td class="num">HE-7</td><td>Kadran yönü ters çevrildi</td><td><code>calibrated_device.ino:450</code>: <code>4095 - analogRead(POT)</code></td></tr>
+        <tr><td class="num">HE-5 / 8</td><td>Daha uzun titreşim</td><td><code>calibrated_device.ino:196</code> (burst), <code>vibMs = 600</code> (<code>:85</code>)</td></tr>
+        <tr><td class="num">Hoca</td><td>Her koşulda kolay / orta / zor</td><td><code>SETS</code>: <code>app.html:612</code> · süreler 5/7/10 dk: <code>app.html:613</code></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card tip">
+    <h3>HE-9'u canlı kanıtlamanın en kolay yolu</h3>
+    <p>Kodu değiştirmeden Run'a iki kez bas. Ekranda <i>"Same code as your last run… this run does not count toward help offers"</i> yazar.</p>
+  </div>
+
+  <div class="card">
+    <h3>"16 iterasyon" nasıl sayılıyor</h3>
+    <p>Uzmanlardan 9 (HE-1, 2, 3, 4, 6, 7, 8, 9, 10) + kendi donanım testlerimizden 7 (I-1, I-2, I-3, E-1, E-2, E-3, E-4) = <b>16</b>. Hocanın önerisi bunlara ek; pilotta kontrol edilecek.</p>
+  </div>
+</section>
+
+<!-- ============================== Wi-Fi ============================== -->
+<section id="wifi">
+  <div class="section-head">
+    <div class="eyebrow">Hoca "cihazı çıkar, Wi-Fi'a geç" derse</div>
+    <h2>USB'den Wi-Fi'a geçiş ve kabloyu çıkarma</h2>
+    <p class="muted">Firmware artık bağlantı seçimini kaydediyor. Wi-Fi'a geçirilen cihaz USB'den çıkarılıp powerbanka ya da başka bir laptopa takılınca yine Wi-Fi ile bağlanır.</p>
+  </div>
+
+  <div class="card">
+    <h3>Bir kez, sunumdan önce (evde)</h3>
+    <ol class="checklist">
+      <li><b>Yeni firmware'i yükle.</b> Cihazı USB ile tak. <code>start_demo.bat</code> pencereleri kapalı olsun, köprü portu meşgul eder. Arduino IDE'de <code>firmware/calibrated_device</code> → kart: <i>ESP32 Dev Module</i> → Upload. Ya da komut satırından (<code>COMx</code> yerine cihazın portu):
+<pre>arduino-cli compile --upload -p COMx --fqbn esp32:esp32:esp32 firmware/calibrated_device</pre></li>
+      <li>Telefonda hotspotu aç: ad <code>AndroidAP036a</code>, bant <b>2.4 GHz</b>. ESP32 5 GHz ağları göremez.</li>
+      <li>Laptopu hotspota bağla → <code>ipconfig</code> → Wi-Fi IPv4 adresi. <code>wifi_config.h</code>'deki <code>SERVER_IP</code> (şu an <code>10.243.137.146</code>) farklıysa düzelt ve firmware'i yeniden yükle.</li>
+      <li>Windows: Ayarlar → Ağ ve İnternet → Wi-Fi → <code>AndroidAP036a</code> → Ağ profili: <b>Özel (Private)</b>. <code>server.py</code> ilk çalıştığında izin sorarsa <b>Özel ağlar</b> kutusunu işaretle.</li>
+      <li>Aşağıdaki sınıf adımlarını evde bir kez baştan sona dene.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>Sınıfta</h3>
+    <ol class="checklist">
+      <li>Laptop hotspota bağlı, IP aynı (kontrol listesinin 1. maddesi). <b>Hotspotu kapatıp açma</b>, IP değişebilir.</li>
+      <li><code>start_demo.bat</code> → demo normal şekilde USB ile.</li>
+      <li>Hoca isteyince: <b>Settings → Device → Transport: Wi-Fi → Send.</b> Birkaç saniye içinde sağ üstte yine "ESP32 ✓" yazmalı ve LED kırmızı yanıp sönmemeli.</li>
+      <li><b>Cihazı USB'den çıkar, powerbanka ya da başka bir laptopa tak.</b> Cihaz baştan açılır ve birkaç saniye içinde Wi-Fi ile tekrar bağlanır ("ESP32 ✓"). Uygulamayı yeniden başlatma.</li>
+    </ol>
+    <p class="say">Now I switch the connection to Wi-Fi from the settings, and unplug the cable. The device remembers its connection, so on a power bank it reconnects wirelessly in a few seconds, and everything keeps working.</p>
+  </div>
+
+  <div class="card tip">
+    <h3>2 Aralık'ta bulunan ve düzeltilen sorun <span class="muted" style="font-weight:400">· slayt 8 için de iyi bir örnek</span></h3>
+    <p>Wi-Fi açılırken radyonun çektiği ani akım, kutunun USB beslemesini voltaj düşüşü eşiğinin altına indiriyordu (brownout) ve cihaz döngü hâlinde resetleniyordu. Kanıt: koruma açıkken her Wi-Fi açılışında <code>Brownout detector was triggered</code>.</p>
+    <ul>
+      <li><b>Önce:</b> Wi-Fi kayıtlıyken 6 açılıştan 1'i bağlanıyordu. Canlı geçiş 3 denemede 5, 1 ve 0 kez resetlendi.</li>
+      <li><b>Düzeltme:</b> Radyo açılırken işlemci 80 MHz'de çalışıyor (<code>calibrated_device.ino:327</code>). Tek başına koruma kapatma 1/6, tek başına 80 MHz 2/6 verdi; ikisi birlikte 6/6.</li>
+      <li><b>Sonra:</b> 12 açılıştan 11'i bağlandı (4,4–7,2 sn; biri 20 sn içinde bağlanmadı ama çökmedi). Canlı geçiş 3/3. Hiç reset yok.</li>
+    </ul>
+    <p class="say">When we tested Wi-Fi start on the boxed device, the radio's current spike pulled the supply below the brownout threshold and the ESP32 kept resetting. Running the CPU at 80 MHz while the radio starts fixed it: 11 of 12 cold boots and 3 of 3 live switches connected, without a single reset. The real fix is a capacitor or a separate supply in enclosure v2.</p>
+  </div>
+
+  <div class="card warn">
+    <h3>⚠ Bilmen gerekenler</h3>
+    <ul>
+      <li><b>Powerbank ile bu akşam bir kez dene.</b> Testlerin hepsi laptopun USB gücüyle yapıldı. Powerbankın gücü daha zayıfsa sonuç farklı olabilir. LED düzensiz beyaz/yeşil yanıp sönüyorsa cihaz yine resetleniyor demektir; o zaman güç için başka bir laptop kullan.</li>
+      <li><b>Wi-Fi bağlanmazsa</b> (LED 2 saniyede bir kırmızı yanıp söner): cihazı sunum yapan laptopa geri tak. Köprü portu açınca cihaza <code>transport serial</code> gönderiyor (<code>serial_bridge.py:165</code>), cihaz kendiliğinden USB'ye döner ve demo devam eder.</li>
+      <li>Aynı sebeple <b>Wi-Fi'dayken cihazı güç için sunum yapan laptopa takma</b>, köprü onu USB'ye geri çeker. Powerbank ya da başka bir laptop kullan.</li>
+      <li>Kabloyu çıkarınca cihaz yeniden başlar: <b>Silence ve Defer sıfırlanır.</b> Bu normal. "Durum korunur" deme.</li>
+      <li>Bazı powerbanklar az akım çekilince kendini kapatır. Cihaz bir süre sonra kararırsa sebep bu.</li>
+      <li>Demodan sonra cihaz Wi-Fi modunda kayıtlı kalır. Bir dahaki USB kullanımında <code>start_demo.bat</code> çalışan laptopa takman yeterli, köprü USB'ye çevirir.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== Q&A ============================== -->
+<section id="sorular">
+  <div class="section-head">
+    <div class="eyebrow">Olası sorular · tıkla, cevabı aç</div>
+    <h2>Olası sorular ve kısa cevaplar</h2>
+    <p class="muted">Önce cevabı kendin söylemeye çalış, sonra aç.</p>
+  </div>
+
+  <div class="qa-group">
+    <h3>Slayt 3 · Demo</h3>
+    <details><summary>"What if the AI gives away the answer at level 1?"</summary><div class="ans">
+      <p class="say">That's a known limitation of live generation: the 20B local model sometimes says too much at L1 or L2. The level rules are in the prompt, but for the study we will use reviewed, frozen hints, so participants never see live-generated text.</p>
+      <p class="muted">Kurallar: <code>LEVEL_RULES</code>, <code>app.html:690</code></p>
+    </div></details>
+    <details><summary>"Why is level 4 locked?"</summary><div class="ans">
+      <p class="say">So the student tries once more after the targeted hint. Otherwise they could jump straight to the answer, which is Condition A.</p>
+      <p class="muted"><code>app.html:1329</code></p>
+    </div></details>
+    <details><summary>"Why does the tutor offer help at confidence 2 but not at 4?"</summary><div class="ans">
+      <p class="say">At 4 or 5 the learner says they're confident, so offers pause. But self-report can be wrong, so after 6 failed edited attempts it offers anyway. Request always works.</p>
+      <p class="muted"><code>offersBlocked</code>: <code>app.html:1177</code></p>
+    </div></details>
+    <details><summary>"What does the device do that on-screen buttons can't?"</summary><div class="ans">
+      <p class="say">Three things: eyes-free cues, light and vibration while the eyes stay on the code (Brewster &amp; Brown, 2004); it owns the help state and refuses interruptions (McFarlane, 2002); and a physical dial for confidence.</p>
+    </div></details>
+    <details><summary>"What happens if the cable comes out?"</summary><div class="ans">
+      <p class="say">The bridge waits for the port and reconnects by itself. The device keeps its Silence and Defer state, sends a hello, and the app adopts it.</p>
+      <p class="muted"><code>serial_bridge.py:144</code>, <code>app.html:1080</code></p>
+    </div></details>
+    <details><summary>"What if Wi-Fi drops in the middle of a task?"</summary><div class="ans">
+      <p class="say">The device retries every two seconds. If Wi-Fi doesn't come back, we plug it into the laptop and the bridge switches it back to USB within a few seconds, without restarting the task.</p>
+      <p class="muted">Yeniden deneme: <code>ws.setReconnectInterval(2000)</code> (<code>calibrated_device.ino</code>, <code>startWifi</code>) · USB'ye dönüş: <code>serial_bridge.py:165</code></p>
+    </div></details>
+    <details><summary>"Which model, and is student code sent anywhere?"</summary><div class="ans">
+      <p class="say">A local model, gpt-oss 20B through Ollama, about 3 seconds per hint. It runs on the laptop, so no code leaves the machine.</p>
+    </div></details>
+  </div>
+
+  <div class="qa-group">
+    <h3>Slayt 4 · Doğrulama</h3>
+    <details><summary>"Is 14.9 ms the time until the hint appears?"</summary><div class="ans">
+      <p class="say">No. It's the device round trip: laptop to ESP32 and back. Generating a hint takes about 3 seconds. "Real time" here means the device reacts and keeps its state instantly.</p>
+    </div></details>
+    <details><summary>"Why 100 ms, and why p95?"</summary><div class="ans">
+      <p class="say">Under about 100 ms a response feels instantaneous (Miller, 1968; Nielsen, 1993). Our pre-set target was p95 under 200 ms. We look at the 95th percentile because users notice the slow cases, not the average.</p>
+    </div></details>
+    <details><summary>"Is one expert enough for V3?"</summary><div class="ans">
+      <p class="say">No. It's a signal, not proof. The protocol's V3 test, 5 pilot users identifying the offers with their eyes on the code, is still to be done in the pilot.</p>
+    </div></details>
+    <details><summary>"Can the learner feel which level is offered?"</summary><div class="ans">
+      <p class="say">We traded level encoding for noticeability: the level pulses were too weak through the case, so the default is a strong burst that says "an offer is waiting", and the level is shown on screen. The pulses pattern is still selectable live.</p>
+      <p class="muted">Canlı göstermek istersen: Settings → Device → Haptic pattern = "level pulses".</p>
+    </div></details>
+    <details><summary>"How did you detect double presses?"</summary><div class="ans">
+      <p class="say">Every event has a sequence number. We pressed each button 50 times and checked for exactly 50 events and no two within 100 ms. The shortest gap was 316 ms.</p>
+    </div></details>
+  </div>
+
+  <div class="qa-group">
+    <h3>Slayt 8 · İterasyon</h3>
+    <details><summary>"Are these improvements proven?"</summary><div class="ans">
+      <p class="say">They are re-checked, not proven. The next expert or a replay of the log confirmed each fix, but these are single evaluators. The pilot with students will check them properly.</p>
+      <p class="muted">Örneğin 2:17 → 62 s, farklı iki kişiden ölçüldü, n = 1. Kontrollü bir karşılaştırma değil.</p>
+    </div></details>
+    <details><summary>"Why 6 attempts?"</summary><div class="ans">
+      <p class="say">It's a design choice, not derived from data. It's one constant in the code, and the pilot will tell us if it's too early or too late.</p>
+      <p class="muted">Dürüst cevap bu. Gerekçe uydurma.</p>
+    </div></details>
+    <details><summary>"Doesn't offering help at confidence 5 hurt autonomy?"</summary><div class="ans">
+      <p class="say">It's only an offer: nothing is shown until the learner presses Request, and Silence and Defer are never overridden.</p>
+      <p class="muted">Kodda yalnızca <code>high_confidence</code> engeli aşılabiliyor: <code>app.html:1201</code></p>
+    </div></details>
+    <details><summary>"Why keep T3 if it's so hard?"</summary><div class="ans">
+      <p class="say">It's now the hard task, and every condition gets one easy, one medium and one hard task, so difficulty no longer favours one condition. Our difficulty labels are still an estimate; the pilot checks the solve rates.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============================== Changes ============================== -->
+<section id="degisiklik">
+  <div class="section-head">
+    <div class="eyebrow">Canlı değişiklik</div>
+    <h2>Hoca "şunu değiştir" derse</h2>
+  </div>
+
+  <div class="card tip">
+    <p><b><code>app.html</code> değişiklikleri için sunucuyu yeniden başlatmak gerekmez.</b> Kaydet ve tarayıcıda <b>F5</b> yap: <code>server.py</code> dosyayı her istekte yeniden okuyor (<code>server.py:60</code>). F5 açık görevi sıfırlar; Free demo'da görevi tekrar seç.</p>
+    <p>Firmware değişiklikleri Arduino IDE'den yeniden yükleme ister (~1 dk). Derste mümkünse <b>canlı ayarları</b> öner.</p>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>İstek</th><th>Kod yazmadan (canlı)</th><th>Kodda nerede</th></tr></thead>
+      <tbody>
+        <tr><td>Defer süresi</td><td>Settings → Device → Defer length → Send</td><td>firmware <code>deferS = 120</code> (<code>calibrated_device.ino:88</code>) · uygulama <code>DEFER_MS</code> (<code>app.html:658</code>)</td></tr>
+        <tr><td>Titreşim deseni / süresi / şiddeti</td><td>Settings → Device · ya da kutuda DEFER + SILENCE 2 sn basılı</td><td><code>vibrateLevel</code> (<code>calibrated_device.ino:192</code>)</td></tr>
+        <tr><td>LED parlaklığı</td><td>Settings → Device</td><td><code>updateLed</code> (<code>calibrated_device.ino:217</code>)</td></tr>
+        <tr><td>LED renkleri</td><td class="muted">yok</td><td><code>calibrated_device.ino:222</code> (sarı), <code>:225</code> (mavi), <code>:226</code> (yeşil). Yeniden yükleme gerekir</td></tr>
+        <tr><td>USB ↔ Wi-Fi</td><td>Settings → Device → Transport</td><td>hotspot ve <code>wifi_config.h</code> gerekir</td></tr>
+        <tr><td>"6 yerine 3 denemede teklif gelsin"</td><td class="muted">yok</td><td><code>STUCK_ATTEMPTS</code> (<code>app.html:626</code>) → F5</td></tr>
+        <tr><td>"Aynı sonuç 3 yerine 2 kez yetsin"</td><td class="muted">yok</td><td><code>S.streak &gt;= 3</code> (<code>app.html:1233</code>). Metinler de "3" diyor: <code>app.html:633</code> ve <code>app.html:1919</code></td></tr>
+        <tr><td>"Güven eşiği 4 değil 5 olsun"</td><td class="muted">yok</td><td><code>app.html:1181</code> ve <code>app.html:1242</code></td></tr>
+        <tr><td>"L4 kilidi olmasın"</td><td class="muted">yok</td><td><code>app.html:1329</code> (ayrıca <code>:1235</code>, <code>:1244</code>)</td></tr>
+        <tr><td>"İpucu seviyelerini değiştir"</td><td class="muted">yok</td><td><code>LEVEL_RULES</code> (<code>app.html:690</code>)</td></tr>
+        <tr><td>Kadran yönü</td><td class="muted">yok</td><td><code>calibrated_device.ino:450</code></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>Değişiklikten sonra testler hâlâ geçiyor mu? <span class="muted" style="font-weight:400">· ~10 sn</span></h3>
+<pre>node --test tests/*.test.mjs
+python -m pytest -q tests</pre>
+  </div>
+</section>
+
+<footer>Kaynaklar: slayt konuşmacı notları · <code>demo/app.html</code> · <code>firmware/calibrated_device/calibrated_device.ino</code> · <code>docs/VERIFICATION_RESULTS.md</code> · <code>docs/participant_feedbacks/pp2_evaluation_summary.md</code> · <code>docs/EVALUATION_PROTOCOL.md</code> §5.3. Satır numaraları 2 Aralık 2026 itibarıyla.</footer>
+
+</div>
+</body>
+</html>
