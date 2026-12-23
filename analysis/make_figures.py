@@ -48,8 +48,8 @@ def holm_pairs(y):
     pairs = [(0, 1), (0, 2), (1, 2)]
     raw = []
     for i, j in pairs:
-        d = y[:, i] - y[:, j]
-        raw.append(1.0 if np.allclose(d, 0) else stats.wilcoxon(y[:, i], y[:, j]).pvalue)
+        d = an.paired_diff(y[:, i], y[:, j])
+        raw.append(1.0 if np.allclose(d, 0) else stats.wilcoxon(d).pvalue)
     adj = an.holm(raw)
     return {("ABC"[i], "ABC"[j]): p for (i, j), p in zip(pairs, adj)}
 
@@ -166,10 +166,13 @@ def main():
         if measure == "time_s":
             y = y / 60.0
         paired_dots(ax, y, ylabel, title, compare, jitter=0.07, ylim=ylim, fmt=fmt, thirds=measure == "understanding")
+    from scipy import stats
+    max_omni_p = max(stats.friedmanchisquare(*an.complete_matrix(rows, m)[0].T).pvalue
+                     for m in ("success", "understanding", "aut_mean", "time_s"))
     fig.suptitle(f"Main study, n = {len(kept)} (P03–P26): all four hypotheses supported",
                  x=0.06, ha="left", fontsize=15, fontweight="bold", color=TEXT)
     fig.text(0.06, 0.005, "Dots = participants, grey lines join one participant. Large dot = mean ± 95% CI. "
-             "Wilcoxon signed-rank, Holm-adjusted (Friedman omnibus p ≤ .003 for every measure).",
+             f"Wilcoxon signed-rank, Holm-adjusted (Friedman omnibus p ≤ {f'{max_omni_p:.3f}'.lstrip('0')} for every measure).",
              fontsize=9, color=TEXT2)
     fig.tight_layout(rect=(0, 0.02, 1, 0.96))
     fig.savefig(out / "fig0_overview_H1-H4.png")

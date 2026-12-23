@@ -259,13 +259,65 @@ def rm_anova(y):
                 eta_p2=ss_cond / (ss_cond + ss_err) if ss_cond + ss_err > 0 else float("nan"))
 
 
+def paired_diff(a, b):
+    """a - b without floating-point noise. Shares such as 1/3 and 2/3 give 1 - 2/3 != 2/3 - 1/3 in the last
+    bit, so equal differences would get different ranks in the signed-rank test instead of a shared one."""
+    return np.round(np.asarray(a, dtype=float) - np.asarray(b, dtype=float), 9)
+
+
 def rank_biserial(a, b):
-    d = np.asarray(a) - np.asarray(b)
+    d = paired_diff(a, b)
     d = d[d != 0]
     if not len(d):
         return 0.0
     r = stats.rankdata(np.abs(d))
     return (r[d > 0].sum() - r[d < 0].sum()) / r.sum()
+
+
+def wilcoxon_r(a, b) -> float:
+    """Signed Wilcoxon effect size r = Z / sqrt(N) over the full sample N (Rosenthal, 1991).
+    Unlike rank_biserial (which drops zero-difference ties), r scales with the full N, so a small
+    number of discordant pairs does not produce |r| = 1."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    d = paired_diff(a, b)
+    n = len(d)
+    nz = d[d != 0]
+    if n == 0 or not len(nz):
+        return 0.0
+    ranks = stats.rankdata(np.abs(nz))
+    r_pos, r_neg = ranks[nz > 0].sum(), ranks[nz < 0].sum()
+    sign = 1.0 if r_pos > r_neg else (-1.0 if r_neg > r_pos else 0.0)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            res = stats.wilcoxon(d, method="approx")
+        z = float(res.zstatistic)
+    except ValueError:
+        return 0.0
+    if math.isnan(z):
+        return 0.0
+    return float(sign * abs(z) / math.sqrt(n))
+
+
+def hodges_lehmann(d) -> float:
+    """Hodges-Lehmann pseudomedian shift: median of pairwise Walsh averages (d_i + d_j) / 2 (i <= j)."""
+    d = np.asarray(d, dtype=float)
+    if not len(d):
+        return float("nan")
+    i, j = np.triu_indices(len(d))
+    return float(np.median(0.5 * (d[i] + d[j])))
+
+
+def bootstrap_ci(d, fn, n_boot=2000, alpha=ALPHA, seed=0):
+    """Deterministic percentile bootstrap (1 - alpha) confidence interval for a 1-D difference array."""
+    d = np.asarray(d, dtype=float)
+    if not len(d):
+        return float("nan"), float("nan")
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(d), size=(n_boot, len(d)))
+    vals = np.fromiter((fn(d[row]) for row in idx), dtype=float, count=n_boot)
+    lo, hi = np.percentile(vals, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    return float(lo), float(hi)
 
 
 def cohen_d_av(a, b) -> float:
@@ -391,25 +443,38 @@ def pairwise_lines(res):
     y, n = res["y"], res["y"].shape[0]
     ps, rows = [], []
     for i, j in combinations(range(3), 2):
+        a, b = y[:, i], y[:, j]
+        d = paired_diff(a, b)
         if res["parametric"]:
-            t, p = stats.ttest_rel(y[:, i], y[:, j])
-            d = y[:, i] - y[:, j]
-            dz = d.mean() / d.std(ddof=1) if d.std(ddof=1) > 0 else float("nan")
-            rows.append((i, j, f"t({n - 1}) = {t:.2f}", f"d = {cohen_d_av(y[:, i], y[:, j]):.2f}, d_z = {dz:.2f}"))
+            t, p = stats.ttest_rel(a, b)
+            sd = d.std(ddof=1)
+            dz = d.mean() / sd if sd > 0 else float("nan")
+            se = sd / math.sqrt(n) if n > 1 else 0.0
+            half = float(stats.t.ppf(1 - ALPHA / 2, n - 1) * se) if n > 1 else 0.0
+            m = float(d.mean())
+            rows.append((i, j, f"t({n - 1}) = {t:.2f}",
+                         f"d = {cohen_d_av(a, b):.2f}, d_z = {dz:.2f}",
+                         f"Δ_mean = {m:.2f} [{m - half:.2f}, {m + half:.2f}]"))
         else:
+            nz = int(np.count_nonzero(d))
+            hl = hodges_lehmann(d)
+            lo, hi = bootstrap_ci(d, hodges_lehmann)
+            shift = f"HL Δ = {hl:.2f} [{lo:.2f}, {hi:.2f}]"
             try:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore", RuntimeWarning)   # all-zero differences
-                    w = stats.wilcoxon(y[:, i], y[:, j])
+                    w = stats.wilcoxon(d)
                 p = w.pvalue
-                rows.append((i, j, f"Wilcoxon W = {w.statistic:.1f}", f"r_rb = {rank_biserial(y[:, i], y[:, j]):.2f}"))
+                rows.append((i, j, f"Wilcoxon W = {w.statistic:.1f}",
+                             f"r = {wilcoxon_r(a, b):.2f} (n_nz = {nz}/{n})",
+                             shift))
             except ValueError:
                 p = 1.0
-                rows.append((i, j, "all differences zero", "r_rb = 0"))
+                rows.append((i, j, "all differences zero", f"r = 0.00 (n_nz = 0/{n})", shift))
         ps.append(p)
-    out = ["\n| Pair | Test | p (Holm) | | Effect |", "|---|---|---|---|---|"]
-    for (i, j, tt, eff), pa in zip(rows, holm(ps)):
-        out.append(f"| {CONDS[i]} vs {CONDS[j]} | {tt} | {fmt_p(pa)} | {stars(pa)} | {eff} |")
+    out = ["\n| Pair | Test | p (Holm) | | Effect | Shift (95% CI) |", "|---|---|---|---|---|---|"]
+    for (i, j, tt, eff, shift), pa in zip(rows, holm(ps)):
+        out.append(f"| {CONDS[i]} vs {CONDS[j]} | {tt} | {fmt_p(pa)} | {stars(pa)} | {eff} | {shift} |")
     return out
 
 
@@ -633,6 +698,53 @@ def comparisons(rows, out):
         analyze_continuous(name, y, out, log_ok, res=res, p_family=adj.get(name))
 
 
+def limitations_section(rows, out):
+    """Data-grounded statistical notes on effect sizes, ceiling/floor effects, capping, and reliability."""
+    out.append("\n## 6. Statistical interpretation & methodological notes\n")
+    out.append("- **Effect sizes (`r` and Hodges–Lehmann shift):** Non-parametric pairwise tables report Rosenthal's "
+               "tie-aware `r = Z / √N` over the full sample `N`, the count of non-zero paired differences (`n_nz / N`), "
+               "and the Hodges–Lehmann paired shift (`HL Δ`, first minus second condition) with a 95% percentile "
+               "bootstrap CI (2,000 resamples).")
+    y_succ, _, _ = complete_matrix(rows, "success")
+    if len(y_succ):
+        ceil = [f"{c} ({y_succ[:, j].mean():.0%}, SD = {y_succ[:, j].std(ddof=1):.2f})"
+                for j, c in enumerate(CONDS) if y_succ[:, j].mean() >= 0.95]
+        if ceil:
+            out.append("- **Ceiling effects on task success (H1):** Near-ceiling completion in "
+                       + ", ".join(ceil)
+                       + " compresses within-condition variance and produces many tied pairs between high-performing "
+                         "conditions; interpret differences alongside per-difficulty solve rates and `HL Δ [95% CI]`.")
+    capped = defaultdict(int)
+    totals = defaultdict(int)
+    for (_, c), v in rows.items():
+        for t in v.get("per_task") or []:
+            totals[c] += 1
+            if not t["solved"]:
+                capped[c] += 1
+    if any(capped.values()):
+        parts = [f"{c}: {capped[c]}/{totals[c]} ({capped[c] / totals[c]:.0%})" for c in CONDS if totals[c]]
+        out.append("- **Right-censoring on time to fix (H4):** Unsolved tasks are recorded at their time cap "
+                   "(300 / 420 / 600 s). Share of capped tasks by condition — " + ", ".join(parts)
+                   + ". Capping creates a floor/ceiling pile-up in time and contributes to consistent directional "
+                     "rankings against conditions with few timeouts.")
+    low_alpha = []
+    for label, key, fn in [("SUS", "sus_items", sus_scored_items),
+                           ("Raw NASA-TLX", "tlx_items", None),
+                           ("LCQ-6", "aut_items", None)]:
+        for c in CONDS:
+            mats = [(fn(v[key]) if fn else v[key]) for (_, cc), v in rows.items() if cc == c and v.get(key)]
+            if mats:
+                a = cronbach_alpha(mats)
+                if not math.isnan(a) and round(a, 2) < 0.70:
+                    low_alpha.append(f"{label} ({c}: α = {a:.2f})")
+    if low_alpha:
+        out.append("- **Per-condition reliability & range restriction:** Internal consistency fell below .70 in "
+                   + ", ".join(low_alpha)
+                   + ". Narrow within-condition score spread (range restriction) mathematically lowers Cronbach's α "
+                     "even when pooled α across conditions is high; per protocol §3.4, report both values and treat "
+                     "comparisons involving low-α subscales as exploratory.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("log", nargs="?", type=Path)
@@ -669,6 +781,7 @@ def main():
     comparisons(rows, out)
     order_section(rows, out)
     rmcorr_section(rows, out)
+    limitations_section(rows, out)
     out.append("\n---\nWrite-up rule: report every pre-registered test, significant or not; discuss significant effects "
                "with M, SD, the test statistic, p and the effect size; for non-significant ones say "
                "'no evidence of a difference', not 'no difference'.")

@@ -158,7 +158,8 @@ def test_end_to_end_report_on_synthetic_data(tmp_path):
     out = subprocess.run([sys.executable, str(ROOT / "analysis" / "analyze.py"), str(log), "--rubric", str(rub)],
                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
     for heading in ("SYNTHETIC", "(H1)", "(H2)", "(H3)", "(H4)", "Supporting metrics", "rmcorr", "difficulty",
-                    "Shapiro-Wilk", "M1", "M2", "M3", "M4", "M5", "Code questions by task"):
+                    "Shapiro-Wilk", "M1", "M2", "M3", "M4", "M5", "Code questions by task",
+                    "Statistical interpretation & methodological notes", "HL Δ"):
         assert heading in out, heading
 
 
@@ -206,3 +207,44 @@ def test_command_line_writes_the_task_table(tmp_path):
     with open(table, newline="", encoding="utf-8-sig") as f:
         assert len(list(csv.DictReader(f))) == 6 * 9
     assert "M6" in out
+
+
+def test_wilcoxon_r_accounts_for_zero_difference_ties():
+    # 22 tied pairs and 2 negative pairs: r_rb drops ties (-1.00), while wilcoxon_r scales by full N
+    a = np.array([1.0] * 22 + [2 / 3, 2 / 3])
+    b = np.ones(24)
+    assert an.rank_biserial(a, b) == pytest.approx(-1.0)
+    r = an.wilcoxon_r(a, b)
+    assert -0.35 < r < -0.20
+    assert an.wilcoxon_r(b, a) == pytest.approx(-r)
+    assert an.wilcoxon_r(b, b) == 0.0
+
+
+def test_hodges_lehmann_and_bootstrap_ci():
+    d = np.array([-2.0, -1.0, 0.0, 1.0, 2.0])
+    assert an.hodges_lehmann(d) == pytest.approx(0.0)
+    shifted = d + 5.0
+    hl = an.hodges_lehmann(shifted)
+    lo, hi = an.bootstrap_ci(shifted, an.hodges_lehmann, n_boot=500, seed=42)
+    assert hl == pytest.approx(5.0)
+    assert lo <= hl <= hi
+
+
+def test_synthetic_noise_scale_option_runs(tmp_path):
+    log = tmp_path / "syn_noisy.json"
+    with open(log, "w", encoding="utf-8") as f:
+        subprocess.run([sys.executable, str(ROOT / "analysis" / "make_synthetic_log.py"),
+                        "12", "--noise-scale", "1.8", "--seed", "11"], stdout=f, check=True)
+    recs = an.load_records(log)
+    rows = an.build_table(recs)
+    assert len({p for p, _ in rows}) == 12
+    assert all(p.startswith("SYN") for p, _ in rows)
+
+
+def test_equal_differences_between_thirds_share_a_rank():
+    # 1 - 2/3 and 2/3 - 1/3 differ in the last bit; the result must equal the one on whole counts (0-3)
+    a = np.array([3, 2, 1, 3, 2, 0, 3, 1, 2, 3])
+    b = np.array([2, 1, 2, 2, 0, 1, 0, 0, 3, 2])
+    assert len(set(np.abs(an.paired_diff(a / 3, b / 3)))) == 3
+    assert an.wilcoxon_r(a / 3, b / 3) == pytest.approx(an.wilcoxon_r(a, b))
+    assert an.rank_biserial(a / 3, b / 3) == pytest.approx(an.rank_biserial(a, b))

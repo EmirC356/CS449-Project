@@ -32,10 +32,10 @@ EFFECT = {"A": dict(p=0.90, t=260, aut=4.0, sus=72, tlx=45, rubric=0.8, help_fra
 TLX_NAMES = ["Mental demand", "Physical demand", "Temporal demand", "Performance", "Effort", "Frustration"]
 
 
-def make_task(rng, base, cond, task, diff, skill, block):
+def make_task(rng, base, cond, task, diff, skill, block, noise_scale=1.0):
     e, d, cap = EFFECT[cond], DIFF[diff], CAP[diff]
     solved = rng.random() < min(0.98, max(0.03, e["p"] + d["dp"] + 0.08 * skill))
-    secs = int(np.clip(rng.normal(e["t"] * d["tf"] - 30 * skill - 10 * block, 45), 20, cap - 1)) if solved else cap
+    secs = int(np.clip(rng.normal(e["t"] * d["tf"] - 30 * skill - 10 * block, 45 * noise_scale), 20, cap - 1)) if solved else cap
     if cond == "A":
         levels = [4] if rng.random() < 0.8 else []
     elif cond == "B":
@@ -43,13 +43,13 @@ def make_task(rng, base, cond, task, diff, skill, block):
     else:
         levels = list(range(1, int(rng.integers(0, 5)) + 1))
     helped = bool(levels)
-    first_help = round(float(np.clip(rng.normal(e["help_frac"], 0.1), 0.02, 0.95) * secs), 1) if helped else cap
+    first_help = round(float(np.clip(rng.normal(e["help_frac"], 0.1 * noise_scale), 0.02, 0.95) * secs), 1) if helped else cap
     source = ("offer" if rng.random() < 0.4 else "self") if (helped and cond == "C") else ("self" if helped else "none")
-    typed = int(max(5, rng.normal(140, 40)))
-    pasted = int(rng.normal(150, 30)) if helped and rng.random() < e["paste"] else 0
+    typed = int(max(5, rng.normal(140, 40 * noise_scale)))
+    pasted = int(max(0, rng.normal(150, 30 * noise_scale))) if helped and rng.random() < e["paste"] else 0
     copied = pasted + (int(rng.integers(0, 40)) if helped else 0)
-    deleted = int(np.clip(rng.normal(e["del_ratio"], 0.08), 0.02, 0.95) * (typed + pasted))
-    pause = round(float(np.clip(rng.normal(e["pause"], 0.08), 0, 0.9) * secs), 1)
+    deleted = int(np.clip(rng.normal(e["del_ratio"], 0.08 * noise_scale), 0.02, 0.95) * (typed + pasted))
+    pause = round(float(np.clip(rng.normal(e["pause"], 0.08 * noise_scale), 0, 0.9) * secs), 1)
     failed = int(rng.poisson(e["edited"] + 1))
     return {**base, "ev": "task_end", "task": task, "difficulty": diff, "cap_s": cap,
             "outcome": "solved" if solved else "timeout", "seconds": secs, "hint_levels": levels,
@@ -61,34 +61,34 @@ def make_task(rng, base, cond, task, diff, skill, block):
             "clicks": int(rng.poisson(25)), "away_s": 0.0, "pasted_from_outside_chars": 0}
 
 
-def main(n=24, seed=7, rubric_path=None):
+def main(n=24, seed=7, rubric_path=None, noise_scale=1.0):
     rng = np.random.default_rng(seed)
     recs, rubric = [], []
     for k in range(1, n + 1):
         pid = f"SYN{k:02d}"
-        skill = rng.normal(0, 1)
+        skill = rng.normal(0, 1 * noise_scale)
         recs.append(dict(type="log", pid=pid, mode="study", task=None, cond="P", ev="background",
                          courses=["IF100"], python_months=int(rng.integers(3, 18)), ai_use="sometimes",
                          age=int(rng.integers(18, 24))))
         for block, (cond, tasks) in enumerate(zip(ORDERS[(k - 1) % 6], SETS)):
             base = dict(type="log", pid=pid, mode="study", cond=cond)
             for task, diff in zip(tasks, DIFFS):
-                recs.append(make_task(rng, base, cond, task, diff, skill, block))
+                recs.append(make_task(rng, base, cond, task, diff, skill, block, noise_scale=noise_scale))
                 recs.append({**base, "task": task, "ev": "explanation", "explanation": "synthetic"})
                 p_check = np.clip(0.25 + 0.35 * EFFECT[cond]["rubric"] + 0.08 * skill + DIFF[diff]["dp"] / 2, 0.05, 0.95)
                 recs.append({**base, "task": task, "ev": "code_check", "correct": int(rng.random() < p_check)})
-                true = int(np.clip(round(EFFECT[cond]["rubric"] + 0.3 * skill + rng.normal(0, 0.6)), 0, 2))
+                true = int(np.clip(round(EFFECT[cond]["rubric"] + 0.3 * skill + rng.normal(0, 0.6 * noise_scale)), 0, 2))
                 other = true if rng.random() < 0.85 else int(np.clip(true + rng.choice([-1, 1]), 0, 2))
                 rubric.append(dict(pid=pid, task=task, rater1=true, rater2=other))
             e = EFFECT[cond]
-            trait = rng.normal(0, 0.6)
-            aut = [int(np.clip(round(e["aut"] + trait + rng.normal(0, 0.7)), 1, 7)) for _ in range(6)]   # LCQ-6
+            trait = rng.normal(0, 0.6 * noise_scale)
+            aut = [int(np.clip(round(e["aut"] + trait + rng.normal(0, 0.7 * noise_scale)), 1, 7)) for _ in range(6)]   # LCQ-6
             # SUS: positive items high when usable, negative items low (consistent responder + noise)
-            u = (e["sus"] - 50) / 25 + rng.normal(0, 0.5)
-            sus = [int(np.clip(round(3 + (u if i % 2 == 0 else -u) + rng.normal(0, 0.6)), 1, 5)) for i in range(10)]
+            u = (e["sus"] - 50) / 25 + rng.normal(0, 0.5 * noise_scale)
+            sus = [int(np.clip(round(3 + (u if i % 2 == 0 else -u) + rng.normal(0, 0.6 * noise_scale)), 1, 5)) for i in range(10)]
             sus_score = sum(x - 1 if i % 2 == 0 else 5 - x for i, x in enumerate(sus)) * 2.5
-            w = rng.normal(0, 10)
-            tlx = {name: int(np.clip(round((e["tlx"] + w + rng.normal(0, 12)) / 5) * 5, 0, 100)) for name in TLX_NAMES}
+            w = rng.normal(0, 10 * noise_scale)
+            tlx = {name: int(np.clip(round((e["tlx"] + w + rng.normal(0, 12 * noise_scale)) / 5) * 5, 0, 100)) for name in TLX_NAMES}
             recs.append({**base, "task": tasks[-1], "ev": "questionnaire", "block": block + 1, "tasks": tasks,
                          "autonomy": aut, "sus": sus, "sus_score": sus_score, "tlx_raw": tlx,
                          "tlx_mean": round(sum(tlx.values()) / 6, 1),
@@ -105,5 +105,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("n", nargs="?", type=int, default=24)
     ap.add_argument("--rubric", help="also write a synthetic two-rater rubric CSV here")
+    ap.add_argument("--seed", type=int, default=7, help="RNG seed for synthetic generation")
+    ap.add_argument("--noise-scale", type=float, default=1.0,
+                    help="multiplier on synthetic SDs (pipeline stress-testing only; default 1.0)")
     a = ap.parse_args()
-    main(a.n, rubric_path=a.rubric)
+    main(a.n, seed=a.seed, rubric_path=a.rubric, noise_scale=a.noise_scale)
